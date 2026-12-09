@@ -3,6 +3,9 @@
 Thumbs.db
 *.swp
 
+# AI Agent Tooling (regeneratable via `openspec init`)
+.agent/
+
 # Dependencies & Build
 node_modules/
 .next/
