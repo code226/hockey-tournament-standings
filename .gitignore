@@ -12,6 +12,8 @@ node_modules/
 dist/
 build/
 coverage/
+*.tsbuildinfo
+next-env.d.ts
 
 # Environment & Secrets
 .env

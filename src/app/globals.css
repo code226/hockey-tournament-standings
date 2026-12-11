@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+:root {
+  --surface-ios-canvas: #f8f8f4;
+  --surface-ios-card: #ffffff;
+  --surface-m3-canvas: #ffffff;
+  --surface-m3-card: #f4f4ef;
+  --surface-m3-pill: #e1e1d8;
+  --surface-web-canvas: #ffffff;
+  --surface-web-card: #f5f5f0;
+  --surface-hero: #000000;
+  --brand-blue: #0e6396;
+  --brand-blue-hover: #1667ac;
+  --brand-gold-dot: #f5e236;
+  --brand-gold-row: #fbf89b;
+  --border-subtle: #efefe9;
+  --border-tonal: #e7e7e0;
+  --text-primary: #000000;
+  --text-secondary: #6b6b64;
+  --text-muted: #777770;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--surface-ios-canvas);
+  color: var(--text-primary);
+  font-family: "Lato", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: "Titillium Web", "Lato", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

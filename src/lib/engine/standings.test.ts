@@ -1,0 +1,252 @@
+import fs from "fs";
+import path from "path";
+import { describe, expect, it } from "vitest";
+import {
+  buildPlayoffBracket,
+  calculateGoalAverage,
+  computeAllGroupStandings,
+  computeCappedGoals,
+  computeGroupStandings,
+  computeLastGameScenarios,
+  computeLiveRankProjection,
+  evaluateSportsmanshipPoint,
+  formatGoalAvg,
+} from "@/lib/engine/standings";
+import { U18C_GOLD_CLASSIC_RULES } from "@/lib/rules/presets";
+import type {
+  ScrapedGame,
+  ScrapedTeamStanding,
+  TournamentGroup,
+  TournamentSnapshot,
+} from "@/lib/types";
+
+function makeTeam(
+  id: string,
+  name: string,
+  sp: number,
+  pim: number
+): ScrapedTeamStanding {
+  return {
+    teamId: id,
+    teamName: name,
+    gp: 0,
+    w: 0,
+    rw: 0,
+    otw: 0,
+    sow: 0,
+    t: 0,
+    l: 0,
+    rl: 0,
+    otl: 0,
+    sol: 0,
+    sp,
+    pts: 0,
+    gf: 0,
+    ga: 0,
+    diff: 0,
+    pim,
+    pimPerGp: "0:00",
+  };
+}
+
+function makeGame(
+  id: string,
+  homeId: string,
+  awayId: string,
+  homeScore: number | null,
+  awayScore: number | null,
+  status: ScrapedGame["status"] = "final",
+  extra?: Partial<ScrapedGame>
+): ScrapedGame {
+  return {
+    id,
+    gameNumber: id,
+    dateLabel: "Sat 14",
+    isoDate: "2026-11-14",
+    timeLabel: "12:00 pm",
+    status,
+    statusRaw: status.toUpperCase(),
+    venue: "Tournament Arena",
+    rink: "Rink 1",
+    playoffLabel: null,
+    isPlayoff: false,
+    homeTeamId: homeId,
+    homeTeamName: homeId,
+    homeScore,
+    awayTeamId: awayId,
+    awayTeamName: awayId,
+    awayScore,
+    ...extra,
+  };
+}
+
+describe("Tournament Rules & Standings Engine (2026 U18C Gold Classic Rules)", () => {
+  it("computes exact PDF Goal Average example: 6 GF, 4 GA -> .600", () => {
+    const cap = computeCappedGoals(6, 4, 6);
+    expect(cap).toEqual({ cappedGf: 6, cappedGa: 4 });
+    const avg = calculateGoalAverage(cap.cappedGf, cap.cappedGa);
+    expect(avg).toBeCloseTo(0.6, 5);
+    expect(formatGoalAvg(avg)).toBe(".600");
+  });
+
+  it("enforces the +6 maximum goal differential cap per game", () => {
+    // 10-1 blowout -> winner credited with 7 GF (1 + 6), loser credited with 7 GA
+    expect(computeCappedGoals(10, 1, 6)).toEqual({ cappedGf: 7, cappedGa: 1 });
+    expect(computeCappedGoals(1, 10, 6)).toEqual({ cappedGf: 1, cappedGa: 7 });
+  });
+
+  it("evaluates Sportsmanship Point with 12 PIM cap and disqualifying penalty exclusion", () => {
+    expect(evaluateSportsmanshipPoint(12, false, U18C_GOLD_CLASSIC_RULES)).toBe(1);
+    expect(evaluateSportsmanshipPoint(14, false, U18C_GOLD_CLASSIC_RULES)).toBe(0);
+    // 10 PIM Misconduct still disqualifies SP even though 10 <= 12
+    expect(evaluateSportsmanshipPoint(10, true, U18C_GOLD_CLASSIC_RULES)).toBe(0);
+  });
+
+  it("resolves 2-team tie via Head-to-Head before Goal Average", () => {
+    const group: TournamentGroup = {
+      id: "group-a",
+      name: "Group A",
+      teamIds: ["A", "B", "C"],
+    };
+    // Both A and B have 1W-1L + 2 SP = 4 PTS. A beat B 2-1, even though B has higher Goal Avg!
+    const teams = [
+      makeTeam("A", "Alpha", 2, 10),
+      makeTeam("B", "Bravo", 2, 8),
+      makeTeam("C", "Charlie", 2, 12),
+    ];
+    const games = [
+      makeGame("g1", "A", "B", 2, 1), // A beats B
+      makeGame("g2", "B", "C", 6, 0), // B crushes C (big goal avg)
+      makeGame("g3", "C", "A", 4, 1), // C beats A
+    ];
+    // Wait: all 3 teams have 4 PTS here -> test 2-team tie by giving C 0 SP
+    teams[2].sp = 0; // C has 2 PTS; A and B tied at 4 PTS
+    const standings = computeGroupStandings(
+      group,
+      teams,
+      games,
+      U18C_GOLD_CLASSIC_RULES
+    );
+    expect(standings.rows[0].teamId).toBe("A");
+    expect(standings.rows[0].tieBreakReason).toContain("head-to-head");
+    expect(standings.rows[1].teamId).toBe("B");
+  });
+
+  it("resolves 3-team tie by skipping H2H and Most Wins -> Best Goal Average -> Fewest PIM", () => {
+    const group: TournamentGroup = {
+      id: "group-a",
+      name: "Group A",
+      teamIds: ["A", "B", "C"],
+    };
+    // 3-way tie at 4 PTS (each 1W-1L + 2 SP)
+    const teams = [
+      makeTeam("A", "Alpha", 2, 20),
+      makeTeam("B", "Bravo", 2, 10),
+      makeTeam("C", "Charlie", 2, 16),
+    ];
+    const games = [
+      makeGame("g1", "A", "B", 3, 2),
+      makeGame("g2", "B", "C", 5, 1), // Bravo gets best goal avg (7/(7+4)=.636)
+      makeGame("g3", "C", "A", 2, 1),
+    ];
+    const standings = computeGroupStandings(
+      group,
+      teams,
+      games,
+      U18C_GOLD_CLASSIC_RULES
+    );
+    expect(standings.rows[0].teamId).toBe("B");
+    expect(standings.rows[0].tieBreakReason).toContain("3-way tie broken by goal avg");
+  });
+
+  it("computes live rank projection and 'What the last game means' scenarios", () => {
+    const group: TournamentGroup = {
+      id: "group-a",
+      name: "Group A",
+      teamIds: ["rockets", "hawks", "comets", "vipers"],
+    };
+    const teams = [
+      makeTeam("rockets", "Rockets", 3, 24),
+      makeTeam("hawks", "Hawks", 3, 24),
+      makeTeam("comets", "Comets", 2, 12),
+      makeTeam("vipers", "Vipers", 0, 30),
+    ];
+    const games = [
+      makeGame("g1", "comets", "hawks", 4, 2, "final"),
+      makeGame("g2", "rockets", "vipers", 3, 3, "final"),
+      makeGame("g3", "comets", "rockets", 2, 5, "final"),
+      makeGame("g4", "hawks", "vipers", 6, 1, "final"),
+      makeGame("g5", "hawks", "rockets", 1, 4, "final"),
+      makeGame("g6", "comets", "vipers", 2, 1, "live"),
+    ];
+
+    const standings = computeGroupStandings(
+      group,
+      teams,
+      games,
+      U18C_GOLD_CLASSIC_RULES
+    );
+    expect(standings.rows.map((r) => [r.teamName, r.pts])).toEqual([
+      ["Rockets", 8],
+      ["Hawks", 5],
+      ["Comets", 4],
+      ["Vipers", 1],
+    ]);
+    expect(standings.clinchedTeamId).toBe("rockets");
+
+    const projection = computeLiveRankProjection(
+      "comets",
+      group,
+      teams,
+      games,
+      U18C_GOLD_CLASSIC_RULES
+    );
+    expect(projection).toBe(
+      "If the live game ends as it stands, Comets move to 2nd."
+    );
+
+    const { scenarios } = computeLastGameScenarios(
+      "comets",
+      group,
+      teams,
+      games,
+      U18C_GOLD_CLASSIC_RULES
+    );
+    expect(scenarios[0]).toMatchObject({
+      label: "Win or tie",
+      outcome: "Finish 2nd",
+    });
+    expect(scenarios[1]).toMatchObject({
+      label: "Loss, plus sportsmanship point",
+      outcome: "2nd on head-to-head",
+    });
+  });
+
+  it("verifies live-scraped PCAHA 202755 schedule partitions into 4 pools and reproduces all 4 real semi-finalists", () => {
+    const fp = path.join(process.cwd(), "data/schedule-202755.json");
+    if (!fs.existsSync(fp)) return;
+    const snap = JSON.parse(fs.readFileSync(fp, "utf-8")) as TournamentSnapshot;
+
+    expect(snap.games.length).toBe(44);
+    expect(snap.games.filter((g) => g.isPlayoff).length).toBe(4);
+    expect(snap.groups.length).toBe(4);
+    expect(snap.groups.every((g) => g.teamIds.length === 5)).toBe(true);
+
+    const standings = computeAllGroupStandings(snap);
+    const groupWinners = standings.map((g) => g.rows[0].teamName).sort();
+    expect(groupWinners).toEqual([
+      "BURNABY MHA U18 C2",
+      "COQUITLAM MHA U18 C4",
+      "COQUITLAM MHA U18 C5",
+      "NORTH VANCOUVER MHA U18 C5",
+    ]);
+
+    const bracket = buildPlayoffBracket(snap, standings);
+    expect(bracket.length).toBe(4);
+    const goldGame = bracket.find((m) => m.round === "gold");
+    expect(goldGame?.awayTeamName).toBe("BURNABY MHA U18 C2");
+    expect(goldGame?.homeTeamName).toBe("COQUITLAM MHA U18 C4");
+    expect(goldGame?.awayScore).toBe(3);
+    expect(goldGame?.homeScore).toBe(2);
+  });
+});

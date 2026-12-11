@@ -1,0 +1,18 @@
+{
+  "name": "Hockey Tournament Standings",
+  "short_name": "Standings",
+  "description": "Live minor hockey tournament standings, schedules, tie-breakers, and clinching scenarios with offline arena caching.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f8f4",
+  "theme_color": "#000000",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
