@@ -211,3 +211,92 @@ export interface PlayoffBracketMatchup {
 
 export type PlatformStyle = "ios" | "material3" | "web";
 export type PlatformPreference = "auto" | PlatformStyle;
+
+/* ---------- Date-Replay Debug & Audit Types ---------- */
+
+export type SpBacktestMode = "prorated" | "zero" | "full";
+
+export interface TournamentReplayDay {
+  dateKey: string;
+  label: string;
+  dayIndex: number;
+  gameCount: number;
+  completedGameCount: number;
+  roundRobinCount: number;
+  playoffCount: number;
+}
+
+export interface TeamDayDelta {
+  teamId: string;
+  previousRank: number | null;
+  currentRank: number;
+  /** prevRank - currRank (positive = moved up, negative = moved down) */
+  rankDelta: number;
+  ptsDelta: number;
+  gpDelta: number;
+  spDelta: number;
+}
+
+export interface TeamAuditGameRow {
+  gameId: string;
+  gameNumber: string;
+  dateLabel: string;
+  opponentId: string;
+  opponentName: string;
+  isHome: boolean;
+  result: "W" | "L" | "T";
+  rawGf: number;
+  rawGa: number;
+  rawScore: string;
+  cappedGf: number;
+  cappedGa: number;
+  cappedScore: string;
+  capApplied: boolean;
+  gamePts: number;
+  spAwarded: number | null;
+  pim: number | null;
+}
+
+export interface TeamCalculationAudit {
+  teamId: string;
+  teamName: string;
+  groupId: string;
+  groupName: string;
+  rank: number;
+  gp: number;
+  w: number;
+  l: number;
+  t: number;
+  sp: number;
+  pts: number;
+  rawGf: number;
+  rawGa: number;
+  cappedGf: number;
+  cappedGa: number;
+  goalAvg: number;
+  goalAvgFormatted: string;
+  maxGoalDiffPerGame: number;
+  pim: number;
+  pimLabel: string;
+  spMode: SpBacktestMode | "tier2-exact";
+  spIsEstimated: boolean;
+  spNote: string;
+  pointsFormula: string;
+  goalAvgFormula: string;
+  tieBreakReason: string | null;
+  isCoinTossPending: boolean;
+  games: TeamAuditGameRow[];
+}
+
+export interface ProjectedSnapshotResult {
+  snapshot: TournamentSnapshot;
+  cutoffDateKey: string | null;
+  cutoffLabel: string;
+  isLive: boolean;
+  spMode: SpBacktestMode | "tier2-exact";
+  usesTier2ExactSp: boolean;
+  spEstimatedByTeam: Record<string, boolean>;
+  completedGamesThroughCutoff: number;
+  remainingGamesAfterCutoff: number;
+}
+

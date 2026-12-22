@@ -2,6 +2,19 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  DebugDateReplayBar,
+  TeamCalculationAuditModal,
+} from "@/components/DebugDateReplayBar";
+import {
+  buildTeamCalculationAudit,
+  computeReplayDayDiff,
+  extractTournamentDays,
+  projectSnapshotAsOfDate,
+  snapshotHasTier2PerGamePenalties,
+} from "@/lib/engine/date-replay";
+import {
+  buildPlayoffBracket,
+  computeAllGroupStandings,
   computeLastGameScenarios,
   computeLiveRankProjection,
   formatOrdinal,
@@ -14,6 +27,7 @@ import type {
   PlatformStyle,
   PlayoffBracketMatchup,
   ScrapedGame,
+  SpBacktestMode,
   TournamentSnapshot,
 } from "@/lib/types";
 
@@ -209,7 +223,34 @@ export function TournamentApp({
   const [showTeamPicker, setShowTeamPicker] = useState<boolean>(false);
   const [teamSearch, setTeamSearch] = useState<string>("");
 
+  // Opt-in Debug Date-Replay state (always false during SSR to guarantee zero hydration drift)
+  const [debugMode, setDebugMode] = useState<boolean>(false);
+  const [selectedReplayDateKey, setSelectedReplayDateKey] = useState<
+    string | null
+  >(null);
+  const [spBacktestMode, setSpBacktestMode] =
+    useState<SpBacktestMode>("prorated");
+  const [auditTeamId, setAuditTeamId] = useState<string | null>(null);
+
   const etagRef = useRef<string | null>(null);
+
+  const setDebugEnabled = useCallback((enabled: boolean) => {
+    setDebugMode(enabled);
+    if (!enabled) {
+      setSelectedReplayDateKey(null);
+      setSpBacktestMode("prorated");
+      setAuditTeamId(null);
+    }
+    try {
+      if (enabled) {
+        sessionStorage.setItem("hts_debug_replay", "1");
+      } else {
+        sessionStorage.removeItem("hts_debug_replay");
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   // Hydrate client viewport, online state, and saved preferences
   useEffect(() => {
@@ -249,6 +290,59 @@ export function TournamentApp({
       window.removeEventListener("offline", onOffline);
     };
   }, [initialPayload.snapshot.teams, selectedScheduleId]);
+
+  // Hydrate opt-in debug mode from ?debug=1 query parameter or sessionStorage + Shift+D shortcut
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const debugParam = params.get("debug");
+      if (debugParam === "1" || debugParam === "true") {
+        setDebugMode(true);
+        sessionStorage.setItem("hts_debug_replay", "1");
+      } else if (debugParam === "0" || debugParam === "false") {
+        setDebugMode(false);
+        sessionStorage.removeItem("hts_debug_replay");
+      } else if (sessionStorage.getItem("hts_debug_replay") === "1") {
+        setDebugMode(true);
+      }
+    } catch {
+      // ignore storage/URL errors
+    }
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && e.key === "D") {
+        e.preventDefault();
+        setDebugMode((prev) => {
+          const next = !prev;
+          if (!next) {
+            setSelectedReplayDateKey(null);
+            setSpBacktestMode("prorated");
+            setAuditTeamId(null);
+          }
+          try {
+            if (next) sessionStorage.setItem("hts_debug_replay", "1");
+            else sessionStorage.removeItem("hts_debug_replay");
+          } catch {
+            // ignore
+          }
+          return next;
+        });
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const activePlatform: PlatformStyle = useMemo(() => {
     if (stylePref !== "auto") return stylePref;
@@ -349,9 +443,16 @@ export function TournamentApp({
   const handleSelectTournament = async (scheduleId: string) => {
     setSelectedScheduleId(scheduleId);
     setSelectedGameId(null);
+    setSelectedReplayDateKey(null);
+    setAuditTeamId(null);
     etagRef.current = null;
     await fetchTournament(scheduleId, false);
   };
+
+  const handleResetReplayToLive = useCallback(() => {
+    setSelectedReplayDateKey(null);
+    setSpBacktestMode("prorated");
+  }, []);
 
   // Automatic 60-second polling interval
   useEffect(() => {
@@ -411,8 +512,97 @@ export function TournamentApp({
     }
   };
 
+  // Client-side date-replay projection & day-over-day diff (pure & deterministic)
+  const replayDays = useMemo(
+    () => extractTournamentDays(payload.snapshot),
+    [payload.snapshot]
+  );
+
+  const replayComputed = useMemo(() => {
+    const usesTier2ExactSp = snapshotHasTier2PerGamePenalties(payload.snapshot);
+    const isProjected =
+      debugMode &&
+      (selectedReplayDateKey !== null ||
+        (!usesTier2ExactSp && spBacktestMode !== "prorated"));
+
+    if (!isProjected) {
+      const completedCount = payload.snapshot.games.filter(isGameCompleted).length;
+      return {
+        snapshot: payload.snapshot,
+        groupStandings: payload.groupStandings,
+        playoffBracket: payload.playoffBracket,
+        cutoffLabel: "Live",
+        spMode: (usesTier2ExactSp ? "tier2-exact" : "prorated") as
+          | SpBacktestMode
+          | "tier2-exact",
+        usesTier2ExactSp,
+        spEstimatedByTeam: {} as Record<string, boolean>,
+        completedGamesThroughCutoff: completedCount,
+        dayDeltas: null,
+      };
+    }
+
+    const projection = projectSnapshotAsOfDate(
+      payload.snapshot,
+      selectedReplayDateKey,
+      spBacktestMode
+    );
+    const computedStandings = computeAllGroupStandings(projection.snapshot);
+    const computedBracket = buildPlayoffBracket(
+      projection.snapshot,
+      computedStandings
+    );
+
+    let dayDeltas = null;
+    if (selectedReplayDateKey !== null) {
+      const dayIdx = replayDays.findIndex(
+        (d) => d.dateKey === selectedReplayDateKey
+      );
+      if (dayIdx > 0) {
+        const prevProjection = projectSnapshotAsOfDate(
+          payload.snapshot,
+          replayDays[dayIdx - 1].dateKey,
+          spBacktestMode
+        );
+        const prevStandings = computeAllGroupStandings(prevProjection.snapshot);
+        dayDeltas = computeReplayDayDiff(computedStandings, prevStandings);
+      } else if (dayIdx === 0) {
+        dayDeltas = computeReplayDayDiff(computedStandings, null);
+      }
+    }
+
+    return {
+      snapshot: projection.snapshot,
+      groupStandings: computedStandings,
+      playoffBracket: computedBracket,
+      cutoffLabel: projection.cutoffLabel,
+      spMode: projection.spMode,
+      usesTier2ExactSp: projection.usesTier2ExactSp,
+      spEstimatedByTeam: projection.spEstimatedByTeam,
+      completedGamesThroughCutoff: projection.completedGamesThroughCutoff,
+      dayDeltas,
+    };
+  }, [payload, debugMode, selectedReplayDateKey, spBacktestMode, replayDays]);
+
   // Derived data for selected group & pinned team
-  const { snapshot, groupStandings, playoffBracket } = payload;
+  const { snapshot, groupStandings, playoffBracket } = replayComputed;
+
+  const activeAudit = useMemo(() => {
+    if (!debugMode || !auditTeamId) return null;
+    const owningGroupStandings = groupStandings.find((gs) =>
+      gs.rows.some((r) => r.teamId === auditTeamId)
+    );
+    if (!owningGroupStandings) return null;
+    return buildTeamCalculationAudit(
+      auditTeamId,
+      snapshot,
+      owningGroupStandings,
+      {
+        spMode: replayComputed.spMode,
+        spIsEstimated: replayComputed.spEstimatedByTeam[auditTeamId],
+      }
+    );
+  }, [debugMode, auditTeamId, groupStandings, snapshot, replayComputed]);
 
   const pinnedGroup = useMemo(() => {
     return (
@@ -899,6 +1089,32 @@ export function TournamentApp({
                 )}
               </div>
             </div>
+
+            {/* Opt-in Debug Date Replay Toggle */}
+            <div className="border-t border-[#e7e7e0] pt-2.5 mt-1 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-bold text-black">
+                  Debug date replay
+                </div>
+                <div className="text-[11px] text-[#6b6b64]">
+                  Step day-by-day &amp; audit rules math (Shift+D)
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={debugMode}
+                data-testid="debug-replay-toggle"
+                onClick={() => setDebugEnabled(!debugMode)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  debugMode
+                    ? "bg-black text-[#f5e236]"
+                    : "bg-white border border-[#d8d8d0] text-[#333]"
+                }`}
+              >
+                {debugMode ? "On" : "Off"}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -979,6 +1195,30 @@ export function TournamentApp({
           </div>
         </header>
 
+        {/* Opt-in Debug Date-Replay Bar (Desktop Web) */}
+        {debugMode && (
+          <DebugDateReplayBar
+            days={replayDays}
+            selectedDateKey={selectedReplayDateKey}
+            onSelectDateKey={setSelectedReplayDateKey}
+            onResetToLive={handleResetReplayToLive}
+            spMode={spBacktestMode}
+            onChangeSpMode={setSpBacktestMode}
+            usesTier2ExactSp={replayComputed.usesTier2ExactSp}
+            completedGamesThroughCutoff={
+              replayComputed.completedGamesThroughCutoff
+            }
+            totalGames={snapshot.games.length}
+            onCloseDebug={() => setDebugEnabled(false)}
+            variant="web"
+            onOpenPinnedAudit={
+              pinnedTeamRow
+                ? () => setAuditTeamId(pinnedTeamRow.teamId)
+                : undefined
+            }
+          />
+        )}
+
         {/* Offline / Sync Status Banner */}
         {(isOffline || syncNotice) && (
           <div className="bg-[#fbf89b] text-black text-xs font-semibold px-8 py-2 flex items-center justify-between">
@@ -1003,50 +1243,100 @@ export function TournamentApp({
           {/* Left Column: Hero Rank + Scenarios + Playoff Bracket */}
           <div className="flex flex-col gap-5">
             {/* Black Hero Rank Card */}
-            {pinnedTeamRow && (
-              <div className="bg-black text-white rounded-[20px] p-6">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13.5px] text-[#b5b5ae] font-medium truncate">
-                    {shortenTeamName(pinnedTeamRow.teamName)} · current rank
-                  </span>
-                  <button
-                    onClick={() => setShowTeamPicker(true)}
-                    className="text-xs font-semibold text-[#f5e236] hover:underline shrink-0 cursor-pointer"
-                  >
-                    Change team
-                  </button>
-                </div>
-                <div className="font-display text-[64px] font-bold leading-[1.04] mt-1.5 mb-4 tracking-tight tabular-nums">
-                  {formatOrdinal(pinnedTeamRow.rank)}
-                </div>
-                <div className="grid grid-cols-3 gap-3 mb-4">
-                  <div>
-                    <div className="text-[13px] text-[#a8a8a0]">Points</div>
-                    <div className="text-[22px] font-bold tabular-nums">
-                      {pinnedTeamRow.pts}
+            {pinnedTeamRow && (() => {
+              const heroDelta = replayComputed.dayDeltas?.[pinnedTeamRow.teamId];
+              const heroSpEst =
+                debugMode && replayComputed.spEstimatedByTeam[pinnedTeamRow.teamId];
+              return (
+                <div className="bg-black text-white rounded-[20px] p-6">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13.5px] text-[#b5b5ae] font-medium truncate">
+                      {shortenTeamName(pinnedTeamRow.teamName)} ·{" "}
+                      {debugMode && selectedReplayDateKey
+                        ? `rank (${replayComputed.cutoffLabel})`
+                        : "current rank"}
+                    </span>
+                    <div className="flex items-center gap-3 shrink-0">
+                      {debugMode && (
+                        <button
+                          type="button"
+                          onClick={() => setAuditTeamId(pinnedTeamRow.teamId)}
+                          data-testid="hero-audit-btn"
+                          className="text-xs font-semibold text-[#8fd0ff] hover:underline cursor-pointer"
+                        >
+                          Audit
+                        </button>
+                      )}
+                      <button
+                        onClick={() => setShowTeamPicker(true)}
+                        className="text-xs font-semibold text-[#f5e236] hover:underline cursor-pointer"
+                      >
+                        Change team
+                      </button>
                     </div>
                   </div>
-                  <div>
-                    <div className="text-[13px] text-[#a8a8a0]">Record</div>
-                    <div className="text-[22px] font-bold tabular-nums">
-                      {pinnedTeamRow.w}–{pinnedTeamRow.l}–{pinnedTeamRow.t}
+                  <div className="flex items-baseline gap-3 mt-1.5 mb-4">
+                    <div className="font-display text-[64px] font-bold leading-[1.04] tracking-tight tabular-nums">
+                      {formatOrdinal(pinnedTeamRow.rank)}
+                    </div>
+                    {debugMode && heroDelta && (
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold tabular-nums">
+                        {heroDelta.previousRank !== null &&
+                          heroDelta.rankDelta !== 0 && (
+                            <span
+                              className={`px-1.5 py-0.5 rounded ${
+                                heroDelta.rankDelta > 0
+                                  ? "bg-[#137333]/30 text-[#7be098]"
+                                  : "bg-[#c5221f]/30 text-[#ff8f8c]"
+                              }`}
+                            >
+                              {heroDelta.rankDelta > 0
+                                ? `▲${heroDelta.rankDelta}`
+                                : `▼${Math.abs(heroDelta.rankDelta)}`}
+                            </span>
+                          )}
+                        {heroDelta.ptsDelta > 0 && (
+                          <span className="px-1.5 py-0.5 rounded bg-[#f5e236]/20 text-[#f5e236]">
+                            +{heroDelta.ptsDelta} PTS
+                          </span>
+                        )}
+                        {heroDelta.gpDelta > 0 && (
+                          <span className="text-[#a8a8a0]">
+                            +{heroDelta.gpDelta} GP
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 mb-4">
+                    <div>
+                      <div className="text-[13px] text-[#a8a8a0]">Points</div>
+                      <div className="text-[22px] font-bold tabular-nums">
+                        {pinnedTeamRow.pts}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[13px] text-[#a8a8a0]">Record</div>
+                      <div className="text-[22px] font-bold tabular-nums">
+                        {pinnedTeamRow.w}–{pinnedTeamRow.l}–{pinnedTeamRow.t}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[13px] text-[#a8a8a0]">Goal avg</div>
+                      <div className="text-[22px] font-bold tabular-nums">
+                        {pinnedTeamRow.goalAvgFormatted}
+                      </div>
                     </div>
                   </div>
-                  <div>
-                    <div className="text-[13px] text-[#a8a8a0]">Goal avg</div>
-                    <div className="text-[22px] font-bold tabular-nums">
-                      {pinnedTeamRow.goalAvgFormatted}
-                    </div>
-                  </div>
+                  <p className="text-[13.5px] text-[#c6c6bf] leading-snug">
+                    {liveProjection ??
+                      (pinnedTeamRow.clinched
+                        ? `${shortenTeamName(pinnedTeamRow.teamName)} won ${pinnedGroup?.name} and advanced to the semi-finals.`
+                        : `${pinnedGroup?.name} · ${pinnedTeamRow.sp} SP${heroSpEst ? " (Est. SP)" : ""} · ${pinnedTeamRow.pim} PIM`)}
+                  </p>
                 </div>
-                <p className="text-[13.5px] text-[#c6c6bf] leading-snug">
-                  {liveProjection ??
-                    (pinnedTeamRow.clinched
-                      ? `${shortenTeamName(pinnedTeamRow.teamName)} won ${pinnedGroup?.name} and advanced to the semi-finals.`
-                      : `${pinnedGroup?.name} · ${pinnedTeamRow.sp} SP · ${pinnedTeamRow.pim} PIM`)}
-                </p>
-              </div>
-            )}
+              );
+            })()}
 
             {/* What the last game means / Round robin summary */}
             {scenarioBlock.scenarios.length > 0 && (
@@ -1164,12 +1454,27 @@ export function TournamentApp({
                         <th className="py-2.5 px-2 text-center">SP</th>
                         <th className="py-2.5 px-2 text-center">PTS</th>
                         <th className="py-2.5 px-2 text-center">Goal avg</th>
-                        <th className="py-2.5 pr-5 pl-2 text-center">PIM</th>
+                        <th
+                          className={`py-2.5 pl-2 text-center ${
+                            debugMode ? "px-2" : "pr-5"
+                          }`}
+                        >
+                          PIM
+                        </th>
+                        {debugMode && (
+                          <th className="py-2.5 pr-4 pl-2 text-right">Audit</th>
+                        )}
                       </tr>
                     </thead>
                     <tbody>
                       {activeGroupStandings.rows.map((r) => {
                         const isPinned = r.teamId === pinnedTeamId;
+                        const delta = debugMode
+                          ? replayComputed.dayDeltas?.[r.teamId]
+                          : undefined;
+                        const isSpEst =
+                          debugMode &&
+                          Boolean(replayComputed.spEstimatedByTeam[r.teamId]);
                         return (
                           <tr
                             key={r.teamId}
@@ -1186,7 +1491,23 @@ export function TournamentApp({
                             }`}
                           >
                             <td className="pl-4 py-3.5 text-center text-[15px]">
-                              {r.rank}
+                              <div>{r.rank}</div>
+                              {delta &&
+                                delta.previousRank !== null &&
+                                delta.rankDelta !== 0 && (
+                                  <div
+                                    data-testid={`rank-delta-${r.teamId}`}
+                                    className={`text-[10.5px] font-extrabold leading-none mt-0.5 ${
+                                      delta.rankDelta > 0
+                                        ? "text-[#137333]"
+                                        : "text-[#c5221f]"
+                                    }`}
+                                  >
+                                    {delta.rankDelta > 0
+                                      ? `▲${delta.rankDelta}`
+                                      : `▼${Math.abs(delta.rankDelta)}`}
+                                  </div>
+                                )}
                             </td>
                             <td className="py-3.5 px-2 text-[15.5px]">
                               <div className="font-bold text-black">
@@ -1198,20 +1519,65 @@ export function TournamentApp({
                                 </div>
                               )}
                             </td>
-                            <td className="py-3.5 px-2 text-center">{r.gp}</td>
+                            <td className="py-3.5 px-2 text-center">
+                              <div>{r.gp}</div>
+                              {delta && delta.gpDelta > 0 && (
+                                <div className="text-[10.5px] font-semibold text-[#6b6b64] leading-none mt-0.5">
+                                  +{delta.gpDelta}
+                                </div>
+                              )}
+                            </td>
                             <td className="py-3.5 px-2 text-center">{r.w}</td>
                             <td className="py-3.5 px-2 text-center">{r.l}</td>
                             <td className="py-3.5 px-2 text-center">{r.t}</td>
-                            <td className="py-3.5 px-2 text-center">{r.sp}</td>
+                            <td className="py-3.5 px-2 text-center">
+                              <div>{r.sp}</div>
+                              {isSpEst && (
+                                <div
+                                  data-testid={`est-sp-${r.teamId}`}
+                                  title="Estimated from cumulative Tier 1 SP (per-game penalty dates unavailable)"
+                                  className="inline-block bg-black/10 text-[#333] text-[9.5px] font-bold px-1 py-0.5 rounded leading-none mt-0.5 whitespace-nowrap"
+                                >
+                                  Est. SP
+                                </div>
+                              )}
+                            </td>
                             <td className="py-3.5 px-2 text-center font-extrabold text-black">
-                              {r.pts}
+                              <div>{r.pts}</div>
+                              {delta && delta.ptsDelta > 0 && (
+                                <div
+                                  data-testid={`pts-delta-${r.teamId}`}
+                                  className="text-[10.5px] font-bold text-[#0e6396] leading-none mt-0.5"
+                                >
+                                  +{delta.ptsDelta}
+                                </div>
+                              )}
                             </td>
                             <td className="py-3.5 px-2 text-center">
                               {r.goalAvgFormatted}
                             </td>
-                            <td className="py-3.5 pr-5 pl-2 text-center">
+                            <td
+                              className={`py-3.5 pl-2 text-center ${
+                                debugMode ? "px-2" : "pr-5"
+                              }`}
+                            >
                               {r.pim}
                             </td>
+                            {debugMode && (
+                              <td className="py-3.5 pr-4 pl-2 text-right">
+                                <button
+                                  type="button"
+                                  data-testid={`audit-btn-${r.teamId}`}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setAuditTeamId(r.teamId);
+                                  }}
+                                  className="px-2 py-1 rounded-[7px] text-[11.5px] font-bold bg-black text-[#f5e236] hover:bg-[#2a2a2a] cursor-pointer transition"
+                                >
+                                  Audit
+                                </button>
+                              </td>
+                            )}
                           </tr>
                         );
                       })}
@@ -1323,6 +1689,18 @@ export function TournamentApp({
         )}
 
         {renderTeamPickerModal()}
+        {debugMode && (
+          <TeamCalculationAuditModal
+            audit={activeAudit}
+            cutoffLabel={replayComputed.cutoffLabel}
+            delta={
+              auditTeamId && replayComputed.dayDeltas
+                ? replayComputed.dayDeltas[auditTeamId]
+                : null
+            }
+            onClose={() => setAuditTeamId(null)}
+          />
+        )}
       </div>
     );
   }
@@ -1469,6 +1847,32 @@ export function TournamentApp({
                 </div>
               </div>
 
+              {/* Opt-in Debug Date-Replay Bar (iOS HIG & Material 3) */}
+              {debugMode && (
+                <div className="rounded-[14px] overflow-hidden -mx-0.5 shadow-sm">
+                  <DebugDateReplayBar
+                    days={replayDays}
+                    selectedDateKey={selectedReplayDateKey}
+                    onSelectDateKey={setSelectedReplayDateKey}
+                    onResetToLive={handleResetReplayToLive}
+                    spMode={spBacktestMode}
+                    onChangeSpMode={setSpBacktestMode}
+                    usesTier2ExactSp={replayComputed.usesTier2ExactSp}
+                    completedGamesThroughCutoff={
+                      replayComputed.completedGamesThroughCutoff
+                    }
+                    totalGames={snapshot.games.length}
+                    onCloseDebug={() => setDebugEnabled(false)}
+                    variant="mobile"
+                    onOpenPinnedAudit={
+                      pinnedTeamRow
+                        ? () => setAuditTeamId(pinnedTeamRow.teamId)
+                        : undefined
+                    }
+                  />
+                </div>
+              )}
+
               {/* ---- TAB 1: MY TEAM ---- */}
               {activeTab === "my-team" && (
                 <>
@@ -1494,47 +1898,93 @@ export function TournamentApp({
                   </div>
 
                   {/* Pure Black Hero Rank Card */}
-                  {pinnedTeamRow && (
-                    <div
-                      className={`bg-black text-white p-[18px] ${
-                        isMaterial ? "rounded-[22px]" : "rounded-[18px]"
-                      }`}
-                    >
-                      <div className="text-[13px] text-[#b5b5ae] font-medium">
-                        Current rank
-                      </div>
-                      <div className="font-display text-[56px] font-bold leading-[1.04] mt-1 mb-3.5 tracking-tight tabular-nums">
-                        {formatOrdinal(pinnedTeamRow.rank)}
-                      </div>
-                      <div className="grid grid-cols-3 gap-2 mb-3.5">
-                        <div>
-                          <div className="text-xs text-[#a8a8a0]">Points</div>
-                          <div className="text-[20px] font-bold tabular-nums">
-                            {pinnedTeamRow.pts}
+                  {pinnedTeamRow && (() => {
+                    const heroDelta =
+                      replayComputed.dayDeltas?.[pinnedTeamRow.teamId];
+                    const heroSpEst =
+                      debugMode &&
+                      replayComputed.spEstimatedByTeam[pinnedTeamRow.teamId];
+                    return (
+                      <div
+                        className={`bg-black text-white p-[18px] ${
+                          isMaterial ? "rounded-[22px]" : "rounded-[18px]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="text-[13px] text-[#b5b5ae] font-medium">
+                            {debugMode && selectedReplayDateKey
+                              ? `Rank (${replayComputed.cutoffLabel})`
+                              : "Current rank"}
+                          </div>
+                          {debugMode && (
+                            <button
+                              type="button"
+                              onClick={() => setAuditTeamId(pinnedTeamRow.teamId)}
+                              data-testid="mobile-hero-audit-btn"
+                              className="text-xs font-semibold text-[#f5e236] hover:underline cursor-pointer"
+                            >
+                              Audit calc
+                            </button>
+                          )}
+                        </div>
+                        <div className="flex items-baseline gap-2.5 mt-1 mb-3.5">
+                          <div className="font-display text-[56px] font-bold leading-[1.04] tracking-tight tabular-nums">
+                            {formatOrdinal(pinnedTeamRow.rank)}
+                          </div>
+                          {debugMode && heroDelta && (
+                            <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold tabular-nums">
+                              {heroDelta.previousRank !== null &&
+                                heroDelta.rankDelta !== 0 && (
+                                  <span
+                                    className={`px-1.5 py-0.5 rounded ${
+                                      heroDelta.rankDelta > 0
+                                        ? "bg-[#137333]/30 text-[#7be098]"
+                                        : "bg-[#c5221f]/30 text-[#ff8f8c]"
+                                    }`}
+                                  >
+                                    {heroDelta.rankDelta > 0
+                                      ? `▲${heroDelta.rankDelta}`
+                                      : `▼${Math.abs(heroDelta.rankDelta)}`}
+                                  </span>
+                                )}
+                              {heroDelta.ptsDelta > 0 && (
+                                <span className="px-1.5 py-0.5 rounded bg-[#f5e236]/20 text-[#f5e236]">
+                                  +{heroDelta.ptsDelta} PTS
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 mb-3.5">
+                          <div>
+                            <div className="text-xs text-[#a8a8a0]">Points</div>
+                            <div className="text-[20px] font-bold tabular-nums">
+                              {pinnedTeamRow.pts}
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-xs text-[#a8a8a0]">Record</div>
+                            <div className="text-[20px] font-bold tabular-nums">
+                              {pinnedTeamRow.w}–{pinnedTeamRow.l}–
+                              {pinnedTeamRow.t}
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-xs text-[#a8a8a0]">Goal avg</div>
+                            <div className="text-[20px] font-bold tabular-nums">
+                              {pinnedTeamRow.goalAvgFormatted}
+                            </div>
                           </div>
                         </div>
-                        <div>
-                          <div className="text-xs text-[#a8a8a0]">Record</div>
-                          <div className="text-[20px] font-bold tabular-nums">
-                            {pinnedTeamRow.w}–{pinnedTeamRow.l}–
-                            {pinnedTeamRow.t}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-xs text-[#a8a8a0]">Goal avg</div>
-                          <div className="text-[20px] font-bold tabular-nums">
-                            {pinnedTeamRow.goalAvgFormatted}
-                          </div>
-                        </div>
+                        <p className="text-[12.5px] text-[#c6c6bf] leading-snug">
+                          {liveProjection ??
+                            (pinnedTeamRow.clinched
+                              ? `${shortenTeamName(pinnedTeamRow.teamName)} have clinched ${pinnedGroup?.name} and advance to the semi-finals.`
+                              : `${pinnedGroup?.name} · ${pinnedTeamRow.sp} SP${heroSpEst ? " (Est. SP)" : ""} earned · ${pinnedTeamRow.pim} PIM`)}
+                        </p>
                       </div>
-                      <p className="text-[12.5px] text-[#c6c6bf] leading-snug">
-                        {liveProjection ??
-                          (pinnedTeamRow.clinched
-                            ? `${shortenTeamName(pinnedTeamRow.teamName)} have clinched ${pinnedGroup?.name} and advance to the semi-finals.`
-                            : `${pinnedGroup?.name} · ${pinnedTeamRow.sp} SP earned · ${pinnedTeamRow.pim} PIM`)}
-                      </p>
-                    </div>
-                  )}
+                    );
+                  })()}
 
                   {/* Live or Featured Game Card */}
                   {pinnedFeaturedGame && (
@@ -1729,6 +2179,12 @@ export function TournamentApp({
                       <tbody>
                         {activeGroupStandings.rows.map((r, idx) => {
                           const isPinned = r.teamId === pinnedTeamId;
+                          const delta = debugMode
+                            ? replayComputed.dayDeltas?.[r.teamId]
+                            : undefined;
+                          const isSpEst =
+                            debugMode &&
+                            Boolean(replayComputed.spEstimatedByTeam[r.teamId]);
                           return (
                             <tr
                               key={r.teamId}
@@ -1740,13 +2196,45 @@ export function TournamentApp({
                               } ${isPinned ? "bg-[#fbf89b]" : ""}`}
                             >
                               <td className="pl-2 py-3 text-center text-[14.5px]">
-                                {r.rank}
+                                <div>{r.rank}</div>
+                                {delta &&
+                                  delta.previousRank !== null &&
+                                  delta.rankDelta !== 0 && (
+                                    <div
+                                      className={`text-[9.5px] font-extrabold leading-none mt-0.5 ${
+                                        delta.rankDelta > 0
+                                          ? "text-[#137333]"
+                                          : "text-[#c5221f]"
+                                      }`}
+                                    >
+                                      {delta.rankDelta > 0
+                                        ? `▲${delta.rankDelta}`
+                                        : `▼${Math.abs(delta.rankDelta)}`}
+                                    </div>
+                                  )}
                               </td>
                               <td className="py-3 pl-1.5 pr-1 text-[14px] font-bold text-black leading-tight">
-                                {shortenTeamName(r.teamName)}
+                                <div>{shortenTeamName(r.teamName)}</div>
+                                {debugMode && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setAuditTeamId(r.teamId);
+                                    }}
+                                    className="mt-1 inline-block text-[10px] font-bold text-[#0e6396] underline cursor-pointer"
+                                  >
+                                    Audit calc
+                                  </button>
+                                )}
                               </td>
                               <td className="py-3 px-1 text-center text-[14.5px]">
-                                {r.gp}
+                                <div>{r.gp}</div>
+                                {delta && delta.gpDelta > 0 && (
+                                  <div className="text-[9.5px] font-semibold text-[#6b6b64] leading-none mt-0.5">
+                                    +{delta.gpDelta}
+                                  </div>
+                                )}
                               </td>
                               <td className="py-3 px-1 text-center text-[14.5px]">
                                 {r.w}
@@ -1758,10 +2246,23 @@ export function TournamentApp({
                                 {r.t}
                               </td>
                               <td className="py-3 px-1 text-center text-[14.5px]">
-                                {r.sp}
+                                <div>{r.sp}</div>
+                                {isSpEst && (
+                                  <div
+                                    title="Estimated from cumulative Tier 1 SP"
+                                    className="text-[8.5px] font-bold text-[#444] bg-black/10 rounded px-0.5 leading-tight mt-0.5 whitespace-nowrap"
+                                  >
+                                    Est. SP
+                                  </div>
+                                )}
                               </td>
                               <td className="py-3 pr-3 pl-1 text-center text-[15px] font-extrabold text-black">
-                                {r.pts}
+                                <div>{r.pts}</div>
+                                {delta && delta.ptsDelta > 0 && (
+                                  <div className="text-[9.5px] font-bold text-[#0e6396] leading-none mt-0.5">
+                                    +{delta.ptsDelta}
+                                  </div>
+                                )}
                               </td>
                             </tr>
                           );
@@ -2012,6 +2513,18 @@ export function TournamentApp({
         </nav>
 
         {renderTeamPickerModal()}
+        {debugMode && (
+          <TeamCalculationAuditModal
+            audit={activeAudit}
+            cutoffLabel={replayComputed.cutoffLabel}
+            delta={
+              auditTeamId && replayComputed.dayDeltas
+                ? replayComputed.dayDeltas[auditTeamId]
+                : null
+            }
+            onClose={() => setAuditTeamId(null)}
+          />
+        )}
       </div>
     </div>
   );
