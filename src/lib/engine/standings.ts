@@ -70,9 +70,13 @@ export function calculateGoalAverage(
 export function evaluateSportsmanshipPoint(
   pim: number,
   hasDisqualifyingPenalty: boolean,
-  ruleSet: TournamentRuleSet
+  ruleSet: TournamentRuleSet,
+  sportsmanshipAwarded?: number
 ): number {
   if (!ruleSet.sportsmanship.enabled) return 0;
+  if (typeof sportsmanshipAwarded === "number") {
+    return sportsmanshipAwarded > 0 ? ruleSet.sportsmanship.points : 0;
+  }
   if (hasDisqualifyingPenalty) return 0;
   return pim <= ruleSet.sportsmanship.maxPim ? ruleSet.sportsmanship.points : 0;
 }
@@ -215,12 +219,14 @@ function buildTeamStatsForGroup(
       home.sp += evaluateSportsmanshipPoint(
         g.homePenalties.pim,
         g.homePenalties.hasDisqualifyingPenalty,
-        ruleSet
+        ruleSet,
+        g.homePenalties.sportsmanshipAwarded
       );
       away.sp += evaluateSportsmanshipPoint(
         g.awayPenalties.pim,
         g.awayPenalties.hasDisqualifyingPenalty,
-        ruleSet
+        ruleSet,
+        g.awayPenalties.sportsmanshipAwarded
       );
     }
   }

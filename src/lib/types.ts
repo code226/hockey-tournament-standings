@@ -68,15 +68,21 @@ export interface ScoringEvent {
 
 export interface TeamGamePenaltySummary {
   pim: number;
+  regularTimePim?: number;
+  penaltyOccurrences?: number;
+  sportsmanshipAwarded?: number;
   hasDisqualifyingPenalty: boolean;
   disqualifyingNote?: string;
 }
 
 export interface ScrapedGame {
   id: string;
+  spordleGameId?: number;
   gameNumber: string;
   dateLabel: string;
   isoDate: string;
+  startTimeIso?: string;
+  updatedAt?: string;
   timeLabel: string;
   status: GameStatus;
   statusRaw: string;
@@ -130,6 +136,18 @@ export interface TournamentGroup {
   teamIds: string[];
 }
 
+export interface SupportedTournamentConfig {
+  scheduleId: string;
+  sourceUrl: string;
+  name: string;
+  ruleSet: TournamentRuleSet;
+  groupNames?: string[];
+  explicitGroups?: TournamentGroup[];
+  pollingIntervalSeconds: number;
+  enabled: boolean;
+  isDefault?: boolean;
+}
+
 export interface TournamentSnapshot {
   scheduleId: string;
   title: string;
@@ -144,7 +162,7 @@ export interface TournamentSnapshot {
   ruleSet: TournamentRuleSet;
   coinTossOverrides?: Record<string, string[]>;
   syncMeta: {
-    source: "pcaha-public-scrape" | "fixture";
+    source: "spordle-api" | "pcaha-public-scrape" | "fixture";
     dataTier: "tier1-public" | "tier2-full";
     stale: boolean;
     lastError: string | null;
@@ -211,3 +229,65 @@ export interface PlayoffBracketMatchup {
 
 export type PlatformStyle = "ios" | "material3" | "web";
 export type PlatformPreference = "auto" | PlatformStyle;
+
+export type SpBacktestMode = "prorated" | "zero" | "full";
+
+export interface TournamentReplayDay {
+  key: string;
+  label: string;
+  gameCount: number;
+  roundRobinCount: number;
+  playoffCount: number;
+}
+
+export interface TeamDayDelta {
+  teamId: string;
+  rankDelta: number; // positive = moved up (e.g., 3rd -> 1st = +2)
+  ptsDelta: number;
+  gpDelta: number;
+  prevRank: number | null;
+  prevPts: number | null;
+}
+
+export interface TeamGameAuditRow {
+  gameId: string;
+  gameNumber: string;
+  dateLabel: string;
+  opponentName: string;
+  isHome: boolean;
+  goalsFor: number;
+  goalsAgainst: number;
+  cappedGf: number;
+  cappedGa: number;
+  capApplied: boolean;
+  result: "W" | "L" | "T";
+  gamePts: number;
+  spNote: string;
+}
+
+export interface TeamCalculationAudit {
+  teamId: string;
+  teamName: string;
+  groupName: string;
+  asOfLabel: string;
+  rank: number;
+  gp: number;
+  w: number;
+  l: number;
+  t: number;
+  sp: number;
+  pts: number;
+  rawGf: number;
+  rawGa: number;
+  cappedGf: number;
+  cappedGa: number;
+  goalAvgFormatted: string;
+  pim: number;
+  pointsFormula: string;
+  goalAvgFormula: string;
+  tieBreakReason: string | null;
+  spIsEstimated: boolean;
+  spBacktestMode: SpBacktestMode;
+  pimNote: string;
+  games: TeamGameAuditRow[];
+}

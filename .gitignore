@@ -9,6 +9,7 @@ Thumbs.db
 # Dependencies & Build
 node_modules/
 .next/
+.vercel/
 dist/
 build/
 coverage/

@@ -249,4 +249,52 @@ describe("Tournament Rules & Standings Engine (2026 U18C Gold Classic Rules)", (
     expect(goldGame?.awayScore).toBe(3);
     expect(goldGame?.homeScore).toBe(2);
   });
+
+  it("honors authoritative Spordle sportsmanshipAwarded on Tier 2 per-game penalties", () => {
+    // Disqualifying penalty under PIM cap (e.g., regularTimePim 8 <= 12, but Spordle awarded 0 SP)
+    expect(
+      evaluateSportsmanshipPoint(8, false, U18C_GOLD_CLASSIC_RULES, 0)
+    ).toBe(0);
+    // Authoritative 1 SP awarded even if OT/total PIM exceeded cap
+    expect(
+      evaluateSportsmanshipPoint(14, false, U18C_GOLD_CLASSIC_RULES, 1)
+    ).toBe(1);
+
+    const group: TournamentGroup = {
+      id: "g",
+      name: "Group A",
+      teamIds: ["a", "b"],
+    };
+    const teams = [makeTeam("a", "Team A", 0, 0), makeTeam("b", "Team B", 0, 0)];
+    const games = [
+      makeGame("g1", "a", "b", 4, 2, "final", {
+        homePenalties: {
+          pim: 6,
+          regularTimePim: 6,
+          sportsmanshipAwarded: 1,
+          hasDisqualifyingPenalty: false,
+        },
+        awayPenalties: {
+          pim: 30,
+          regularTimePim: 8,
+          sportsmanshipAwarded: 0,
+          hasDisqualifyingPenalty: true,
+        },
+      }),
+    ];
+    const computed = computeGroupStandings(
+      group,
+      teams,
+      games,
+      U18C_GOLD_CLASSIC_RULES
+    );
+    expect(computed.rows[0].teamId).toBe("a");
+    expect(computed.rows[0].sp).toBe(1);
+    expect(computed.rows[0].pts).toBe(3); // 2 W + 1 SP
+    expect(computed.rows[0].pim).toBe(6);
+    expect(computed.rows[1].teamId).toBe("b");
+    expect(computed.rows[1].sp).toBe(0);
+    expect(computed.rows[1].pts).toBe(0);
+    expect(computed.rows[1].pim).toBe(30);
+  });
 });

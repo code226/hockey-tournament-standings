@@ -1,32 +1,48 @@
 import crypto from "crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { getTournamentConfig } from "@/lib/config/tournaments";
 import {
   buildPlayoffBracket,
   computeAllGroupStandings,
 } from "@/lib/engine/standings";
 import {
+  isSnapshotStale,
   loadTournamentSnapshot,
   syncTournamentFromPcaha,
+  triggerBackgroundSyncIfStale,
 } from "@/lib/store/tournament-store";
 
 export const dynamic = "force-dynamic";
+
+const READ_CACHE_CONTROL = "public, s-maxage=60, stale-while-revalidate=240";
 
 export async function GET(
   request: Request,
   context: { params: Promise<{ scheduleId: string }> }
 ) {
   const { scheduleId } = await context.params;
-  let snapshot = loadTournamentSnapshot(scheduleId);
+  const isFixture = scheduleId === "candy-cane-preview";
+  const config = isFixture ? null : getTournamentConfig(scheduleId);
 
-  // If scheduleId is a numeric PCAHA schedule not yet cached locally, attempt a live public scrape
-  if (!snapshot && /^\d+$/.test(scheduleId)) {
+  if (!isFixture && !config) {
+    return NextResponse.json(
+      { error: `Tournament schedule '${scheduleId}' is not supported.` },
+      { status: 404 }
+    );
+  }
+
+  const canonicalId = isFixture ? scheduleId : config!.scheduleId;
+  let snapshot = await loadTournamentSnapshot(canonicalId);
+
+  // If a supported schedule has no cached or seeded snapshot yet, perform initial sync
+  if (!snapshot && config) {
     try {
-      const res = await syncTournamentFromPcaha(scheduleId, true);
+      const res = await syncTournamentFromPcaha(canonicalId, true);
       snapshot = res.snapshot;
     } catch (err) {
       return NextResponse.json(
         {
-          error: "Failed to scrape public PCAHA schedule",
+          error: "Failed to sync tournament schedule from Spordle API",
           detail: err instanceof Error ? err.message : String(err),
         },
         { status: 502 }
@@ -39,6 +55,14 @@ export async function GET(
       { error: `Tournament schedule '${scheduleId}' not found.` },
       { status: 404 }
     );
+  }
+
+  // Non-blocking single-flight background refresh when snapshot exceeds 300s polling window
+  if (config && isSnapshotStale(snapshot)) {
+    const staleSnapshot = snapshot;
+    after(async () => {
+      await triggerBackgroundSyncIfStale(canonicalId, staleSnapshot);
+    });
   }
 
   const groupStandings = computeAllGroupStandings(snapshot);
@@ -57,7 +81,10 @@ export async function GET(
   if (ifNoneMatch && ifNoneMatch === etag) {
     return new NextResponse(null, {
       status: 304,
-      headers: { ETag: etag },
+      headers: {
+        ETag: etag,
+        "Cache-Control": READ_CACHE_CONTROL,
+      },
     });
   }
 
@@ -66,7 +93,7 @@ export async function GET(
     headers: {
       "Content-Type": "application/json",
       ETag: etag,
-      "Cache-Control": "no-cache",
+      "Cache-Control": READ_CACHE_CONTROL,
     },
   });
 }
