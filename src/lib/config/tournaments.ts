@@ -1,4 +1,7 @@
-import { U18C_GOLD_CLASSIC_RULES } from "@/lib/rules/presets";
+import {
+  U15C_TOURNAMENT_RULES,
+  U18C_GOLD_CLASSIC_RULES,
+} from "@/lib/rules/presets";
 import type { SupportedTournamentConfig } from "@/lib/types";
 
 export const PCAHA_SCHEDULE_BASE_URL = "https://games.pcaha.ca/schedules";
@@ -53,6 +56,24 @@ export const SUPPORTED_TOURNAMENTS: SupportedTournamentConfig[] = [
     pollingIntervalSeconds: DEFAULT_POLLING_INTERVAL_SECONDS,
     enabled: true,
     isDefault: true,
+  },
+  {
+    scheduleId: "201544",
+    sourceUrl: buildPcahaScheduleUrl("201544"),
+    name: "Abbotsford U15 Rec Tournament",
+    ruleSet: U15C_TOURNAMENT_RULES,
+    groupNames: ["All Teams"],
+    pollingIntervalSeconds: DEFAULT_POLLING_INTERVAL_SECONDS,
+    enabled: true,
+  },
+  {
+    scheduleId: "204458",
+    sourceUrl: buildPcahaScheduleUrl("204458"),
+    name: "Pirates Cup Tournament - U15 C",
+    ruleSet: U15C_TOURNAMENT_RULES,
+    groupNames: ["Group A", "Group B"],
+    pollingIntervalSeconds: DEFAULT_POLLING_INTERVAL_SECONDS,
+    enabled: true,
   },
 ];
 

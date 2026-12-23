@@ -780,14 +780,20 @@ export function buildPlayoffBracket(
   if (playoffGames.length > 0) {
     const classify = (
       label: string | null
-    ): "semi-final" | "bronze" | "gold" => {
+    ): "quarter-final" | "semi-final" | "bronze" | "gold" => {
       if (!label) return "semi-final";
+      if (/\b(qf|quarter[\s-]*final)\b/i.test(label)) return "quarter-final";
       if (/bronze/i.test(label)) return "bronze";
       if (/gold|championship/i.test(label)) return "gold";
       return "semi-final";
     };
 
-    const orderWeight = { "semi-final": 1, bronze: 2, gold: 3 };
+    const orderWeight = {
+      "quarter-final": 0,
+      "semi-final": 1,
+      bronze: 2,
+      gold: 3,
+    };
     return playoffGames
       .map((g) => ({
         id: g.id,

@@ -217,7 +217,7 @@ export interface LastGameScenario {
 
 export interface PlayoffBracketMatchup {
   id: string;
-  round: "semi-final" | "bronze" | "gold";
+  round: "quarter-final" | "semi-final" | "bronze" | "gold";
   label: string;
   homeSeed?: number;
   homeTeamName: string;

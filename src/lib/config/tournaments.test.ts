@@ -46,6 +46,14 @@ describe("Supported Tournaments Registry", () => {
     expect(byId).not.toBeNull();
     expect(byUrl).toEqual(byId);
 
+    const abbotsford = getTournamentConfig("https://games.pcaha.ca/schedules/201544");
+    expect(abbotsford?.scheduleId).toBe("201544");
+    expect(abbotsford?.name).toBe("Abbotsford U15 Rec Tournament");
+
+    const piratesCup = getTournamentConfig("https://games.pcaha.ca/schedules/204458");
+    expect(piratesCup?.scheduleId).toBe("204458");
+    expect(piratesCup?.name).toBe("Pirates Cup Tournament - U15 C");
+
     expect(getTournamentConfig("999999")).toBeNull();
     expect(getTournamentConfig("https://games.pcaha.ca/schedules/999999")).toBeNull();
     expect(getTournamentConfig("not-a-schedule")).toBeNull();
