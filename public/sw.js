@@ -1,5 +1,11 @@
-const CACHE_NAME = "hockey-standings-v1";
-const SHELL_ASSETS = ["/", "/manifest.webmanifest", "/icon.svg"];
+const CACHE_NAME = "hockey-standings-v2";
+const SHELL_ASSETS = [
+  "/",
+  "/manifest.webmanifest",
+  "/icon.svg",
+  "/logos/gold-classic.png",
+  "/logos/candy-cane.png",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

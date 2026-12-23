@@ -148,12 +148,17 @@ export interface SupportedTournamentConfig {
   isDefault?: boolean;
 }
 
+export type TournamentLogoSurfaceHint = "light-pill" | "transparent";
+
 export interface TournamentSnapshot {
   scheduleId: string;
   title: string;
   seasonLabel: string;
   dateRangeLabel: string;
   sourceUrl: string;
+  logoUrl?: string;
+  logoAlt?: string;
+  logoSurfaceHint?: TournamentLogoSurfaceHint;
   scrapedAt: string;
   pollingIntervalSeconds: number;
   teams: ScrapedTeamStanding[];

@@ -1,4 +1,11 @@
-import type { TournamentSnapshot } from "@/lib/types";
+import type {
+  TournamentLogoSurfaceHint,
+  TournamentSnapshot,
+} from "@/lib/types";
+import {
+  applyTournamentLogoMetadata,
+  resolveTournamentLogo,
+} from "@/lib/branding/logos";
 import {
   DEFAULT_POLLING_INTERVAL_SECONDS,
   getSupportedTournaments,
@@ -19,6 +26,9 @@ export interface TournamentSummary {
   scheduleId: string;
   title: string;
   dateRangeLabel: string;
+  logoUrl?: string;
+  logoAlt?: string;
+  logoSurfaceHint?: TournamentLogoSurfaceHint;
   teamCount: number;
   gameCount: number;
   source: string;
@@ -29,7 +39,7 @@ export interface TournamentSummary {
  * Interactive mid-tournament demo fixture matching the Candy Cane Tournament preview.
  */
 export function getCandyCaneLivePreviewFixture(): TournamentSnapshot {
-  return {
+  return applyTournamentLogoMetadata({
     scheduleId: "candy-cane-preview",
     title: "Candy Cane Tournament (Live Preview)",
     seasonLabel: "2026-27 Tournament",
@@ -203,7 +213,7 @@ export function getCandyCaneLivePreviewFixture(): TournamentSnapshot {
       lastError: null,
       daysScraped: 2,
     },
-  };
+  });
 }
 
 function applyOverrides(
@@ -250,19 +260,19 @@ export async function loadTournamentSnapshot(
 
     const base = stored ?? readBundledSnapshotSeed(scheduleId);
     if (!base) return null;
-    return applyOverrides(base, overrides);
+    return applyTournamentLogoMetadata(applyOverrides(base, overrides));
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     const seed = readBundledSnapshotSeed(scheduleId);
     if (!seed) return null;
-    return {
+    return applyTournamentLogoMetadata({
       ...seed,
       syncMeta: {
         ...seed.syncMeta,
         stale: true,
         lastError: `Storage read failed: ${msg}`,
       },
-    };
+    });
   }
 }
 
@@ -294,16 +304,23 @@ export async function listAvailableTournaments(): Promise<TournamentSummary[]> {
         scheduleId: snap.scheduleId,
         title: snap.title,
         dateRangeLabel: snap.dateRangeLabel,
+        logoUrl: snap.logoUrl,
+        logoAlt: snap.logoAlt,
+        logoSurfaceHint: snap.logoSurfaceHint,
         teamCount: snap.teams.length,
         gameCount: snap.games.length,
         source: snap.syncMeta.source,
         scrapedAt: snap.scrapedAt,
       };
     }
+    const logo = resolveTournamentLogo(config.scheduleId, config.name);
     return {
       scheduleId: config.scheduleId,
       title: config.name,
       dateRangeLabel: "",
+      logoUrl: logo?.logoUrl,
+      logoAlt: logo?.logoAlt,
+      logoSurfaceHint: logo?.logoSurfaceHint,
       teamCount: 0,
       gameCount: 0,
       source: "spordle-api",
@@ -317,6 +334,9 @@ export async function listAvailableTournaments(): Promise<TournamentSummary[]> {
     scheduleId: preview.scheduleId,
     title: preview.title,
     dateRangeLabel: preview.dateRangeLabel,
+    logoUrl: preview.logoUrl,
+    logoAlt: preview.logoAlt,
+    logoSurfaceHint: preview.logoSurfaceHint,
     teamCount: preview.teams.length,
     gameCount: preview.games.length,
     source: preview.syncMeta.source,
@@ -370,7 +390,17 @@ export async function syncTournamentFromPcaha(
       previousSnapshot: existing,
     });
     const overrides = await adapter.getOverrides(canonicalId).catch(() => null);
-    const merged = applyOverrides(scraped, overrides);
+    const merged = applyTournamentLogoMetadata(
+      applyOverrides(
+        {
+          ...scraped,
+          logoUrl: scraped.logoUrl ?? existing?.logoUrl,
+          logoAlt: scraped.logoAlt ?? existing?.logoAlt,
+          logoSurfaceHint: scraped.logoSurfaceHint ?? existing?.logoSurfaceHint,
+        },
+        overrides
+      )
+    );
     await adapter.setSnapshot(merged);
     return { snapshot: merged, skippedDueToCooldown: false };
   } catch (err) {
@@ -434,7 +464,17 @@ export async function triggerBackgroundSyncIfStale(
       previousSnapshot: snapshot,
     });
     const overrides = await adapter.getOverrides(canonicalId).catch(() => null);
-    const merged = applyOverrides(scraped, overrides);
+    const merged = applyTournamentLogoMetadata(
+      applyOverrides(
+        {
+          ...scraped,
+          logoUrl: scraped.logoUrl ?? snapshot.logoUrl,
+          logoAlt: scraped.logoAlt ?? snapshot.logoAlt,
+          logoSurfaceHint: scraped.logoSurfaceHint ?? snapshot.logoSurfaceHint,
+        },
+        overrides
+      )
+    );
     await adapter.setSnapshot(merged);
     return true;
   } catch (err) {
