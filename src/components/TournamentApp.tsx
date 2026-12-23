@@ -19,6 +19,7 @@ import {
   DebugDateReplayBar,
   TeamCalculationAuditModal,
 } from "@/components/DebugDateReplayBar";
+import { TournamentLogo } from "@/components/TournamentLogo";
 import type { TournamentSummary } from "@/lib/store/tournament-store";
 import type {
   ComputedGroupStandings,
@@ -1089,6 +1090,13 @@ export function TournamentApp({
         {/* Pure Black Desktop Top Bar */}
         <header className="bg-black text-white h-[62px] px-6 lg:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
           <div className="flex items-center gap-3 min-w-0">
+            <TournamentLogo
+              logoUrl={snapshot.logoUrl}
+              logoAlt={snapshot.logoAlt}
+              title={snapshot.title}
+              surfaceHint={snapshot.logoSurfaceHint}
+              variant="web"
+            />
             <span className="font-display text-lg font-bold tracking-tight whitespace-nowrap mr-1">
               Tournament standings
             </span>
@@ -1670,28 +1678,37 @@ export function TournamentApp({
             <>
               {/* ---- MOBILE TOP BAR ---- */}
               <div className="flex items-center justify-between gap-2 min-h-[26px]">
-                <div className="relative min-w-0">
-                  <select
-                    aria-label="Select tournament"
-                    value={selectedScheduleId}
-                    onChange={(e) => handleSelectTournament(e.target.value)}
-                    className={`appearance-none bg-transparent pr-5 text-[14px] cursor-pointer focus:outline-none truncate max-w-[215px] ${
-                      isMaterial
-                        ? "text-[#6b6b64] font-medium"
-                        : "text-[#0e6396] font-semibold"
-                    }`}
-                  >
-                    {tournaments.map((t) => (
-                      <option key={t.scheduleId} value={t.scheduleId}>
-                        {t.title}
-                      </option>
-                    ))}
-                  </select>
-                  {!isMaterial && (
-                    <span className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-[#0e6396]">
-                      <ChevronDownIcon />
-                    </span>
-                  )}
+                <div className="flex items-center gap-2 min-w-0">
+                  <TournamentLogo
+                    logoUrl={snapshot.logoUrl}
+                    logoAlt={snapshot.logoAlt}
+                    title={snapshot.title}
+                    surfaceHint={snapshot.logoSurfaceHint}
+                    variant={isMaterial ? "material3" : "ios"}
+                  />
+                  <div className="relative min-w-0">
+                    <select
+                      aria-label="Select tournament"
+                      value={selectedScheduleId}
+                      onChange={(e) => handleSelectTournament(e.target.value)}
+                      className={`appearance-none bg-transparent pr-5 text-[14px] cursor-pointer focus:outline-none truncate max-w-[186px] ${
+                        isMaterial
+                          ? "text-[#6b6b64] font-medium"
+                          : "text-[#0e6396] font-semibold"
+                      }`}
+                    >
+                      {tournaments.map((t) => (
+                        <option key={t.scheduleId} value={t.scheduleId}>
+                          {t.title}
+                        </option>
+                      ))}
+                    </select>
+                    {!isMaterial && (
+                      <span className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-[#0e6396]">
+                        <ChevronDownIcon />
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-2.5 shrink-0 text-[13px] text-[#6f6f68]">

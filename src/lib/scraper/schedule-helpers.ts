@@ -11,7 +11,7 @@ export function isPlayoffLabel(label: string | null | undefined): boolean {
   const trimmed = label.trim();
   // Exclude bare game status strings like "FINAL", "FINAL/OT", "FINAL/SO"
   if (/^final(\/(ot|so))?$/i.test(trimmed)) return false;
-  return /\b(semi[\s-]*final|quarter[\s-]*final|gold\s+medal|bronze\s+medal|medal\s+game|championship|playoff|consolation)\b/i.test(
+  return /\b(qf|sf|semi[\s-]*final|quarter[\s-]*final|gold\s+medal|bronze\s+medal|medal\s+game|championship|playoff|consolation)\b/i.test(
     trimmed
   );
 }

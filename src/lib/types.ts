@@ -148,12 +148,17 @@ export interface SupportedTournamentConfig {
   isDefault?: boolean;
 }
 
+export type TournamentLogoSurfaceHint = "light-pill" | "transparent";
+
 export interface TournamentSnapshot {
   scheduleId: string;
   title: string;
   seasonLabel: string;
   dateRangeLabel: string;
   sourceUrl: string;
+  logoUrl?: string;
+  logoAlt?: string;
+  logoSurfaceHint?: TournamentLogoSurfaceHint;
   scrapedAt: string;
   pollingIntervalSeconds: number;
   teams: ScrapedTeamStanding[];
@@ -212,7 +217,7 @@ export interface LastGameScenario {
 
 export interface PlayoffBracketMatchup {
   id: string;
-  round: "semi-final" | "bronze" | "gold";
+  round: "quarter-final" | "semi-final" | "bronze" | "gold";
   label: string;
   homeSeed?: number;
   homeTeamName: string;

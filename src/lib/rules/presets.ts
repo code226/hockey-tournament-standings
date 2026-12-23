@@ -62,6 +62,14 @@ export const U18C_GOLD_CLASSIC_RULES: TournamentRuleSet = {
   },
 };
 
+export const U15C_TOURNAMENT_RULES: TournamentRuleSet = {
+  ...U18C_GOLD_CLASSIC_RULES,
+  id: "pcaha-u15c-2026",
+  name: "2026 PCAHA U15C Tournament Rules",
+  division: "U15C",
+  standingsMode: "competitive",
+};
+
 export const CANDY_CANE_U9_RULES: TournamentRuleSet = {
   ...U18C_GOLD_CLASSIC_RULES,
   id: "candy-cane-u9-2026",
@@ -77,6 +85,9 @@ export const CANDY_CANE_U9_RULES: TournamentRuleSet = {
 export function getRuleSetForSchedule(scheduleId: string): TournamentRuleSet {
   if (scheduleId === "203665") {
     return CANDY_CANE_U9_RULES;
+  }
+  if (scheduleId === "201544" || scheduleId === "204458") {
+    return U15C_TOURNAMENT_RULES;
   }
   return U18C_GOLD_CLASSIC_RULES;
 }

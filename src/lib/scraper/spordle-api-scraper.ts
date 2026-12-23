@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { applyTournamentLogoMetadata } from "@/lib/branding/logos";
 import {
   buildPcahaScheduleUrl,
   DEFAULT_POLLING_INTERVAL_SECONDS,
@@ -992,12 +993,15 @@ export async function scrapeSpordleSchedule(
     prev?.dateRangeLabel ||
     "";
 
-  return {
+  return applyTournamentLogoMetadata({
     scheduleId,
     title,
     seasonLabel,
     dateRangeLabel,
     sourceUrl,
+    logoUrl: prev?.logoUrl,
+    logoAlt: prev?.logoAlt,
+    logoSurfaceHint: prev?.logoSurfaceHint,
     scrapedAt: new Date(nowMs).toISOString(),
     pollingIntervalSeconds,
     teams,
@@ -1012,5 +1016,5 @@ export async function scrapeSpordleSchedule(
       lastError: null,
       daysScraped: distinctDates.size,
     },
-  };
+  });
 }
