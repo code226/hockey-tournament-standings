@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { PwaRegister } from "@/components/PwaRegister";
 import "./globals.css";
 
@@ -46,6 +47,7 @@ export default function RootLayout({
       <body className="min-h-screen antialiased">
         <PwaRegister />
         {children}
+        <Analytics />
       </body>
     </html>
   );
