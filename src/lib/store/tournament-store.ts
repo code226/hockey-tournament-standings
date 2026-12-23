@@ -1,15 +1,19 @@
-import fs from "fs";
-import path from "path";
 import type { TournamentSnapshot } from "@/lib/types";
+import {
+  DEFAULT_POLLING_INTERVAL_SECONDS,
+  getSupportedTournaments,
+  getTournamentConfig,
+} from "@/lib/config/tournaments";
 import { CANDY_CANE_U9_RULES } from "@/lib/rules/presets";
-import { scrapePcahaPublicSchedule } from "@/lib/scraper/pcaha-public-scraper";
+import { scrapeSpordleSchedule } from "@/lib/scraper/spordle-api-scraper";
+import {
+  getStorageAdapter,
+  readBundledSnapshotSeed,
+  type TournamentOverrides,
+} from "@/lib/store/storage-adapter";
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const TMP_DATA_DIR = path.join("/tmp", "hockey-standings-data");
-const MIN_SYNC_COOLDOWN_MS = 15_000;
-
-const memoryCache = new Map<string, TournamentSnapshot>();
-const lastSyncAttempt = new Map<string, number>();
+const MANUAL_SYNC_COOLDOWN_SECONDS = 15;
+const FORCE_SYNC_MUTEX_SECONDS = 5;
 
 export interface TournamentSummary {
   scheduleId: string;
@@ -22,8 +26,7 @@ export interface TournamentSummary {
 }
 
 /**
- * Interactive mid-tournament demo fixture matching the Candy Cane Tournament preview
- * (useful before Dec 19 games appear on schedule 203665).
+ * Interactive mid-tournament demo fixture matching the Candy Cane Tournament preview.
  */
 export function getCandyCaneLivePreviewFixture(): TournamentSnapshot {
   return {
@@ -33,7 +36,7 @@ export function getCandyCaneLivePreviewFixture(): TournamentSnapshot {
     dateRangeLabel: "Dec 19 - 22",
     sourceUrl: "https://games.pcaha.ca/schedules/203665",
     scrapedAt: new Date().toISOString(),
-    pollingIntervalSeconds: 60,
+    pollingIntervalSeconds: DEFAULT_POLLING_INTERVAL_SECONDS,
     ruleSet: CANDY_CANE_U9_RULES,
     groups: [
       {
@@ -186,7 +189,6 @@ export function getCandyCaneLivePreviewFixture(): TournamentSnapshot {
         awayTeamName: "Hawks",
         awayScore: 2,
       },
-      // Group B games
       { id: "gb-1", gameNumber: "Game 11", dateLabel: "Sat Dec 19", isoDate: "2026-12-19", timeLabel: "Sat 9:00 am", status: "final", statusRaw: "FINAL", venue: "Tournament Arena", rink: "Rink 3", playoffLabel: null, isPlayoff: false, homeTeamId: "bears", homeTeamName: "Bears", homeScore: 5, awayTeamId: "wolves", awayTeamName: "Wolves", awayScore: 2 },
       { id: "gb-2", gameNumber: "Game 12", dateLabel: "Sat Dec 19", isoDate: "2026-12-19", timeLabel: "Sat 11:15 am", status: "final", statusRaw: "FINAL", venue: "Tournament Arena", rink: "Rink 3", playoffLabel: null, isPlayoff: false, homeTeamId: "eagles", homeTeamName: "Eagles", homeScore: 4, awayTeamId: "sharks", awayTeamName: "Sharks", awayScore: 2 },
       { id: "gb-3", gameNumber: "Game 13", dateLabel: "Sat Dec 19", isoDate: "2026-12-19", timeLabel: "Sat 3:00 pm", status: "final", statusRaw: "FINAL", venue: "Tournament Arena", rink: "Rink 3", playoffLabel: null, isPlayoff: false, homeTeamId: "bears", homeTeamName: "Bears", homeScore: 4, awayTeamId: "eagles", awayTeamName: "Eagles", awayScore: 1 },
@@ -204,84 +206,110 @@ export function getCandyCaneLivePreviewFixture(): TournamentSnapshot {
   };
 }
 
-function filePathForSchedule(scheduleId: string, dir = DATA_DIR): string {
-  const safe = scheduleId.replace(/[^a-zA-Z0-9_-]/g, "");
-  return path.join(dir, `schedule-${safe}.json`);
+function applyOverrides(
+  snapshot: TournamentSnapshot,
+  overrides: TournamentOverrides | null
+): TournamentSnapshot {
+  if (!overrides?.coinTossOverrides) {
+    return snapshot;
+  }
+  return {
+    ...snapshot,
+    coinTossOverrides: {
+      ...snapshot.coinTossOverrides,
+      ...overrides.coinTossOverrides,
+    },
+  };
 }
 
-export function loadTournamentSnapshot(
+export function isSnapshotStale(
+  snapshot: TournamentSnapshot,
+  nowMs: number = Date.now()
+): boolean {
+  const scrapedMs = Date.parse(snapshot.scrapedAt);
+  if (Number.isNaN(scrapedMs)) return true;
+  const intervalSeconds =
+    snapshot.pollingIntervalSeconds || DEFAULT_POLLING_INTERVAL_SECONDS;
+  return nowMs - scrapedMs > intervalSeconds * 1000;
+}
+
+export async function loadTournamentSnapshot(
   scheduleId: string
-): TournamentSnapshot | null {
+): Promise<TournamentSnapshot | null> {
   if (scheduleId === "candy-cane-preview") {
     return getCandyCaneLivePreviewFixture();
   }
-  const cached = memoryCache.get(scheduleId);
-  if (cached) return cached;
 
-  // Prefer fresh runtime snapshot in /tmp (Vercel serverless writable dir), then bundled data/
-  for (const dir of [TMP_DATA_DIR, DATA_DIR]) {
-    const fp = filePathForSchedule(scheduleId, dir);
-    if (fs.existsSync(fp)) {
-      try {
-        const parsed = JSON.parse(
-          fs.readFileSync(fp, "utf-8")
-        ) as TournamentSnapshot;
-        memoryCache.set(scheduleId, parsed);
-        return parsed;
-      } catch {
-        // try next directory
-      }
-    }
-  }
-  return null;
-}
+  const adapter = getStorageAdapter();
 
-export function saveTournamentSnapshot(snapshot: TournamentSnapshot): void {
-  memoryCache.set(snapshot.scheduleId, snapshot);
-  const serialized = JSON.stringify(snapshot, null, 2);
   try {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    fs.writeFileSync(filePathForSchedule(snapshot.scheduleId, DATA_DIR), serialized);
-  } catch {
-    // Fallback to /tmp on read-only serverless filesystems (e.g., Vercel)
-    try {
-      fs.mkdirSync(TMP_DATA_DIR, { recursive: true });
-      fs.writeFileSync(
-        filePathForSchedule(snapshot.scheduleId, TMP_DATA_DIR),
-        serialized
-      );
-    } catch {
-      // Keep hot in-memory cache even if disk writes are disabled
-    }
+    const [stored, overrides] = await Promise.all([
+      adapter.getSnapshot(scheduleId),
+      adapter.getOverrides(scheduleId),
+    ]);
+
+    const base = stored ?? readBundledSnapshotSeed(scheduleId);
+    if (!base) return null;
+    return applyOverrides(base, overrides);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    const seed = readBundledSnapshotSeed(scheduleId);
+    if (!seed) return null;
+    return {
+      ...seed,
+      syncMeta: {
+        ...seed.syncMeta,
+        stale: true,
+        lastError: `Storage read failed: ${msg}`,
+      },
+    };
   }
 }
 
-export function listAvailableTournaments(): TournamentSummary[] {
-  const list: TournamentSummary[] = [];
-  if (fs.existsSync(DATA_DIR)) {
-    const files = fs
-      .readdirSync(DATA_DIR)
-      .filter((f) => f.startsWith("schedule-") && f.endsWith(".json"))
-      .sort();
-    for (const file of files) {
-      try {
-        const snap = JSON.parse(
-          fs.readFileSync(path.join(DATA_DIR, file), "utf-8")
-        ) as TournamentSnapshot;
-        list.push({
-          scheduleId: snap.scheduleId,
-          title: snap.title,
-          dateRangeLabel: snap.dateRangeLabel,
-          teamCount: snap.teams.length,
-          gameCount: snap.games.length,
-          source: snap.syncMeta.source,
-          scrapedAt: snap.scrapedAt,
-        });
-      } catch {
-        // ignore corrupt file
-      }
+export async function saveTournamentSnapshot(
+  snapshot: TournamentSnapshot
+): Promise<void> {
+  const adapter = getStorageAdapter();
+  await adapter.setSnapshot(snapshot);
+}
+
+export async function saveTournamentOverrides(
+  scheduleId: string,
+  overrides: TournamentOverrides
+): Promise<void> {
+  const adapter = getStorageAdapter();
+  await adapter.setOverrides(scheduleId, overrides);
+}
+
+export async function listAvailableTournaments(): Promise<TournamentSummary[]> {
+  const configured = getSupportedTournaments();
+  const snapshots = await Promise.all(
+    configured.map((config) => loadTournamentSnapshot(config.scheduleId))
+  );
+
+  const list: TournamentSummary[] = configured.map((config, idx) => {
+    const snap = snapshots[idx];
+    if (snap) {
+      return {
+        scheduleId: snap.scheduleId,
+        title: snap.title,
+        dateRangeLabel: snap.dateRangeLabel,
+        teamCount: snap.teams.length,
+        gameCount: snap.games.length,
+        source: snap.syncMeta.source,
+        scrapedAt: snap.scrapedAt,
+      };
     }
-  }
+    return {
+      scheduleId: config.scheduleId,
+      title: config.name,
+      dateRangeLabel: "",
+      teamCount: 0,
+      gameCount: 0,
+      source: "spordle-api",
+      scrapedAt: "",
+    };
+  });
 
   // Always include the live-preview fixture so participants can inspect live-game UX
   const preview = getCandyCaneLivePreviewFixture();
@@ -298,9 +326,15 @@ export function listAvailableTournaments(): TournamentSummary[] {
   return list;
 }
 
+export interface SyncOptions {
+  scraper?: typeof scrapeSpordleSchedule;
+  lockTtlSeconds?: number;
+}
+
 export async function syncTournamentFromPcaha(
   scheduleId: string,
-  force = false
+  force = false,
+  options?: SyncOptions
 ): Promise<{
   snapshot: TournamentSnapshot;
   skippedDueToCooldown: boolean;
@@ -312,26 +346,38 @@ export async function syncTournamentFromPcaha(
     };
   }
 
-  const now = Date.now();
-  const prevAttempt = lastSyncAttempt.get(scheduleId) ?? 0;
-  const existing = loadTournamentSnapshot(scheduleId);
+  const config = getTournamentConfig(scheduleId);
+  if (!config) {
+    throw new Error(`Unsupported tournament schedule '${scheduleId}'.`);
+  }
 
-  if (!force && existing && now - prevAttempt < MIN_SYNC_COOLDOWN_MS) {
+  const canonicalId = config.scheduleId;
+  const adapter = getStorageAdapter();
+  const existing = await loadTournamentSnapshot(canonicalId);
+
+  const lockTtl = force
+    ? FORCE_SYNC_MUTEX_SECONDS
+    : options?.lockTtlSeconds ?? MANUAL_SYNC_COOLDOWN_SECONDS;
+
+  const acquired = await adapter.acquireSyncLock(canonicalId, lockTtl);
+  if (!acquired && existing) {
     return { snapshot: existing, skippedDueToCooldown: true };
   }
 
-  lastSyncAttempt.set(scheduleId, now);
+  const scraper = options?.scraper ?? scrapeSpordleSchedule;
   try {
-    const scraped = await scrapePcahaPublicSchedule(scheduleId, {
-      groupNames:
-        scheduleId === "202755"
-          ? ["Gold Group", "Blue Group", "Black Group", "White Group"]
-          : ["Group A", "Group B", "Group C", "Group D"],
+    const scraped = await scraper(canonicalId, {
+      previousSnapshot: existing,
     });
-    saveTournamentSnapshot(scraped);
-    return { snapshot: scraped, skippedDueToCooldown: false };
+    const overrides = await adapter.getOverrides(canonicalId).catch(() => null);
+    const merged = applyOverrides(scraped, overrides);
+    await adapter.setSnapshot(merged);
+    return { snapshot: merged, skippedDueToCooldown: false };
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
+    if (force && acquired) {
+      await adapter.releaseSyncLock(canonicalId).catch(() => undefined);
+    }
     if (existing) {
       const staleCopy: TournamentSnapshot = {
         ...existing,
@@ -341,9 +387,67 @@ export async function syncTournamentFromPcaha(
           lastError: msg,
         },
       };
-      memoryCache.set(scheduleId, staleCopy);
+      await adapter.setSnapshot(staleCopy).catch(() => undefined);
       return { snapshot: staleCopy, skippedDueToCooldown: false };
     }
     throw err;
+  }
+}
+
+/**
+ * Single-flight background refresh helper intended for Next.js `after()`.
+ * Checks if `snapshot` is older than its pollingIntervalSeconds (default 300s) and
+ * acquires a distributed Redis/local lock for that interval so only one serverless
+ * instance invokes Spordle across concurrent spectator requests.
+ */
+export async function triggerBackgroundSyncIfStale(
+  scheduleId: string,
+  snapshot: TournamentSnapshot,
+  options?: {
+    scraper?: typeof scrapeSpordleSchedule;
+    nowMs?: number;
+  }
+): Promise<boolean> {
+  if (scheduleId === "candy-cane-preview") return false;
+  const config = getTournamentConfig(scheduleId);
+  if (!config) return false;
+  if (!isSnapshotStale(snapshot, options?.nowMs)) return false;
+
+  const canonicalId = config.scheduleId;
+  const adapter = getStorageAdapter();
+  const intervalSeconds =
+    snapshot.pollingIntervalSeconds ||
+    config.pollingIntervalSeconds ||
+    DEFAULT_POLLING_INTERVAL_SECONDS;
+
+  let acquired = false;
+  try {
+    acquired = await adapter.acquireSyncLock(canonicalId, intervalSeconds);
+  } catch {
+    return false;
+  }
+  if (!acquired) return false;
+
+  const scraper = options?.scraper ?? scrapeSpordleSchedule;
+  try {
+    const scraped = await scraper(canonicalId, {
+      previousSnapshot: snapshot,
+    });
+    const overrides = await adapter.getOverrides(canonicalId).catch(() => null);
+    const merged = applyOverrides(scraped, overrides);
+    await adapter.setSnapshot(merged);
+    return true;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    const staleCopy: TournamentSnapshot = {
+      ...snapshot,
+      syncMeta: {
+        ...snapshot.syncMeta,
+        stale: true,
+        lastError: msg,
+      },
+    };
+    await adapter.setSnapshot(staleCopy).catch(() => undefined);
+    return false;
   }
 }

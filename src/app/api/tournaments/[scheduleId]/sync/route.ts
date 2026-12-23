@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTournamentConfig } from "@/lib/config/tournaments";
 import {
   buildPlayoffBracket,
   computeAllGroupStandings,
@@ -12,23 +13,41 @@ export async function POST(
   context: { params: Promise<{ scheduleId: string }> }
 ) {
   const { scheduleId } = await context.params;
+  const isFixture = scheduleId === "candy-cane-preview";
+  const config = isFixture ? null : getTournamentConfig(scheduleId);
+
+  if (!isFixture && !config) {
+    return NextResponse.json(
+      { error: `Tournament schedule '${scheduleId}' is not supported.` },
+      { status: 404 }
+    );
+  }
+
+  const canonicalId = isFixture ? scheduleId : config!.scheduleId;
   const url = new URL(request.url);
   const force = url.searchParams.get("force") === "true";
 
   try {
     const { snapshot, skippedDueToCooldown } = await syncTournamentFromPcaha(
-      scheduleId,
+      canonicalId,
       force
     );
     const groupStandings = computeAllGroupStandings(snapshot);
     const playoffBracket = buildPlayoffBracket(snapshot, groupStandings);
 
-    return NextResponse.json({
-      skippedDueToCooldown,
-      snapshot,
-      groupStandings,
-      playoffBracket,
-    });
+    return NextResponse.json(
+      {
+        skippedDueToCooldown,
+        snapshot,
+        groupStandings,
+        playoffBracket,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
+    );
   } catch (err) {
     return NextResponse.json(
       {

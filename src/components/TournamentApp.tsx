@@ -2,11 +2,23 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  buildTeamCalculationAudit,
+  computeReplayDayDiff,
+  extractTournamentDays,
+  projectSnapshotAsOfDate,
+} from "@/lib/engine/date-replay";
+import {
+  buildPlayoffBracket,
+  computeAllGroupStandings,
   computeLastGameScenarios,
   computeLiveRankProjection,
   formatOrdinal,
   isGameCompleted,
 } from "@/lib/engine/standings";
+import {
+  DebugDateReplayBar,
+  TeamCalculationAuditModal,
+} from "@/components/DebugDateReplayBar";
 import type { TournamentSummary } from "@/lib/store/tournament-store";
 import type {
   ComputedGroupStandings,
@@ -14,6 +26,8 @@ import type {
   PlatformStyle,
   PlayoffBracketMatchup,
   ScrapedGame,
+  SpBacktestMode,
+  TeamDayDelta,
   TournamentSnapshot,
 } from "@/lib/types";
 
@@ -208,8 +222,27 @@ export function TournamentApp({
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [showTeamPicker, setShowTeamPicker] = useState<boolean>(false);
   const [teamSearch, setTeamSearch] = useState<string>("");
+  const [debugEnabled, setDebugEnabled] = useState<boolean>(false);
+  const [replayDateKey, setReplayDateKey] = useState<string | null>(null);
+  const [spBacktestMode, setSpBacktestMode] = useState<SpBacktestMode>("prorated");
+  const [auditTeamId, setAuditTeamId] = useState<string | null>(null);
 
   const etagRef = useRef<string | null>(null);
+
+  const handleToggleDebug = useCallback((next: boolean) => {
+    setDebugEnabled(next);
+    if (!next) {
+      setReplayDateKey(null);
+      setSpBacktestMode("prorated");
+      setAuditTeamId(null);
+    }
+    try {
+      if (next) sessionStorage.setItem("hts_debug_replay", "1");
+      else sessionStorage.removeItem("hts_debug_replay");
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   // Hydrate client viewport, online state, and saved preferences
   useEffect(() => {
@@ -224,6 +257,14 @@ export function TournamentApp({
     window.addEventListener("offline", onOffline);
 
     try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("debug") === "1") {
+        setDebugEnabled(true);
+        sessionStorage.setItem("hts_debug_replay", "1");
+      } else if (sessionStorage.getItem("hts_debug_replay") === "1") {
+        setDebugEnabled(true);
+      }
+
       const savedStyle = localStorage.getItem("hts_style") as PlatformPreference | null;
       if (savedStyle && ["auto", "ios", "material3", "web"].includes(savedStyle)) {
         setStylePref(savedStyle);
@@ -249,6 +290,28 @@ export function TournamentApp({
       window.removeEventListener("offline", onOffline);
     };
   }, [initialPayload.snapshot.teams, selectedScheduleId]);
+
+  // Keyboard shortcut: Shift+D toggles opt-in debug date replay
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.shiftKey && (e.key === "D" || e.key === "d")) {
+        e.preventDefault();
+        handleToggleDebug(!debugEnabled);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [debugEnabled, handleToggleDebug]);
 
   const activePlatform: PlatformStyle = useMemo(() => {
     if (stylePref !== "auto") return stylePref;
@@ -349,6 +412,8 @@ export function TournamentApp({
   const handleSelectTournament = async (scheduleId: string) => {
     setSelectedScheduleId(scheduleId);
     setSelectedGameId(null);
+    setReplayDateKey(null);
+    setAuditTeamId(null);
     etagRef.current = null;
     await fetchTournament(scheduleId, false);
   };
@@ -411,8 +476,103 @@ export function TournamentApp({
     }
   };
 
-  // Derived data for selected group & pinned team
-  const { snapshot, groupStandings, playoffBracket } = payload;
+  // Derived data for selected group & pinned team (projected when debug date-replay is active)
+  const replayDays = useMemo(
+    () => extractTournamentDays(payload.snapshot.games),
+    [payload.snapshot.games]
+  );
+
+  const replayState = useMemo(() => {
+    const activeCutoff = debugEnabled ? replayDateKey : null;
+    const activeSpMode: SpBacktestMode = debugEnabled
+      ? spBacktestMode
+      : "prorated";
+
+    if (activeCutoff === null && activeSpMode === "prorated") {
+      return {
+        snapshot: payload.snapshot,
+        groupStandings: payload.groupStandings,
+        playoffBracket: payload.playoffBracket,
+        estimatedSpTeamIds: new Set<string>(),
+        asOfLabel: "Live / All games",
+        dayDeltas: new Map<string, TeamDayDelta>(),
+      };
+    }
+
+    const projected = projectSnapshotAsOfDate(
+      payload.snapshot,
+      activeCutoff,
+      activeSpMode
+    );
+    const computedGroups = computeAllGroupStandings(projected.snapshot);
+    const computedBracket = buildPlayoffBracket(
+      projected.snapshot,
+      computedGroups
+    );
+
+    let dayDeltas = new Map<string, TeamDayDelta>();
+    if (activeCutoff !== null) {
+      const cutoffIdx = replayDays.findIndex((d) => d.key === activeCutoff);
+      if (cutoffIdx > 0) {
+        const prevProj = projectSnapshotAsOfDate(
+          payload.snapshot,
+          replayDays[cutoffIdx - 1].key,
+          activeSpMode
+        );
+        const prevGroups = computeAllGroupStandings(prevProj.snapshot);
+        dayDeltas = computeReplayDayDiff(computedGroups, prevGroups);
+      } else if (cutoffIdx === 0) {
+        dayDeltas = computeReplayDayDiff(computedGroups, null);
+      }
+    }
+
+    return {
+      snapshot: projected.snapshot,
+      groupStandings: computedGroups,
+      playoffBracket: computedBracket,
+      estimatedSpTeamIds: projected.estimatedSpTeamIds,
+      asOfLabel: projected.asOfLabel,
+      dayDeltas,
+    };
+  }, [debugEnabled, payload, replayDateKey, replayDays, spBacktestMode]);
+
+  const {
+    snapshot,
+    groupStandings,
+    playoffBracket,
+    estimatedSpTeamIds,
+    asOfLabel,
+    dayDeltas,
+  } = replayState;
+
+  const auditPayload = useMemo(() => {
+    if (!debugEnabled || !auditTeamId) return null;
+    for (const grp of groupStandings) {
+      const row = grp.rows.find((r) => r.teamId === auditTeamId);
+      if (row) {
+        return buildTeamCalculationAudit(
+          auditTeamId,
+          snapshot,
+          grp.groupName,
+          row,
+          {
+            asOfLabel,
+            spBacktestMode,
+            estimatedSpTeamIds,
+          }
+        );
+      }
+    }
+    return null;
+  }, [
+    asOfLabel,
+    auditTeamId,
+    debugEnabled,
+    estimatedSpTeamIds,
+    groupStandings,
+    snapshot,
+    spBacktestMode,
+  ]);
 
   const pinnedGroup = useMemo(() => {
     return (
@@ -899,6 +1059,23 @@ export function TournamentApp({
                 )}
               </div>
             </div>
+            <div className="flex items-center justify-between text-xs text-[#6b6b64] pt-1 border-t border-[#e5e5de]">
+              <span>Debug date replay (Shift+D):</span>
+              <button
+                type="button"
+                onClick={() => {
+                  handleToggleDebug(!debugEnabled);
+                  setShowTeamPicker(false);
+                }}
+                className={`px-2.5 py-1 rounded-md font-bold cursor-pointer ${
+                  debugEnabled
+                    ? "bg-[#1d3447] text-[#ffce29]"
+                    : "bg-white border border-[#d8d8d0] text-[#333]"
+                }`}
+              >
+                {debugEnabled ? "On" : "Off"}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -979,6 +1156,18 @@ export function TournamentApp({
           </div>
         </header>
 
+        {debugEnabled && (
+          <DebugDateReplayBar
+            days={replayDays}
+            selectedDateKey={replayDateKey}
+            onSelectDateKey={setReplayDateKey}
+            spBacktestMode={spBacktestMode}
+            onChangeSpBacktestMode={setSpBacktestMode}
+            isTier1={snapshot.syncMeta.dataTier === "tier1-public"}
+            onCloseDebug={() => handleToggleDebug(false)}
+          />
+        )}
+
         {/* Offline / Sync Status Banner */}
         {(isOffline || syncNotice) && (
           <div className="bg-[#fbf89b] text-black text-xs font-semibold px-8 py-2 flex items-center justify-between">
@@ -1009,12 +1198,23 @@ export function TournamentApp({
                   <span className="text-[13.5px] text-[#b5b5ae] font-medium truncate">
                     {shortenTeamName(pinnedTeamRow.teamName)} · current rank
                   </span>
-                  <button
-                    onClick={() => setShowTeamPicker(true)}
-                    className="text-xs font-semibold text-[#f5e236] hover:underline shrink-0 cursor-pointer"
-                  >
-                    Change team
-                  </button>
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    {debugEnabled && (
+                      <button
+                        type="button"
+                        onClick={() => setAuditTeamId(pinnedTeamRow.teamId)}
+                        className="text-xs font-bold px-2 py-0.5 rounded bg-white/15 text-[#ffce29] hover:bg-white/25 cursor-pointer"
+                      >
+                        Audit math
+                      </button>
+                    )}
+                    <button
+                      onClick={() => setShowTeamPicker(true)}
+                      className="text-xs font-semibold text-[#f5e236] hover:underline cursor-pointer"
+                    >
+                      Change team
+                    </button>
+                  </div>
                 </div>
                 <div className="font-display text-[64px] font-bold leading-[1.04] mt-1.5 mb-4 tracking-tight tabular-nums">
                   {formatOrdinal(pinnedTeamRow.rank)}
@@ -1170,6 +1370,8 @@ export function TournamentApp({
                     <tbody>
                       {activeGroupStandings.rows.map((r) => {
                         const isPinned = r.teamId === pinnedTeamId;
+                        const delta = debugEnabled ? dayDeltas.get(r.teamId) : undefined;
+                        const isSpEst = debugEnabled && estimatedSpTeamIds.has(r.teamId);
                         return (
                           <tr
                             key={r.teamId}
@@ -1186,11 +1388,40 @@ export function TournamentApp({
                             }`}
                           >
                             <td className="pl-4 py-3.5 text-center text-[15px]">
-                              {r.rank}
+                              <div className="inline-flex items-center gap-1">
+                                <span>{r.rank}</span>
+                                {delta && delta.rankDelta !== 0 && (
+                                  <span
+                                    className={`text-[11px] font-bold ${
+                                      delta.rankDelta > 0
+                                        ? "text-[#15803d]"
+                                        : "text-[#b91c1c]"
+                                    }`}
+                                  >
+                                    {delta.rankDelta > 0
+                                      ? `▲${delta.rankDelta}`
+                                      : `▼${Math.abs(delta.rankDelta)}`}
+                                  </span>
+                                )}
+                              </div>
                             </td>
                             <td className="py-3.5 px-2 text-[15.5px]">
-                              <div className="font-bold text-black">
-                                {shortenTeamName(r.teamName)}
+                              <div className="flex items-center gap-2">
+                                <span className="font-bold text-black">
+                                  {shortenTeamName(r.teamName)}
+                                </span>
+                                {debugEnabled && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setAuditTeamId(r.teamId);
+                                    }}
+                                    className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#1d3447] text-[#ffce29] hover:opacity-90 cursor-pointer shrink-0"
+                                  >
+                                    Audit
+                                  </button>
+                                )}
                               </div>
                               {r.tieBreakReason && (
                                 <div className="text-[11.5px] text-[#0e6396] font-medium">
@@ -1202,9 +1433,24 @@ export function TournamentApp({
                             <td className="py-3.5 px-2 text-center">{r.w}</td>
                             <td className="py-3.5 px-2 text-center">{r.l}</td>
                             <td className="py-3.5 px-2 text-center">{r.t}</td>
-                            <td className="py-3.5 px-2 text-center">{r.sp}</td>
+                            <td className="py-3.5 px-2 text-center">
+                              <span>{r.sp}</span>
+                              {isSpEst && (
+                                <span
+                                  title="Prorated from Tier 1 cumulative SP"
+                                  className="ml-1 text-[10px] font-bold text-[#9a6700] bg-[#fef3c7] px-1 py-0.5 rounded"
+                                >
+                                  Est. SP
+                                </span>
+                              )}
+                            </td>
                             <td className="py-3.5 px-2 text-center font-extrabold text-black">
-                              {r.pts}
+                              <span>{r.pts}</span>
+                              {delta && delta.ptsDelta > 0 && (
+                                <span className="ml-1 text-[11px] font-bold text-[#15803d]">
+                                  +{delta.ptsDelta}
+                                </span>
+                              )}
                             </td>
                             <td className="py-3.5 px-2 text-center">
                               {r.goalAvgFormatted}
@@ -1323,6 +1569,10 @@ export function TournamentApp({
         )}
 
         {renderTeamPickerModal()}
+        <TeamCalculationAuditModal
+          audit={auditPayload}
+          onClose={() => setAuditTeamId(null)}
+        />
       </div>
     );
   }
@@ -1469,6 +1719,19 @@ export function TournamentApp({
                 </div>
               </div>
 
+              {debugEnabled && (
+                <DebugDateReplayBar
+                  days={replayDays}
+                  selectedDateKey={replayDateKey}
+                  onSelectDateKey={setReplayDateKey}
+                  spBacktestMode={spBacktestMode}
+                  onChangeSpBacktestMode={setSpBacktestMode}
+                  isTier1={snapshot.syncMeta.dataTier === "tier1-public"}
+                  onCloseDebug={() => handleToggleDebug(false)}
+                  compact
+                />
+              )}
+
               {/* ---- TAB 1: MY TEAM ---- */}
               {activeTab === "my-team" && (
                 <>
@@ -1500,8 +1763,19 @@ export function TournamentApp({
                         isMaterial ? "rounded-[22px]" : "rounded-[18px]"
                       }`}
                     >
-                      <div className="text-[13px] text-[#b5b5ae] font-medium">
-                        Current rank
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="text-[13px] text-[#b5b5ae] font-medium">
+                          Current rank
+                        </div>
+                        {debugEnabled && (
+                          <button
+                            type="button"
+                            onClick={() => setAuditTeamId(pinnedTeamRow.teamId)}
+                            className="text-[11px] font-bold px-2 py-0.5 rounded bg-white/15 text-[#ffce29] cursor-pointer"
+                          >
+                            Audit math
+                          </button>
+                        )}
                       </div>
                       <div className="font-display text-[56px] font-bold leading-[1.04] mt-1 mb-3.5 tracking-tight tabular-nums">
                         {formatOrdinal(pinnedTeamRow.rank)}
@@ -1729,6 +2003,8 @@ export function TournamentApp({
                       <tbody>
                         {activeGroupStandings.rows.map((r, idx) => {
                           const isPinned = r.teamId === pinnedTeamId;
+                          const delta = debugEnabled ? dayDeltas.get(r.teamId) : undefined;
+                          const isSpEst = debugEnabled && estimatedSpTeamIds.has(r.teamId);
                           return (
                             <tr
                               key={r.teamId}
@@ -1740,10 +2016,37 @@ export function TournamentApp({
                               } ${isPinned ? "bg-[#fbf89b]" : ""}`}
                             >
                               <td className="pl-2 py-3 text-center text-[14.5px]">
-                                {r.rank}
+                                <div>{r.rank}</div>
+                                {delta && delta.rankDelta !== 0 && (
+                                  <div
+                                    className={`text-[10px] font-bold leading-none ${
+                                      delta.rankDelta > 0
+                                        ? "text-[#15803d]"
+                                        : "text-[#b91c1c]"
+                                    }`}
+                                  >
+                                    {delta.rankDelta > 0
+                                      ? `▲${delta.rankDelta}`
+                                      : `▼${Math.abs(delta.rankDelta)}`}
+                                  </div>
+                                )}
                               </td>
                               <td className="py-3 pl-1.5 pr-1 text-[14px] font-bold text-black leading-tight">
-                                {shortenTeamName(r.teamName)}
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span>{shortenTeamName(r.teamName)}</span>
+                                  {debugEnabled && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setAuditTeamId(r.teamId);
+                                      }}
+                                      className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#1d3447] text-[#ffce29] cursor-pointer"
+                                    >
+                                      Audit
+                                    </button>
+                                  )}
+                                </div>
                               </td>
                               <td className="py-3 px-1 text-center text-[14.5px]">
                                 {r.gp}
@@ -1758,10 +2061,20 @@ export function TournamentApp({
                                 {r.t}
                               </td>
                               <td className="py-3 px-1 text-center text-[14.5px]">
-                                {r.sp}
+                                <span>{r.sp}</span>
+                                {isSpEst && (
+                                  <span className="block text-[9px] font-bold text-[#9a6700]">
+                                    Est.
+                                  </span>
+                                )}
                               </td>
                               <td className="py-3 pr-3 pl-1 text-center text-[15px] font-extrabold text-black">
-                                {r.pts}
+                                <span>{r.pts}</span>
+                                {delta && delta.ptsDelta > 0 && (
+                                  <span className="block text-[10px] font-bold text-[#15803d] leading-none">
+                                    +{delta.ptsDelta}
+                                  </span>
+                                )}
                               </td>
                             </tr>
                           );
@@ -2012,6 +2325,10 @@ export function TournamentApp({
         </nav>
 
         {renderTeamPickerModal()}
+        <TeamCalculationAuditModal
+          audit={auditPayload}
+          onClose={() => setAuditTeamId(null)}
+        />
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import {
   buildPlayoffBracket,
   computeAllGroupStandings,
 } from "@/lib/engine/standings";
+import { getDefaultTournamentConfig } from "@/lib/config/tournaments";
 import {
   getCandyCaneLivePreviewFixture,
   listAvailableTournaments,
@@ -11,11 +12,13 @@ import { TournamentApp } from "@/components/TournamentApp";
 
 export const dynamic = "force-dynamic";
 
-export default function HomePage() {
-  const tournaments = listAvailableTournaments();
-  // Default to the real scraped U18C Gold Classic (202755) if present, else live preview
-  const initialSnapshot =
-    loadTournamentSnapshot("202755") ?? getCandyCaneLivePreviewFixture();
+export default async function HomePage() {
+  const defaultTournament = getDefaultTournamentConfig();
+  const [tournaments, loadedSnapshot] = await Promise.all([
+    listAvailableTournaments(),
+    loadTournamentSnapshot(defaultTournament.scheduleId),
+  ]);
+  const initialSnapshot = loadedSnapshot ?? getCandyCaneLivePreviewFixture();
   const initialStandings = computeAllGroupStandings(initialSnapshot);
   const initialBracket = buildPlayoffBracket(initialSnapshot, initialStandings);
 

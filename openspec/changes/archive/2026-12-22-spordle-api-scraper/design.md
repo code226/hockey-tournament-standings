@@ -35,7 +35,7 @@ Because `games.pcaha.ca` and `page.spordle.com` are Spordle Play SPAs backed by 
 ### 0. Declarative Supported Tournaments Registry (`src/lib/config/tournaments.ts`)
 - **Decision**: Define a typed `SUPPORTED_TOURNAMENTS: SupportedTournamentConfig[]` registry keyed by PCAHA `scheduleId` (derived from `https://games.pcaha.ca/schedules/<scheduleId>`) along with helper functions:
   - `parsePcahaScheduleId(input: string): string` — normalizes either a numeric ID (`"202755"`) or full PCAHA schedule URL (`"https://games.pcaha.ca/schedules/202755"`).
-  - `getSupportedTournaments()` — returns all enabled configured tournaments (starting with `202755` — **CMHA Gold Classic**, `sourceUrl: "https://games.pcaha.ca/schedules/202755"`, `ruleSet: U18C_GOLD_CLASSIC_RULES`, `groupNames: ["Gold Group", "Blue Group", "Black Group", "White Group"]`, `isDefault: true`, `enabled: true`).
+  - `getSupportedTournaments()` — returns all enabled configured tournaments (starting with `202755` — **CMHA Gold Classic**, `sourceUrl: "https://games.pcaha.ca/schedules/202755"`, `ruleSet: U18C_GOLD_CLASSIC_RULES`, `groupNames: ["Gold Group", "Blue Group", "Black Group", "White Group"]`, `pollingIntervalSeconds: 300`, `isDefault: true`, `enabled: true`).
   - `getTournamentConfig(scheduleIdOrUrl: string)` — resolves a supported tournament config or returns `null` if not configured/enabled.
   - `getDefaultTournamentConfig()` — resolves the default landing tournament for `src/app/page.tsx`.
   - Adding a future tournament (such as Candy Cane `203665` from `https://games.pcaha.ca/schedules/203665`) requires only adding an entry to `SUPPORTED_TOURNAMENTS` (and optionally gating via `enabled`).
@@ -56,7 +56,7 @@ Because `games.pcaha.ca` and `page.spordle.com` are Spordle Play SPAs backed by 
      - Reuse cached team metadata (`teamName`, `shortName`, `logoUrl`) from the previous `TournamentSnapshot` when available.
      - For any team ID still missing metadata, pick a minimal covering set of games from Stage 1 to fetch via `pub-api` (typically ~10–12 calls for a 20-team tournament instead of 44 calls).
      - Also fetch `pub-api` for any game that appears currently in-window (between `startTime - 15m` and `endTime + 90m` without finalized `teamStats`, or previously marked `live`) so `isLive` and real-time `score` map stay up to date.
-- **Rationale**: Avoids N+1 fan-out across 40+ historical games on every 60-second poll while guaranteeing 100% team name/logo coverage and live-game score updates.
+- **Rationale**: Avoids N+1 fan-out across 40+ historical games on every 5-minute (`300s`) poll while guaranteeing 100% team name/logo coverage and live-game score updates.
 - **Alternatives Considered**: Fetching `pub-api` for every game unconditionally works for small tournaments (~44 calls) but wastes bandwidth on repeated polls and risks upstream rate limiting (`429`).
 
 ### 3. Authoritative Per-Game Sportsmanship Point & PIM Mapping

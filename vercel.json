@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "src/app/api/schedules/sync-tournaments/route.ts": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "sync-tournaments": {
+      "schedule": "*/15 * * * *",
+      "timezone": "America/Vancouver",
+      "jitter": 15,
+      "function": "api/schedules/sync-tournaments"
+    }
+  }
+}
