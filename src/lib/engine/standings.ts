@@ -247,9 +247,11 @@ function buildTeamStatsForGroup(
     } else if (scraped) {
       // Tier 1 public scrape: Spordle Standings gives authoritative cumulative SP and PIM.
       // Cap SP at round-robin GP (in case scraped Standings includes playoff games' SP).
-      if (scraped.sp !== null) {
+      if (!ruleSet.sportsmanship.enabled) {
+        st.sp = 0;
+      } else if (scraped.sp !== null) {
         st.sp = Math.min(scraped.sp, st.gp);
-      } else if (ruleSet.sportsmanship.enabled) {
+      } else {
         st.sp = 0;
       }
       st.pim = scraped.pim;
@@ -629,6 +631,25 @@ export function computeLiveRankProjection(
   return `If the live game ends as it stands, ${currentRow.teamName} stay ${formatOrdinal(projectedRow.rank)}.`;
 }
 
+export function applySportsmanshipRule(
+  snapshot: TournamentSnapshot,
+  enabled: boolean
+): TournamentSnapshot {
+  if (snapshot.ruleSet.sportsmanship.enabled === enabled) {
+    return snapshot;
+  }
+  return {
+    ...snapshot,
+    ruleSet: {
+      ...snapshot.ruleSet,
+      sportsmanship: {
+        ...snapshot.ruleSet.sportsmanship,
+        enabled,
+      },
+    },
+  };
+}
+
 /**
  * Computes "What the last game means" scenarios for a team's remaining/live round-robin game,
  * or summarizes how the team finished if all round-robin games are complete.
@@ -649,6 +670,7 @@ export function computeLastGameScenarios(
       !isGameCompleted(g) &&
       (g.homeTeamId === teamId || g.awayTeamId === teamId)
   );
+  const spEnabled = ruleSet.sportsmanship.enabled;
 
   // If round robin is complete, summarize final placement & tie-break status cleanly
   if (remainingTeamGames.length === 0) {
@@ -664,12 +686,14 @@ export function computeLastGameScenarios(
           : `${formatOrdinal(row.rank)} in ${group.name}`,
         tone: row.clinched ? "positive" : "neutral",
       },
-      {
+    ];
+    if (spEnabled) {
+      scenarios.push({
         label: "Sportsmanship points",
         outcome: `${row.sp} of ${row.gp} games earned`,
         tone: row.sp === row.gp && row.gp > 0 ? "positive" : "neutral",
-      },
-    ];
+      });
+    }
     if (row.tieBreakReason) {
       scenarios.push({
         label: "Tie-breaker applied",
@@ -680,7 +704,7 @@ export function computeLastGameScenarios(
     return { title: "Round robin summary", scenarios };
   }
 
-  // Simulate the next/last remaining game across Win/Tie, Loss + SP, Loss no SP
+  // Simulate the next/last remaining game across Win/Tie and Loss (with SP split when enabled)
   const targetGame = remainingTeamGames[0];
   const isHome = targetGame.homeTeamId === teamId;
 
@@ -699,24 +723,26 @@ export function computeLastGameScenarios(
         awayScore: isHome ? oppGoals : myGoals,
       };
     });
-    const simTeams = allTeams.map((t) => {
-      if (t.teamId === teamId) {
-        return { ...t, sp: (t.sp ?? 0) + (mySp ? 1 : 0) };
-      }
-      const oppId = isHome ? targetGame.awayTeamId : targetGame.homeTeamId;
-      if (t.teamId === oppId) {
-        return { ...t, sp: (t.sp ?? 0) + (oppSp ? 1 : 0) };
-      }
-      return t;
-    });
+    const simTeams = spEnabled
+      ? allTeams.map((t) => {
+          if (t.teamId === teamId) {
+            return { ...t, sp: (t.sp ?? 0) + (mySp ? 1 : 0) };
+          }
+          const oppId = isHome ? targetGame.awayTeamId : targetGame.homeTeamId;
+          if (t.teamId === oppId) {
+            return { ...t, sp: (t.sp ?? 0) + (oppSp ? 1 : 0) };
+          }
+          return t;
+        })
+      : allTeams;
     const st = computeGroupStandings(group, simTeams, simGames, ruleSet);
     return st.rows.find((r) => r.teamId === teamId);
   };
 
-  const winRow = simulateResult(3, 1, true, true);
-  const tieRow = simulateResult(2, 2, true, true);
-  const lossSpRow = simulateResult(1, 3, true, true);
-  const lossNoSpRow = simulateResult(1, 3, false, true);
+  const winRow = simulateResult(3, 1, spEnabled, spEnabled);
+  const tieRow = simulateResult(2, 2, spEnabled, spEnabled);
+  const lossSpRow = spEnabled ? simulateResult(1, 3, true, true) : undefined;
+  const lossNoSpRow = simulateResult(1, 3, false, spEnabled);
 
   const formatOutcome = (row?: ComputedTeamStanding): string => {
     if (!row) return "TBD";
@@ -748,7 +774,7 @@ export function computeLastGameScenarios(
     });
   }
 
-  if (ruleSet.sportsmanship.enabled) {
+  if (spEnabled) {
     scenarios.push({
       label: "Loss, plus sportsmanship point",
       outcome: formatOutcome(lossSpRow),
@@ -760,6 +786,12 @@ export function computeLastGameScenarios(
         lossNoSpRow && lossNoSpRow.rank < group.teamIds.length
           ? `${formatOrdinal(lossNoSpRow.rank)} or ${formatOrdinal(lossNoSpRow.rank + 1)}`
           : formatOutcome(lossNoSpRow),
+      tone: "neutral",
+    });
+  } else {
+    scenarios.push({
+      label: "Loss",
+      outcome: formatOutcome(lossNoSpRow),
       tone: "neutral",
     });
   }

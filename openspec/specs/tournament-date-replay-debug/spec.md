@@ -36,7 +36,7 @@ The system SHALL compare each team's standings on the selected replay date again
 - **THEN** the team's standings row displays a `▲2` rank indicator and `+PTS` delta reflecting the exact change since `Thu 12`.
 
 ### Requirement: Tier 1 Sportsmanship Point backtest modes
-When replaying a tournament whose source provides only cumulative tournament-end Sportsmanship Points (Tier 1 public scrape without per-game penalty sheets), the system SHALL allow switching between `Prorated / Capped`, `Game Points Only (0 SP)`, and `Full SP (+1/game)` backtest modes and SHALL mark teams with partial cumulative SP as estimated; when per-game Tier 2 penalties exist, exact per-game SP SHALL be used automatically.
+When replaying a tournament whose source provides only cumulative tournament-end Sportsmanship Points (Tier 1 public scrape without per-game penalty sheets) and the tournament's sportsmanship point rule is enabled, the system SHALL allow switching between `Prorated / Capped`, `Game Points Only (0 SP)`, and `Full SP (+1/game)` backtest modes and SHALL mark teams with partial cumulative SP as estimated; when per-game Tier 2 penalties exist, exact per-game SP SHALL be used automatically. When the active tournament's sportsmanship point rule is excluded, the system SHALL bypass SP proration, omit `Est. SP` indicators, and hide or disable the debug SP backtest mode selector.
 
 #### Scenario: Backtesting pure game points and Goal Average on Gold Classic
 - **WHEN** the user selects `Game Points Only (0 SP)` while replaying `Fri 13` on Gold Classic (`202755`)
@@ -46,9 +46,17 @@ When replaying a tournament whose source provides only cumulative tournament-end
 - **WHEN** the user selects `Prorated / Capped` on `Thu 12` for a Tier 1 dataset where a team earned `2` SP across `4` total games
 - **THEN** the standings row caps SP at games played through `Thu 12` and displays an `"Est. SP"` badge indicating that exact per-game penalty dates are unavailable in public Tier 1 data.
 
+#### Scenario: Debug date replay while sportsmanship point rule is excluded
+- **WHEN** debug date replay is active on a tournament whose sportsmanship point rule has been toggled off
+- **THEN** `projectSnapshotAsOfDate` does not mark any team as `Est. SP`, the debug bar hides the `SP: Prorated | 0 SP | Full SP` selector (showing that SP is excluded), and day-over-day rank/point deltas reflect pure game-points standings.
+
 ### Requirement: Per-team calculation audit breakdown
-In debug replay mode, the system SHALL provide an expandable per-team calculation audit panel displaying the exact formula verification (`W×2 + T×1 + SP×1 = PTS`), raw vs. `+6`-capped `GF`/`GA` per game included through the replay date, resulting `Goal Avg`, and tie-breaker step applied.
+In debug replay mode, the system SHALL provide an expandable per-team calculation audit panel displaying the exact formula verification (`W×2 + T×1 + SP×1 = PTS` when SP is included, or `W×2 + T×1 = PTS` when SP is excluded), raw vs. `+6`-capped `GF`/`GA` per game included through the replay date, resulting `Goal Avg`, and tie-breaker step applied.
 
 #### Scenario: Auditing a team's +6 Goal Average cap on a blowout game
 - **WHEN** the operator opens the calculation audit for a team that won a game `10–1` on or before the selected replay date
 - **THEN** the audit breakdown lists that game as raw `10–1`, capped `7–1` (`+6 cap applied`), and shows the exact numerator and denominator producing the displayed `Goal Avg`.
+
+#### Scenario: Auditing a team's points when sportsmanship points are excluded
+- **WHEN** the operator opens the calculation audit modal while sportsmanship points are excluded for the active tournament
+- **THEN** the Points Formula displays `W×2 + T×1 = PTS` without an SP term, the formula caption states that the sportsmanship point rule is excluded, and the per-game breakdown omits the SP column.

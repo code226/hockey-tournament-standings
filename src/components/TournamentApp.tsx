@@ -8,6 +8,7 @@ import {
   projectSnapshotAsOfDate,
 } from "@/lib/engine/date-replay";
 import {
+  applySportsmanshipRule,
   buildPlayoffBracket,
   computeAllGroupStandings,
   computeLastGameScenarios,
@@ -227,8 +228,31 @@ export function TournamentApp({
   const [replayDateKey, setReplayDateKey] = useState<string | null>(null);
   const [spBacktestMode, setSpBacktestMode] = useState<SpBacktestMode>("prorated");
   const [auditTeamId, setAuditTeamId] = useState<string | null>(null);
+  const [spRuleBySchedule, setSpRuleBySchedule] = useState<
+    Record<string, boolean>
+  >({});
 
   const etagRef = useRef<string | null>(null);
+
+  const includeSportsmanship =
+    spRuleBySchedule[payload.snapshot.scheduleId] ??
+    payload.snapshot.ruleSet.sportsmanship.enabled;
+
+  const handleToggleSportsmanship = useCallback(
+    (next: boolean) => {
+      const scheduleId = payload.snapshot.scheduleId;
+      setSpRuleBySchedule((prev) => ({
+        ...prev,
+        [scheduleId]: next,
+      }));
+      try {
+        localStorage.setItem(`hts_sp_rule_${scheduleId}`, next ? "1" : "0");
+      } catch {
+        // ignore storage errors
+      }
+    },
+    [payload.snapshot.scheduleId]
+  );
 
   const handleToggleDebug = useCallback((next: boolean) => {
     setDebugEnabled(next);
@@ -291,6 +315,22 @@ export function TournamentApp({
       window.removeEventListener("offline", onOffline);
     };
   }, [initialPayload.snapshot.teams, selectedScheduleId]);
+
+  // Hydrate per-tournament sportsmanship point rule preference from localStorage
+  useEffect(() => {
+    const scheduleId = payload.snapshot.scheduleId;
+    try {
+      const saved = localStorage.getItem(`hts_sp_rule_${scheduleId}`);
+      if (saved === "0" || saved === "1") {
+        const parsed = saved === "1";
+        setSpRuleBySchedule((prev) =>
+          prev[scheduleId] === parsed ? prev : { ...prev, [scheduleId]: parsed }
+        );
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [payload.snapshot.scheduleId]);
 
   // Keyboard shortcut: Shift+D toggles opt-in debug date replay
   useEffect(() => {
@@ -484,12 +524,17 @@ export function TournamentApp({
   );
 
   const replayState = useMemo(() => {
+    const baseSnapshot = applySportsmanshipRule(
+      payload.snapshot,
+      includeSportsmanship
+    );
+    const spOverridden =
+      includeSportsmanship !== payload.snapshot.ruleSet.sportsmanship.enabled;
     const activeCutoff = debugEnabled ? replayDateKey : null;
-    const activeSpMode: SpBacktestMode = debugEnabled
-      ? spBacktestMode
-      : "prorated";
+    const activeSpMode: SpBacktestMode =
+      debugEnabled && includeSportsmanship ? spBacktestMode : "prorated";
 
-    if (activeCutoff === null && activeSpMode === "prorated") {
+    if (!spOverridden && activeCutoff === null && activeSpMode === "prorated") {
       return {
         snapshot: payload.snapshot,
         groupStandings: payload.groupStandings,
@@ -501,7 +546,7 @@ export function TournamentApp({
     }
 
     const projected = projectSnapshotAsOfDate(
-      payload.snapshot,
+      baseSnapshot,
       activeCutoff,
       activeSpMode
     );
@@ -516,7 +561,7 @@ export function TournamentApp({
       const cutoffIdx = replayDays.findIndex((d) => d.key === activeCutoff);
       if (cutoffIdx > 0) {
         const prevProj = projectSnapshotAsOfDate(
-          payload.snapshot,
+          baseSnapshot,
           replayDays[cutoffIdx - 1].key,
           activeSpMode
         );
@@ -535,7 +580,14 @@ export function TournamentApp({
       asOfLabel: projected.asOfLabel,
       dayDeltas,
     };
-  }, [debugEnabled, payload, replayDateKey, replayDays, spBacktestMode]);
+  }, [
+    debugEnabled,
+    includeSportsmanship,
+    payload,
+    replayDateKey,
+    replayDays,
+    spBacktestMode,
+  ]);
 
   const {
     snapshot,
@@ -684,7 +736,10 @@ export function TournamentApp({
   );
 
   const updatedTimeLabel = formatShortTime(snapshot.scrapedAt);
-  const rulesFootnote = `Win ${snapshot.ruleSet.points.win}, tie ${snapshot.ruleSet.points.tie}, loss ${snapshot.ruleSet.points.loss}, plus ${snapshot.ruleSet.sportsmanship.points} sportsmanship point (SP). PTS includes SP. Goal avg is goals for ÷ (for + against), with a +${snapshot.ruleSet.goalAverage.maxGoalDiffPerGame} cap per game.`;
+  const spEnabled = snapshot.ruleSet.sportsmanship.enabled;
+  const rulesFootnote = spEnabled
+    ? `Win ${snapshot.ruleSet.points.win}, tie ${snapshot.ruleSet.points.tie}, loss ${snapshot.ruleSet.points.loss}, plus ${snapshot.ruleSet.sportsmanship.points} sportsmanship point (SP). PTS includes SP. Goal avg is goals for ÷ (for + against), with a +${snapshot.ruleSet.goalAverage.maxGoalDiffPerGame} cap per game.`
+    : `Win ${snapshot.ruleSet.points.win}, tie ${snapshot.ruleSet.points.tie}, loss ${snapshot.ruleSet.points.loss}. Sportsmanship points excluded. Goal avg is goals for ÷ (for + against), with a +${snapshot.ruleSet.goalAverage.maxGoalDiffPerGame} cap per game.`;
 
   // Shared Game Detail Component (used on iOS, M3, and Desktop Modal)
   const renderGameDetailContent = (
@@ -828,7 +883,7 @@ export function TournamentApp({
 
         {/* Penalties & Sportsmanship */}
         <div className="text-[13px] font-semibold text-[#6b6b64] -mb-1.5 pl-0.5">
-          Penalties and sportsmanship
+          {spEnabled ? "Penalties and sportsmanship" : "Penalties"}
         </div>
         <div className={`${cardClass} overflow-hidden`}>
           {game.homePenalties && game.awayPenalties ? (
@@ -857,13 +912,15 @@ export function TournamentApp({
                         ? item.pen.disqualifyingNote || "major/misconduct"
                         : "no majors"}
                     </span>
-                    <span
-                      className={`text-[13.5px] font-bold whitespace-nowrap ${
-                        sp.positive ? "text-[#0e6396]" : "text-[#111]"
-                      }`}
-                    >
-                      {sp.text}
-                    </span>
+                    {spEnabled && (
+                      <span
+                        className={`text-[13.5px] font-bold whitespace-nowrap ${
+                          sp.positive ? "text-[#0e6396]" : "text-[#111]"
+                        }`}
+                      >
+                        {sp.text}
+                      </span>
+                    )}
                   </div>
                 );
               })}
@@ -883,9 +940,11 @@ export function TournamentApp({
                   <span>
                     {item.name} · {item.st?.pim ?? 0} total PIM
                   </span>
-                  <span className="text-[13.5px] font-bold text-[#0e6396] whitespace-nowrap">
-                    {item.st?.sp ?? 0} SP earned
-                  </span>
+                  {spEnabled && (
+                    <span className="text-[13.5px] font-bold text-[#0e6396] whitespace-nowrap">
+                      {item.st?.sp ?? 0} SP earned
+                    </span>
+                  )}
                 </div>
               ))}
             </>
@@ -925,8 +984,12 @@ export function TournamentApp({
 
         <p className="text-xs text-[#707069] leading-relaxed px-0.5">
           {snapshot.syncMeta.dataTier === "tier2-full"
-            ? `Game report from Spordle, synced ${updatedTimeLabel}. The sportsmanship point needs ${snapshot.ruleSet.sportsmanship.maxPim} minutes or less and no majors or misconducts.`
-            : `Public schedule and cumulative SP/PIM synced from PCAHA / Spordle Play at ${updatedTimeLabel}. Individual boxscores are hidden on public PCAHA pages; sportsmanship point requires ${snapshot.ruleSet.sportsmanship.maxPim} min or less and no majors/misconducts.`}
+            ? spEnabled
+              ? `Game report from Spordle, synced ${updatedTimeLabel}. The sportsmanship point needs ${snapshot.ruleSet.sportsmanship.maxPim} minutes or less and no majors or misconducts.`
+              : `Game report from Spordle, synced ${updatedTimeLabel}. Sportsmanship points are excluded from standings.`
+            : spEnabled
+              ? `Public schedule and cumulative SP/PIM synced from PCAHA / Spordle Play at ${updatedTimeLabel}. Individual boxscores are hidden on public PCAHA pages; sportsmanship point requires ${snapshot.ruleSet.sportsmanship.maxPim} min or less and no majors/misconducts.`
+              : `Public schedule and cumulative PIM synced from PCAHA / Spordle Play at ${updatedTimeLabel}. Individual boxscores are hidden on public PCAHA pages; sportsmanship points are excluded from standings.`}
         </p>
       </div>
     );
@@ -1061,6 +1124,25 @@ export function TournamentApp({
               </div>
             </div>
             <div className="flex items-center justify-between text-xs text-[#6b6b64] pt-1 border-t border-[#e5e5de]">
+              <span>
+                Sportsmanship point (+{snapshot.ruleSet.sportsmanship.points}):
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={includeSportsmanship}
+                data-testid="modal-sp-rule-toggle"
+                onClick={() => handleToggleSportsmanship(!includeSportsmanship)}
+                className={`px-2.5 py-1 rounded-md font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e6396] ${
+                  includeSportsmanship
+                    ? "bg-[#0e6396] text-white"
+                    : "bg-white border border-[#d8d8d0] text-[#333]"
+                }`}
+              >
+                {includeSportsmanship ? "Included" : "Excluded"}
+              </button>
+            </div>
+            <div className="flex items-center justify-between text-xs text-[#6b6b64] pt-1 border-t border-[#e5e5de]">
               <span>Debug date replay (Shift+D):</span>
               <button
                 type="button"
@@ -1171,6 +1253,7 @@ export function TournamentApp({
             onSelectDateKey={setReplayDateKey}
             spBacktestMode={spBacktestMode}
             onChangeSpBacktestMode={setSpBacktestMode}
+            sportsmanshipEnabled={spEnabled}
             isTier1={snapshot.syncMeta.dataTier === "tier1-public"}
             onCloseDebug={() => handleToggleDebug(false)}
           />
@@ -1251,7 +1334,9 @@ export function TournamentApp({
                   {liveProjection ??
                     (pinnedTeamRow.clinched
                       ? `${shortenTeamName(pinnedTeamRow.teamName)} won ${pinnedGroup?.name} and advanced to the semi-finals.`
-                      : `${pinnedGroup?.name} · ${pinnedTeamRow.sp} SP · ${pinnedTeamRow.pim} PIM`)}
+                      : spEnabled
+                        ? `${pinnedGroup?.name} · ${pinnedTeamRow.sp} SP · ${pinnedTeamRow.pim} PIM`
+                        : `${pinnedGroup?.name} · ${pinnedTeamRow.pim} PIM`)}
                 </p>
               </div>
             )}
@@ -1340,23 +1425,54 @@ export function TournamentApp({
             )}
           </div>
 
-          {/* Right Column: Combined 10-col Group Standings + Group Games */}
+          {/* Right Column: Combined Group Standings + Group Games */}
           <div className="flex flex-col gap-6 min-w-0">
             {/* Group Standings Card */}
             {activeGroupStandings && (
               <section className="bg-[#f5f5f0] rounded-[20px] overflow-hidden">
-                <div className="px-6 pt-5 pb-3.5 flex flex-wrap items-baseline justify-between gap-2">
-                  <h1 className="font-display text-[23px] font-bold tracking-tight">
-                    {activeGroupStandings.groupName} standings
-                  </h1>
-                  {activeGroupStandings.clinchedMessage && (
-                    <span className="text-sm font-bold text-[#0e6396]">
-                      {activeGroupStandings.clinchedMessage.replace(
-                        / and advance to the semi-finals\.$/,
-                        ""
-                      )}
+                <div className="px-6 pt-5 pb-3.5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 min-w-0">
+                    <h1 className="font-display text-[23px] font-bold tracking-tight">
+                      {activeGroupStandings.groupName} standings
+                    </h1>
+                    {activeGroupStandings.clinchedMessage && (
+                      <span className="text-sm font-bold text-[#0e6396]">
+                        {activeGroupStandings.clinchedMessage.replace(
+                          / and advance to the semi-finals\.$/,
+                          ""
+                        )}
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={includeSportsmanship}
+                    aria-label="Include sportsmanship point rule in standings"
+                    data-testid="sp-rule-toggle"
+                    onClick={() =>
+                      handleToggleSportsmanship(!includeSportsmanship)
+                    }
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-[#333] bg-white border border-[#deded6] rounded-full pl-3 pr-1.5 py-1 hover:border-[#b5b5ac] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e6396] transition cursor-pointer shrink-0"
+                  >
+                    <span>
+                      Sportsmanship (+{snapshot.ruleSet.sportsmanship.points})
                     </span>
-                  )}
+                    <span
+                      aria-hidden="true"
+                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                        includeSportsmanship ? "bg-[#0e6396]" : "bg-[#c8c8bf]"
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform ${
+                          includeSportsmanship
+                            ? "translate-x-[18px]"
+                            : "translate-x-[3px]"
+                        }`}
+                      />
+                    </span>
+                  </button>
                 </div>
 
                 <div className="overflow-x-auto">
@@ -1369,7 +1485,9 @@ export function TournamentApp({
                         <th className="py-2.5 px-2 text-center">W</th>
                         <th className="py-2.5 px-2 text-center">L</th>
                         <th className="py-2.5 px-2 text-center">T</th>
-                        <th className="py-2.5 px-2 text-center">SP</th>
+                        {spEnabled && (
+                          <th className="py-2.5 px-2 text-center">SP</th>
+                        )}
                         <th className="py-2.5 px-2 text-center">PTS</th>
                         <th className="py-2.5 px-2 text-center">Goal avg</th>
                         <th className="py-2.5 pr-5 pl-2 text-center">PIM</th>
@@ -1379,7 +1497,10 @@ export function TournamentApp({
                       {activeGroupStandings.rows.map((r) => {
                         const isPinned = r.teamId === pinnedTeamId;
                         const delta = debugEnabled ? dayDeltas.get(r.teamId) : undefined;
-                        const isSpEst = debugEnabled && estimatedSpTeamIds.has(r.teamId);
+                        const isSpEst =
+                          debugEnabled &&
+                          spEnabled &&
+                          estimatedSpTeamIds.has(r.teamId);
                         return (
                           <tr
                             key={r.teamId}
@@ -1441,17 +1562,19 @@ export function TournamentApp({
                             <td className="py-3.5 px-2 text-center">{r.w}</td>
                             <td className="py-3.5 px-2 text-center">{r.l}</td>
                             <td className="py-3.5 px-2 text-center">{r.t}</td>
-                            <td className="py-3.5 px-2 text-center">
-                              <span>{r.sp}</span>
-                              {isSpEst && (
-                                <span
-                                  title="Prorated from Tier 1 cumulative SP"
-                                  className="ml-1 text-[10px] font-bold text-[#9a6700] bg-[#fef3c7] px-1 py-0.5 rounded"
-                                >
-                                  Est. SP
-                                </span>
-                              )}
-                            </td>
+                            {spEnabled && (
+                              <td className="py-3.5 px-2 text-center">
+                                <span>{r.sp}</span>
+                                {isSpEst && (
+                                  <span
+                                    title="Prorated from Tier 1 cumulative SP"
+                                    className="ml-1 text-[10px] font-bold text-[#9a6700] bg-[#fef3c7] px-1 py-0.5 rounded"
+                                  >
+                                    Est. SP
+                                  </span>
+                                )}
+                              </td>
+                            )}
                             <td className="py-3.5 px-2 text-center font-extrabold text-black">
                               <span>{r.pts}</span>
                               {delta && delta.ptsDelta > 0 && (
@@ -1743,6 +1866,7 @@ export function TournamentApp({
                   onSelectDateKey={setReplayDateKey}
                   spBacktestMode={spBacktestMode}
                   onChangeSpBacktestMode={setSpBacktestMode}
+                  sportsmanshipEnabled={spEnabled}
                   isTier1={snapshot.syncMeta.dataTier === "tier1-public"}
                   onCloseDebug={() => handleToggleDebug(false)}
                   compact
@@ -1822,7 +1946,9 @@ export function TournamentApp({
                         {liveProjection ??
                           (pinnedTeamRow.clinched
                             ? `${shortenTeamName(pinnedTeamRow.teamName)} have clinched ${pinnedGroup?.name} and advance to the semi-finals.`
-                            : `${pinnedGroup?.name} · ${pinnedTeamRow.sp} SP earned · ${pinnedTeamRow.pim} PIM`)}
+                            : spEnabled
+                              ? `${pinnedGroup?.name} · ${pinnedTeamRow.sp} SP earned · ${pinnedTeamRow.pim} PIM`
+                              : `${pinnedGroup?.name} · ${pinnedTeamRow.pim} PIM`)}
                       </p>
                     </div>
                   )}
@@ -1941,9 +2067,71 @@ export function TournamentApp({
               {/* ---- TAB 2: STANDINGS ---- */}
               {activeTab === "standings" && activeGroupStandings && (
                 <>
-                  <h1 className="font-display text-[30px] font-bold leading-tight tracking-tight">
-                    Standings
-                  </h1>
+                  <div className="flex items-center justify-between gap-2">
+                    <h1 className="font-display text-[30px] font-bold leading-tight tracking-tight">
+                      Standings
+                    </h1>
+                    {isMaterial ? (
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={includeSportsmanship}
+                        aria-label="Include sportsmanship point rule in standings"
+                        data-testid="sp-rule-toggle"
+                        onClick={() =>
+                          handleToggleSportsmanship(!includeSportsmanship)
+                        }
+                        className={`inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[12px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e6396] transition cursor-pointer shrink-0 ${
+                          includeSportsmanship
+                            ? "bg-[#e8e8df] text-black font-bold border border-transparent"
+                            : "bg-white text-[#555] border border-[#c9c9c0]"
+                        }`}
+                      >
+                        {includeSportsmanship && (
+                          <svg
+                            width="12"
+                            height="12"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.8"
+                            aria-hidden="true"
+                          >
+                            <path d="M20 6L9 17l-5-5" />
+                          </svg>
+                        )}
+                        <span>SP +{snapshot.ruleSet.sportsmanship.points}</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={includeSportsmanship}
+                        aria-label="Include sportsmanship point rule in standings"
+                        data-testid="sp-rule-toggle"
+                        onClick={() =>
+                          handleToggleSportsmanship(!includeSportsmanship)
+                        }
+                        className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-[#333] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e6396] rounded-full cursor-pointer shrink-0"
+                      >
+                        <span>SP +{snapshot.ruleSet.sportsmanship.points}</span>
+                        <span
+                          aria-hidden="true"
+                          className={`relative inline-flex h-[22px] w-[38px] items-center rounded-full transition-colors ${
+                            includeSportsmanship ? "bg-[#0e6396]" : "bg-[#d1d1c9]"
+                          }`}
+                        >
+                          <span
+                            className={`inline-block h-[18px] w-[18px] rounded-full bg-white shadow-sm transition-transform ${
+                              includeSportsmanship
+                                ? "translate-x-[18px]"
+                                : "translate-x-[2px]"
+                            }`}
+                          />
+                        </span>
+                      </button>
+                    )}
+                  </div>
 
                   {/* Adaptive Group Switcher: iOS Segmented Control vs Material 3 Filter Chips */}
                   {isMaterial ? (
@@ -2000,7 +2188,7 @@ export function TournamentApp({
                     </div>
                   )}
 
-                  {/* Main 8-Column Standings Table (Zero Horizontal Scroll) */}
+                  {/* Main Standings Table (Zero Horizontal Scroll) */}
                   <div className={`${cardBg} overflow-hidden`}>
                     <table className="w-full border-collapse tabular-nums">
                       <thead>
@@ -2013,7 +2201,9 @@ export function TournamentApp({
                           <th className="py-2.5 px-1 text-center">W</th>
                           <th className="py-2.5 px-1 text-center">L</th>
                           <th className="py-2.5 px-1 text-center">T</th>
-                          <th className="py-2.5 px-1 text-center">SP</th>
+                          {spEnabled && (
+                            <th className="py-2.5 px-1 text-center">SP</th>
+                          )}
                           <th className="py-2.5 pr-3 pl-1 text-center">PTS</th>
                         </tr>
                       </thead>
@@ -2021,7 +2211,10 @@ export function TournamentApp({
                         {activeGroupStandings.rows.map((r, idx) => {
                           const isPinned = r.teamId === pinnedTeamId;
                           const delta = debugEnabled ? dayDeltas.get(r.teamId) : undefined;
-                          const isSpEst = debugEnabled && estimatedSpTeamIds.has(r.teamId);
+                          const isSpEst =
+                            debugEnabled &&
+                            spEnabled &&
+                            estimatedSpTeamIds.has(r.teamId);
                           return (
                             <tr
                               key={r.teamId}
@@ -2077,14 +2270,16 @@ export function TournamentApp({
                               <td className="py-3 px-1 text-center text-[14.5px]">
                                 {r.t}
                               </td>
-                              <td className="py-3 px-1 text-center text-[14.5px]">
-                                <span>{r.sp}</span>
-                                {isSpEst && (
-                                  <span className="block text-[9px] font-bold text-[#9a6700]">
-                                    Est.
-                                  </span>
-                                )}
-                              </td>
+                              {spEnabled && (
+                                <td className="py-3 px-1 text-center text-[14.5px]">
+                                  <span>{r.sp}</span>
+                                  {isSpEst && (
+                                    <span className="block text-[9px] font-bold text-[#9a6700]">
+                                      Est.
+                                    </span>
+                                  )}
+                                </td>
+                              )}
                               <td className="py-3 pr-3 pl-1 text-center text-[15px] font-extrabold text-black">
                                 <span>{r.pts}</span>
                                 {delta && delta.ptsDelta > 0 && (

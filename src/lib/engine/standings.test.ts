@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
 import {
+  applySportsmanshipRule,
   buildPlayoffBracket,
   calculateGoalAverage,
   computeAllGroupStandings,
@@ -296,5 +297,171 @@ describe("Tournament Rules & Standings Engine (2026 U18C Gold Classic Rules)", (
     expect(computed.rows[1].sp).toBe(0);
     expect(computed.rows[1].pts).toBe(0);
     expect(computed.rows[1].pim).toBe(30);
+  });
+
+  it("recalculates points, team rankings, and sets sp=0 across Tier 1 & Tier 2 when sportsmanship rule is excluded", () => {
+    const noSpRules = {
+      ...U18C_GOLD_CLASSIC_RULES,
+      sportsmanship: {
+        ...U18C_GOLD_CLASSIC_RULES.sportsmanship,
+        enabled: false,
+      },
+    };
+    const group: TournamentGroup = {
+      id: "group-a",
+      name: "Group A",
+      teamIds: ["A", "B", "C", "D"],
+    };
+    // Team A: 2W-1L + 3 SP (7 PTS with SP, 4 PTS without SP)
+    // Team B: 2W-0L-1T + 0 SP (5 PTS with SP, 5 PTS without SP)
+    const teams = [
+      makeTeam("A", "Alpha", 3, 12),
+      makeTeam("B", "Bravo", 0, 28),
+      makeTeam("C", "Charlie", 2, 16),
+      makeTeam("D", "Delta", 1, 20),
+    ];
+    const games = [
+      makeGame("g1", "A", "C", 3, 1), // A wins
+      makeGame("g2", "A", "D", 4, 2), // A wins
+      makeGame("g3", "A", "B", 1, 2), // B wins
+      makeGame("g4", "B", "C", 3, 1), // B wins
+      makeGame("g5", "B", "D", 2, 2), // Tie
+      makeGame("g6", "C", "D", 2, 1), // C wins
+    ];
+
+    const withSp = computeGroupStandings(
+      group,
+      teams,
+      games,
+      U18C_GOLD_CLASSIC_RULES
+    );
+    expect(withSp.rows[0].teamId).toBe("A");
+    expect(withSp.rows[0].pts).toBe(7);
+    expect(withSp.rows[1].teamId).toBe("B");
+    expect(withSp.rows[1].pts).toBe(5);
+
+    const withoutSp = computeGroupStandings(group, teams, games, noSpRules);
+    expect(withoutSp.rows[0].teamId).toBe("B");
+    expect(withoutSp.rows[0].pts).toBe(5);
+    expect(withoutSp.rows[0].sp).toBe(0);
+    expect(withoutSp.rows[0].pim).toBe(28); // PIM preserved for tie-breakers
+    expect(withoutSp.rows[1].teamId).toBe("A");
+    expect(withoutSp.rows[1].pts).toBe(4);
+    expect(withoutSp.rows[1].sp).toBe(0);
+    expect(withoutSp.rows.every((r) => r.sp === 0)).toBe(true);
+  });
+
+  it("adjusts clinching threshold to maxPtsPerGame=2 when sportsmanship rule is excluded", () => {
+    const noSpRules = {
+      ...U18C_GOLD_CLASSIC_RULES,
+      sportsmanship: {
+        ...U18C_GOLD_CLASSIC_RULES.sportsmanship,
+        enabled: false,
+      },
+    };
+    const group: TournamentGroup = {
+      id: "group-a",
+      name: "Group A",
+      teamIds: ["A", "B", "C"],
+    };
+    // Leader A finished 2W (4 pts without SP, 4 pts with 0 SP).
+    // Chaser B has 1T (1 pt) and 1 game left vs C (0 pts, 1 game left).
+    // Trail = 3 pts with 1 game left:
+    //   With SP (max 3 pts/game): B can reach 4 pts -> NOT clinched.
+    //   Without SP (max 2 pts/game): B can reach at most 3 pts -> A CLINCHED!
+    const teams = [
+      makeTeam("A", "Alpha", 0, 10),
+      makeTeam("B", "Bravo", 0, 10),
+      makeTeam("C", "Charlie", 0, 10),
+    ];
+    const games = [
+      makeGame("g1", "A", "B", 3, 1, "final"),
+      makeGame("g2", "A", "C", 2, 0, "final"),
+      makeGame("g3", "B", "C", 2, 2, "final"),
+      makeGame("g4", "B", "C", null, null, "scheduled"),
+    ];
+
+    const withSp = computeGroupStandings(
+      group,
+      teams,
+      games,
+      U18C_GOLD_CLASSIC_RULES
+    );
+    expect(withSp.clinchedTeamId).toBeNull();
+
+    const withoutSp = computeGroupStandings(group, teams, games, noSpRules);
+    expect(withoutSp.clinchedTeamId).toBe("A");
+    expect(withoutSp.rows[0].clinched).toBe(true);
+  });
+
+  it("omits Sportsmanship points summary row and emits a single Loss scenario when SP is excluded", () => {
+    const noSpRules = {
+      ...U18C_GOLD_CLASSIC_RULES,
+      sportsmanship: {
+        ...U18C_GOLD_CLASSIC_RULES.sportsmanship,
+        enabled: false,
+      },
+    };
+    const group: TournamentGroup = {
+      id: "group-a",
+      name: "Group A",
+      teamIds: ["rockets", "hawks", "comets", "vipers"],
+    };
+    const teams = [
+      makeTeam("rockets", "Rockets", 3, 24),
+      makeTeam("hawks", "Hawks", 3, 24),
+      makeTeam("comets", "Comets", 2, 12),
+      makeTeam("vipers", "Vipers", 0, 30),
+    ];
+    const games = [
+      makeGame("g1", "comets", "hawks", 4, 2, "final"),
+      makeGame("g2", "rockets", "vipers", 3, 3, "final"),
+      makeGame("g3", "comets", "rockets", 2, 5, "final"),
+      makeGame("g4", "hawks", "vipers", 6, 1, "final"),
+      makeGame("g5", "hawks", "rockets", 1, 4, "final"),
+      makeGame("g6", "comets", "vipers", 2, 1, "live"),
+    ];
+
+    // Remaining/live game -> single "Loss" row, no SP-split Loss rows
+    const liveScenarios = computeLastGameScenarios(
+      "comets",
+      group,
+      teams,
+      games,
+      noSpRules
+    );
+    expect(liveScenarios.title).toBe("What the last game means");
+    expect(liveScenarios.scenarios.some((s) => s.label === "Loss")).toBe(true);
+    expect(
+      liveScenarios.scenarios.some((s) => s.label.toLowerCase().includes("sportsmanship"))
+    ).toBe(false);
+
+    // Completed round-robin -> omit "Sportsmanship points" summary row
+    const completedSummary = computeLastGameScenarios(
+      "rockets",
+      group,
+      teams,
+      games,
+      noSpRules
+    );
+    expect(completedSummary.title).toBe("Round robin summary");
+    expect(
+      completedSummary.scenarios.some((s) => s.label === "Sportsmanship points")
+    ).toBe(false);
+    expect(
+      completedSummary.scenarios.some((s) => s.label === "Round-robin finish")
+    ).toBe(true);
+  });
+
+  it("applies applySportsmanshipRule without mutating the original snapshot", () => {
+    const fp = path.join(process.cwd(), "data/schedule-202755.json");
+    if (!fs.existsSync(fp)) return;
+    const snap = JSON.parse(fs.readFileSync(fp, "utf-8")) as TournamentSnapshot;
+
+    expect(applySportsmanshipRule(snap, true)).toBe(snap);
+    const excluded = applySportsmanshipRule(snap, false);
+    expect(excluded).not.toBe(snap);
+    expect(excluded.ruleSet.sportsmanship.enabled).toBe(false);
+    expect(snap.ruleSet.sportsmanship.enabled).toBe(true);
   });
 });

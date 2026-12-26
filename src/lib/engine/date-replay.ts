@@ -104,10 +104,11 @@ export function projectSnapshotAsOfDate(
       : days.findIndex((d) => d.key === cutoffDateKey);
 
   const isTier1 = snapshot.syncMeta.dataTier === "tier1-public";
+  const spEnabled = snapshot.ruleSet.sportsmanship.enabled;
   const estimatedSpTeamIds = new Set<string>();
 
-  // If Live (no date cutoff) and default SP mode, return unmodified snapshot
-  if (cutoffIdx === -1 && spBacktestMode === "prorated") {
+  // If Live (no date cutoff) and default SP mode (or SP excluded), return unmodified snapshot
+  if (cutoffIdx === -1 && (!spEnabled || spBacktestMode === "prorated")) {
     return {
       snapshot,
       estimatedSpTeamIds,
@@ -135,7 +136,7 @@ export function projectSnapshotAsOfDate(
   const overrideTier2Sp = (
     pen: ScrapedGame["homePenalties"]
   ): ScrapedGame["homePenalties"] => {
-    if (!pen || spBacktestMode === "prorated") return pen;
+    if (!spEnabled || !pen || spBacktestMode === "prorated") return pen;
     return {
       ...pen,
       sportsmanshipAwarded: spBacktestMode === "zero" ? 0 : 1,
@@ -160,7 +161,11 @@ export function projectSnapshotAsOfDate(
       };
     }
 
-    if (spBacktestMode !== "prorated" && (g.homePenalties || g.awayPenalties)) {
+    if (
+      spEnabled &&
+      spBacktestMode !== "prorated" &&
+      (g.homePenalties || g.awayPenalties)
+    ) {
       return {
         ...g,
         homePenalties: overrideTier2Sp(g.homePenalties),
@@ -185,6 +190,10 @@ export function projectSnapshotAsOfDate(
   }
 
   const projectedTeams = snapshot.teams.map((t) => {
+    if (!spEnabled) {
+      return { ...t, sp: 0 };
+    }
+
     const totalRrGp = totalRrGpByTeam.get(t.teamId) ?? 0;
     const gpSoFar = gpSoFarByTeam.get(t.teamId) ?? 0;
 
@@ -232,7 +241,7 @@ export function projectSnapshotAsOfDate(
       games: projectedGames,
     },
     estimatedSpTeamIds,
-    isReplaying: cutoffIdx !== -1 || spBacktestMode !== "prorated",
+    isReplaying: cutoffIdx !== -1 || (spEnabled && spBacktestMode !== "prorated"),
     asOfLabel,
   };
 }
@@ -332,7 +341,9 @@ export function buildTeamCalculationAudit(
 
     const pen = isHome ? g.homePenalties : g.awayPenalties;
     let spNote = "Tier 1 cumulative";
-    if (options.spBacktestMode === "zero") {
+    if (!ruleSet.sportsmanship.enabled) {
+      spNote = "Excluded";
+    } else if (options.spBacktestMode === "zero") {
       spNote = "0 SP (disabled)";
     } else if (options.spBacktestMode === "full") {
       spNote = "+1 SP (full mode)";
@@ -370,7 +381,8 @@ export function buildTeamCalculationAudit(
     });
   }
 
-  const spPart = ruleSet.sportsmanship.enabled
+  const spEnabled = ruleSet.sportsmanship.enabled;
+  const spPart = spEnabled
     ? ` + ${row.sp}SP×${ruleSet.sportsmanship.points}`
     : "";
   const pointsFormula = `${row.w}W×${ruleSet.points.win} + ${row.t}T×${ruleSet.points.tie}${spPart} = ${row.pts} PTS`;
@@ -401,7 +413,8 @@ export function buildTeamCalculationAudit(
     pointsFormula,
     goalAvgFormula,
     tieBreakReason: row.tieBreakReason,
-    spIsEstimated: options.estimatedSpTeamIds.has(teamId),
+    sportsmanshipEnabled: spEnabled,
+    spIsEstimated: spEnabled && options.estimatedSpTeamIds.has(teamId),
     spBacktestMode: options.spBacktestMode,
     pimNote: isTier1
       ? "Final tournament PIM (Tier 1 public scrape)"
