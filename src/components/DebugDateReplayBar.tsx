@@ -14,6 +14,7 @@ interface DebugDateReplayBarProps {
   onSelectDateKey: (key: string | null) => void;
   spBacktestMode: SpBacktestMode;
   onChangeSpBacktestMode: (mode: SpBacktestMode) => void;
+  sportsmanshipEnabled?: boolean;
   isTier1: boolean;
   onCloseDebug: () => void;
   compact?: boolean;
@@ -25,6 +26,7 @@ export function DebugDateReplayBar({
   onSelectDateKey,
   spBacktestMode,
   onChangeSpBacktestMode,
+  sportsmanshipEnabled = true,
   isTier1,
   onCloseDebug,
   compact = false,
@@ -167,39 +169,50 @@ export function DebugDateReplayBar({
 
         {/* Right: SP Mode Selector + Status + Close */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <div className="inline-flex items-center gap-1 bg-black/25 rounded-lg p-0.5">
-            <span className="text-[11px] text-white/75 font-semibold px-1.5">
-              SP:
+          {sportsmanshipEnabled ? (
+            <div className="inline-flex items-center gap-1 bg-black/25 rounded-lg p-0.5">
+              <span className="text-[11px] text-white/75 font-semibold px-1.5">
+                SP:
+              </span>
+              {(
+                [
+                  { id: "prorated", label: isTier1 ? "Prorated" : "Exact" },
+                  { id: "zero", label: "0 SP" },
+                  { id: "full", label: "Full SP" },
+                ] as { id: SpBacktestMode; label: string }[]
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => onChangeSpBacktestMode(m.id)}
+                  className={`px-2 py-0.5 rounded-md text-[11px] font-bold cursor-pointer transition ${
+                    spBacktestMode === m.id
+                      ? "bg-white text-black"
+                      : "text-white/80 hover:text-white"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <span
+              data-testid="debug-sp-excluded-badge"
+              className="inline-flex items-center bg-black/25 text-white/80 text-[11px] font-semibold px-2 py-0.5 rounded-lg"
+            >
+              SP excluded
             </span>
-            {(
-              [
-                { id: "prorated", label: isTier1 ? "Prorated" : "Exact" },
-                { id: "zero", label: "0 SP" },
-                { id: "full", label: "Full SP" },
-              ] as { id: SpBacktestMode; label: string }[]
-            ).map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => onChangeSpBacktestMode(m.id)}
-                className={`px-2 py-0.5 rounded-md text-[11px] font-bold cursor-pointer transition ${
-                  spBacktestMode === m.id
-                    ? "bg-white text-black"
-                    : "text-white/80 hover:text-white"
-                }`}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
+          )}
 
           {!compact && (
             <span className="text-[11.5px] text-white/75 hidden xl:inline">
               {activeDay
                 ? `Through ${activeDay.label} · ${activeDay.gameCount} games`
-                : isTier1
-                  ? "Tier 1 cumulative SP"
-                  : "Tier 2 exact per-game SP & PIM"}
+                : !sportsmanshipEnabled
+                  ? "Sportsmanship rule excluded"
+                  : isTier1
+                    ? "Tier 1 cumulative SP"
+                    : "Tier 2 exact per-game SP & PIM"}
             </span>
           )}
 
@@ -280,13 +293,15 @@ export function TeamCalculationAuditModal({
                 {audit.pointsFormula}
               </div>
               <div className="text-xs text-[#6b6b64] mt-1">
-                {audit.spIsEstimated
-                  ? "SP prorated from Tier 1 cumulative total"
-                  : audit.spBacktestMode === "zero"
-                    ? "SP overridden to 0 (Game Points Only)"
-                    : audit.spBacktestMode === "full"
-                      ? "SP overridden to +1 per game (Full SP)"
-                      : "Exact Sportsmanship Points"}
+                {!audit.sportsmanshipEnabled
+                  ? "Sportsmanship point rule excluded"
+                  : audit.spIsEstimated
+                    ? "SP prorated from Tier 1 cumulative total"
+                    : audit.spBacktestMode === "zero"
+                      ? "SP overridden to 0 (Game Points Only)"
+                      : audit.spBacktestMode === "full"
+                        ? "SP overridden to +1 per game (Full SP)"
+                        : "Exact Sportsmanship Points"}
               </div>
             </div>
 
@@ -334,7 +349,9 @@ export function TeamCalculationAuditModal({
                       <th className="py-2 px-2 text-center">Raw</th>
                       <th className="py-2 px-2 text-center">Capped (+6)</th>
                       <th className="py-2 px-2 text-center">Result</th>
-                      <th className="py-2 px-3 text-right">SP</th>
+                      {audit.sportsmanshipEnabled && (
+                        <th className="py-2 px-3 text-right">SP</th>
+                      )}
                     </tr>
                   </thead>
                   <tbody>
@@ -364,9 +381,11 @@ export function TeamCalculationAuditModal({
                         <td className="py-2 px-2 text-center font-bold">
                           {g.result} (+{g.gamePts})
                         </td>
-                        <td className="py-2 px-3 text-right text-[#444]">
-                          {g.spNote}
-                        </td>
+                        {audit.sportsmanshipEnabled && (
+                          <td className="py-2 px-3 text-right text-[#444]">
+                            {g.spNote}
+                          </td>
+                        )}
                       </tr>
                     ))}
                   </tbody>

@@ -179,7 +179,73 @@ describe("Date Replay & Backtesting Engine (Gold Classic 202755)", () => {
     expect(audit.games.some((g) => g.capApplied)).toBe(true);
     expect(audit.pointsFormula).toContain(`= ${row.pts} PTS`);
     expect(audit.goalAvgFormula).toContain(`= ${row.goalAvgFormatted}`);
+    expect(audit.sportsmanshipEnabled).toBe(true);
     expect(audit.spIsEstimated).toBe(false);
     expect(audit.pimNote).toContain("Tier 2");
+  });
+
+  it("bypasses SP proration and SP backtest overrides and reports excluded SP in audit when sportsmanship rule is disabled", () => {
+    const snap = loadGoldClassic();
+    const days = extractTournamentDays(snap.games);
+    const friKey = days[2].key;
+
+    // Tier 1 snapshot with sportsmanship rule disabled
+    const tier1NoSpSnap: TournamentSnapshot = {
+      ...snap,
+      ruleSet: {
+        ...snap.ruleSet,
+        sportsmanship: {
+          ...snap.ruleSet.sportsmanship,
+          enabled: false,
+        },
+      },
+      games: snap.games.map((g) => ({
+        ...g,
+        homePenalties: undefined,
+        awayPenalties: undefined,
+      })),
+      syncMeta: {
+        ...snap.syncMeta,
+        source: "pcaha-public-scrape",
+        dataTier: "tier1-public",
+      },
+    };
+
+    // Even if caller passes "full" or "prorated", SP stays 0 and nothing is marked estimated
+    const projProrated = projectSnapshotAsOfDate(tier1NoSpSnap, friKey, "prorated");
+    expect(projProrated.estimatedSpTeamIds.size).toBe(0);
+
+    const projFull = projectSnapshotAsOfDate(tier1NoSpSnap, friKey, "full");
+    expect(projFull.estimatedSpTeamIds.size).toBe(0);
+
+    const standings = computeAllGroupStandings(projFull.snapshot);
+    for (const grp of standings) {
+      for (const row of grp.rows) {
+        expect(row.sp).toBe(0);
+        expect(row.pts).toBe(row.w * 2 + row.t);
+      }
+    }
+
+    const sampleGroup = standings[0];
+    const sampleRow = sampleGroup.rows[0];
+    const audit = buildTeamCalculationAudit(
+      sampleRow.teamId,
+      projFull.snapshot,
+      sampleGroup.groupName,
+      sampleRow,
+      {
+        asOfLabel: projFull.asOfLabel,
+        spBacktestMode: "full",
+        estimatedSpTeamIds: projFull.estimatedSpTeamIds,
+      }
+    );
+
+    expect(audit.sportsmanshipEnabled).toBe(false);
+    expect(audit.spIsEstimated).toBe(false);
+    expect(audit.pointsFormula).toBe(
+      `${sampleRow.w}W×2 + ${sampleRow.t}T×1 = ${sampleRow.pts} PTS`
+    );
+    expect(audit.pointsFormula).not.toContain("SP");
+    expect(audit.games.every((g) => g.spNote === "Excluded")).toBe(true);
   });
 });

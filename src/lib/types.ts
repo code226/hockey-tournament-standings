@@ -291,6 +291,7 @@ export interface TeamCalculationAudit {
   pointsFormula: string;
   goalAvgFormula: string;
   tieBreakReason: string | null;
+  sportsmanshipEnabled: boolean;
   spIsEstimated: boolean;
   spBacktestMode: SpBacktestMode;
   pimNote: string;
