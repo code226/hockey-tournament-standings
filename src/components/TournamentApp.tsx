@@ -20,6 +20,8 @@ import {
   DebugDateReplayBar,
   TeamCalculationAuditModal,
 } from "@/components/DebugDateReplayBar";
+import { GamePlayerStatsSection } from "@/components/GamePlayerStatsSection";
+import { PlayerStatsView } from "@/components/PlayerStatsView";
 import { TournamentLogo } from "@/components/TournamentLogo";
 import type { TournamentSummary } from "@/lib/store/tournament-store";
 import type {
@@ -44,7 +46,8 @@ interface TournamentAppProps {
   initialPayload: TournamentPayload;
 }
 
-type MobileTab = "my-team" | "standings" | "games";
+type MobileTab = "my-team" | "standings" | "games" | "players";
+type DesktopView = "standings" | "players";
 type AuthProvider = "guest" | "apple" | "google";
 
 function formatShortTime(iso: string): string {
@@ -149,6 +152,26 @@ function GamesIcon({ active }: { active?: boolean }) {
   );
 }
 
+function PlayersIcon({ active }: { active?: boolean }) {
+  return (
+    <svg
+      width="21"
+      height="21"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={active ? 2.2 : 1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  );
+}
+
 function RefreshIcon({ spinning }: { spinning?: boolean }) {
   return (
     <svg
@@ -225,6 +248,9 @@ export function TournamentApp({
   const [showTeamPicker, setShowTeamPicker] = useState<boolean>(false);
   const [teamSearch, setTeamSearch] = useState<string>("");
   const [debugEnabled, setDebugEnabled] = useState<boolean>(false);
+  const [playerStatsDebugEnabled, setPlayerStatsDebugEnabled] =
+    useState<boolean>(false);
+  const [desktopView, setDesktopView] = useState<DesktopView>("standings");
   const [replayDateKey, setReplayDateKey] = useState<string | null>(null);
   const [spBacktestMode, setSpBacktestMode] = useState<SpBacktestMode>("prorated");
   const [auditTeamId, setAuditTeamId] = useState<string | null>(null);
@@ -269,6 +295,24 @@ export function TournamentApp({
     }
   }, []);
 
+  const handleExitPlayerStatsDebug = useCallback(() => {
+    setPlayerStatsDebugEnabled(false);
+    setDesktopView("standings");
+    setActiveTab((prev) => (prev === "players" ? "my-team" : prev));
+    try {
+      sessionStorage.removeItem("hts_debug_player_stats");
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("debug") === "99") {
+        url.searchParams.delete("debug");
+        const cleanSearch = url.searchParams.toString();
+        const nextUrl = `${url.pathname}${cleanSearch ? `?${cleanSearch}` : ""}${url.hash}`;
+        window.history.replaceState({}, "", nextUrl);
+      }
+    } catch {
+      // ignore storage / history errors
+    }
+  }, []);
+
   // Hydrate client viewport, online state, and saved preferences
   useEffect(() => {
     const updateViewport = () => setViewportWidth(window.innerWidth);
@@ -283,11 +327,27 @@ export function TournamentApp({
 
     try {
       const params = new URLSearchParams(window.location.search);
-      if (params.get("debug") === "1") {
+      const debugParam = params.get("debug");
+      if (debugParam === "1") {
         setDebugEnabled(true);
         sessionStorage.setItem("hts_debug_replay", "1");
-      } else if (sessionStorage.getItem("hts_debug_replay") === "1") {
+      } else if (
+        debugParam !== "99" &&
+        debugParam !== "0" &&
+        sessionStorage.getItem("hts_debug_replay") === "1"
+      ) {
         setDebugEnabled(true);
+      }
+
+      if (debugParam === "99") {
+        setPlayerStatsDebugEnabled(true);
+        sessionStorage.setItem("hts_debug_player_stats", "1");
+      } else if (
+        debugParam !== "1" &&
+        debugParam !== "0" &&
+        sessionStorage.getItem("hts_debug_player_stats") === "1"
+      ) {
+        setPlayerStatsDebugEnabled(true);
       }
 
       const savedStyle = localStorage.getItem("hts_style") as PlatformPreference | null;
@@ -951,6 +1011,11 @@ export function TournamentApp({
           )}
         </div>
 
+        {/* Per-Game Player Stats (Points & Penalties) — Debug 99 only */}
+        {playerStatsDebugEnabled && (
+          <GamePlayerStatsSection game={game} isMaterial={isMaterial} />
+        )}
+
         {/* Scoring Log (Tier 2 jersey numbers) */}
         {game.scoring && game.scoring.length > 0 && (
           <>
@@ -1170,8 +1235,8 @@ export function TournamentApp({
     return (
       <div className="min-h-screen bg-white text-black flex flex-col">
         {/* Pure Black Desktop Top Bar */}
-        <header className="bg-black text-white h-[62px] px-6 lg:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="bg-black text-white min-h-[62px] px-6 lg:px-8 py-2 flex items-center justify-between gap-3 sticky top-0 z-30">
+          <div className="flex items-center gap-2.5 min-w-0">
             <TournamentLogo
               logoUrl={snapshot.logoUrl}
               logoAlt={snapshot.logoAlt}
@@ -1184,12 +1249,12 @@ export function TournamentApp({
             </span>
 
             {/* Tournament Dropdown */}
-            <div className="relative">
+            <div className="relative min-w-0">
               <select
                 aria-label="Select tournament"
                 value={selectedScheduleId}
                 onChange={(e) => handleSelectTournament(e.target.value)}
-                className="appearance-none bg-black text-white border border-[#3d3d3d] rounded-[10px] pl-3.5 pr-8 py-1.5 text-sm font-medium cursor-pointer hover:border-[#666] focus:outline-none"
+                className="appearance-none bg-black text-white border border-[#3d3d3d] rounded-[10px] pl-3 pr-7 py-1.5 text-sm font-medium max-w-[210px] truncate cursor-pointer hover:border-[#666] focus:outline-none"
               >
                 {tournaments.map((t) => (
                   <option key={t.scheduleId} value={t.scheduleId}>
@@ -1202,44 +1267,93 @@ export function TournamentApp({
               </span>
             </div>
 
-            {/* Group Dropdown */}
-            <div className="relative">
-              <select
-                aria-label="Select group"
-                value={activeGroup?.id ?? ""}
-                onChange={(e) => setSelectedGroupId(e.target.value)}
-                className="appearance-none bg-black text-white border border-[#3d3d3d] rounded-[10px] pl-3.5 pr-8 py-1.5 text-sm font-medium cursor-pointer hover:border-[#666] focus:outline-none"
+            {/* Group Dropdown (hidden on Player Stats page which has its own group filter) */}
+            {!(playerStatsDebugEnabled && desktopView === "players") && (
+              <div className="relative shrink-0">
+                <select
+                  aria-label="Select group"
+                  value={activeGroup?.id ?? ""}
+                  onChange={(e) => setSelectedGroupId(e.target.value)}
+                  className="appearance-none bg-black text-white border border-[#3d3d3d] rounded-[10px] pl-3 pr-7 py-1.5 text-sm font-medium cursor-pointer hover:border-[#666] focus:outline-none"
+                >
+                  {snapshot.groups.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.name}
+                    </option>
+                  ))}
+                </select>
+                <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#bbb]">
+                  <ChevronDownIcon />
+                </span>
+              </div>
+            )}
+
+            {/* Debug 99 Desktop View Switcher */}
+            {playerStatsDebugEnabled && (
+              <div
+                data-testid="desktop-player-stats-nav"
+                role="tablist"
+                aria-label="Tournament views"
+                className="inline-flex items-center bg-[#181818] border border-[#3d3d3d] rounded-[10px] p-0.5 shrink-0"
               >
-                {snapshot.groups.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))}
-              </select>
-              <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#bbb]">
-                <ChevronDownIcon />
-              </span>
-            </div>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={desktopView === "standings"}
+                  onClick={() => setDesktopView("standings")}
+                  className={`px-2.5 py-1 rounded-[8px] text-xs font-bold whitespace-nowrap cursor-pointer transition ${
+                    desktopView === "standings"
+                      ? "bg-white text-black"
+                      : "text-[#cfcfc8] hover:text-white"
+                  }`}
+                >
+                  Standings
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={desktopView === "players"}
+                  data-testid="desktop-player-stats-tab"
+                  onClick={() => setDesktopView("players")}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] text-xs font-bold whitespace-nowrap cursor-pointer transition ${
+                    desktopView === "players"
+                      ? "bg-[#ffce29] text-black"
+                      : "text-[#cfcfc8] hover:text-white"
+                  }`}
+                >
+                  <span>Player stats</span>
+                  <span
+                    className={`text-[10px] font-extrabold px-1.5 py-0.2 rounded shrink-0 ${
+                      desktopView === "players"
+                        ? "bg-black text-[#ffce29]"
+                        : "bg-[#ffce29] text-black"
+                    }`}
+                  >
+                    99
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
 
-          <div className="flex items-center gap-4 text-[13.5px] text-[#cfcfc8]">
+          <div className="flex items-center gap-3 text-[13px] text-[#cfcfc8] shrink-0">
             <button
               onClick={handleLiveSync}
               disabled={isSyncing}
               title="Click to scrape latest public PCAHA schedule now"
-              className="inline-flex items-center gap-2 hover:text-white transition cursor-pointer"
+              className="inline-flex items-center gap-2 hover:text-white transition whitespace-nowrap cursor-pointer"
             >
-              <span className="w-2 h-2 rounded-full bg-[#f5e236]" />
+              <span className="w-2 h-2 rounded-full bg-[#f5e236] shrink-0" />
               <span suppressHydrationWarning>
                 {isSyncing
                   ? "Syncing PCAHA…"
-                  : `Updated ${updatedTimeLabel} · refreshes every ${snapshot.pollingIntervalSeconds} s`}
+                  : `Updated ${updatedTimeLabel} · ${snapshot.pollingIntervalSeconds}s`}
               </span>
             </button>
 
             <button
               onClick={handleCycleStyle}
-              className="border border-[#484848] rounded-[10px] px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-white/10 transition cursor-pointer"
+              className="border border-[#484848] rounded-[10px] px-3 py-1.5 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/10 transition cursor-pointer shrink-0"
             >
               Style: {stylePref}
             </button>
@@ -1278,7 +1392,20 @@ export function TournamentApp({
           </div>
         )}
 
-        {/* 2-Column Desktop Content */}
+        {/* Desktop Content: Player Stats Page (Debug 99) or 2-Column Standings */}
+        {playerStatsDebugEnabled && desktopView === "players" ? (
+          <main className="w-full max-w-[1360px] mx-auto px-8 py-8">
+            <PlayerStatsView
+              snapshot={snapshot}
+              pinnedTeamId={pinnedTeamId}
+              isMaterial={false}
+              isDesktop
+              asOfLabel={debugEnabled && replayDateKey ? asOfLabel : undefined}
+              onExitDebug99={handleExitPlayerStatsDebug}
+              onBackToStandings={() => setDesktopView("standings")}
+            />
+          </main>
+        ) : (
         <main className="w-full max-w-[1360px] mx-auto px-8 py-8 grid grid-cols-1 lg:grid-cols-[400px_1fr] gap-7 items-start">
           {/* Left Column: Hero Rank + Scenarios + Playoff Bracket */}
           <div className="flex flex-col gap-5">
@@ -1672,6 +1799,7 @@ export function TournamentApp({
             </section>
           </div>
         </main>
+        )}
 
         {/* Desktop Game Detail Modal */}
         {selectedGame && (
@@ -2483,14 +2611,28 @@ export function TournamentApp({
                   </div>
                 </>
               )}
+
+              {/* ---- TAB 4: PLAYERS (DEBUG 99 ONLY) ---- */}
+              {playerStatsDebugEnabled && activeTab === "players" && (
+                <PlayerStatsView
+                  snapshot={snapshot}
+                  pinnedTeamId={pinnedTeamId}
+                  isMaterial={isMaterial}
+                  isDesktop={false}
+                  asOfLabel={debugEnabled && replayDateKey ? asOfLabel : undefined}
+                  onExitDebug99={handleExitPlayerStatsDebug}
+                />
+              )}
             </>
           )}
         </main>
 
-        {/* ---- ADAPTIVE 3-TAB BOTTOM NAVIGATION BAR ---- */}
+        {/* ---- ADAPTIVE BOTTOM NAVIGATION BAR (3 tabs normal, 4 tabs under Debug 99) ---- */}
         <nav
           aria-label="Primary navigation"
-          className={`fixed bottom-0 w-full max-w-[430px] grid grid-cols-3 items-center z-20 ${
+          className={`fixed bottom-0 w-full max-w-[430px] grid ${
+            playerStatsDebugEnabled ? "grid-cols-4" : "grid-cols-3"
+          } items-center z-20 ${
             isMaterial
               ? "bg-[#f4f4ef] h-[74px] px-2 pb-1.5 pt-1"
               : "bg-white border-t border-[#e2e2dc] h-[68px] px-2 pb-1.5 pt-1"
@@ -2501,6 +2643,9 @@ export function TournamentApp({
               { id: "my-team", label: "My team", Icon: ShieldIcon },
               { id: "standings", label: "Standings", Icon: StandingsIcon },
               { id: "games", label: "Games", Icon: GamesIcon },
+              ...(playerStatsDebugEnabled
+                ? ([{ id: "players", label: "Players", Icon: PlayersIcon }] as const)
+                : []),
             ] as const
           ).map(({ id, label, Icon }) => {
             const active =
@@ -2509,9 +2654,13 @@ export function TournamentApp({
             return (
               <button
                 key={id}
+                data-testid={id === "players" ? "mobile-players-tab" : undefined}
                 onClick={() => {
                   setSelectedGameId(null);
                   setActiveTab(id);
+                  if (typeof window !== "undefined") {
+                    window.scrollTo({ top: 0 });
+                  }
                 }}
                 className={`flex flex-col items-center justify-center gap-1 cursor-pointer ${
                   active
