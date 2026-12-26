@@ -78,9 +78,9 @@ describe("Private Vercel Schedules Tournament Sync", () => {
       scraper: scraperMock,
     });
     expect(first.skippedDuplicate).toBe(false);
-    expect(first.synced).toEqual(["202755", "201544", "204458"]);
+    expect(first.synced).toEqual(["202755", "201544", "204458", "203850"]);
     expect(first.failed).toEqual([]);
-    expect(scraperMock).toHaveBeenCalledTimes(3);
+    expect(scraperMock).toHaveBeenCalledTimes(4);
 
     // Duplicate delivery with the same executionId must be skipped idempotently
     const second = await runScheduledTournamentSync(meta, {
@@ -88,6 +88,6 @@ describe("Private Vercel Schedules Tournament Sync", () => {
     });
     expect(second.skippedDuplicate).toBe(true);
     expect(second.synced).toEqual([]);
-    expect(scraperMock).toHaveBeenCalledTimes(3);
+    expect(scraperMock).toHaveBeenCalledTimes(4);
   });
 });

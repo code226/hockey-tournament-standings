@@ -54,6 +54,11 @@ describe("Supported Tournaments Registry", () => {
     expect(piratesCup?.scheduleId).toBe("204458");
     expect(piratesCup?.name).toBe("Pirates Cup Tournament - U15 C");
 
+    const merritt = getTournamentConfig("https://games.pcaha.ca/schedules/203850");
+    expect(merritt?.scheduleId).toBe("203850");
+    expect(merritt?.name).toBe("Merritt U18 Rec Tournament");
+    expect(merritt?.ruleSet.sportsmanship.enabled).toBe(false);
+
     expect(getTournamentConfig("999999")).toBeNull();
     expect(getTournamentConfig("https://games.pcaha.ca/schedules/999999")).toBeNull();
     expect(getTournamentConfig("not-a-schedule")).toBeNull();
