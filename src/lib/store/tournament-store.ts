@@ -437,6 +437,68 @@ export function isSnapshotStale(
   return nowMs - scrapedMs > intervalSeconds * 1000;
 }
 
+function backfillBoxscoresFromSeed(
+  stored: TournamentSnapshot,
+  scheduleId: string
+): TournamentSnapshot {
+  const needsBackfill = stored.games.some(
+    (g) =>
+      g.status !== "scheduled" &&
+      g.homePlayerStats === undefined &&
+      g.awayPlayerStats === undefined
+  );
+  if (!needsBackfill) return stored;
+
+  const seed = readBundledSnapshotSeed(scheduleId);
+  if (!seed || seed.games.length === 0) return stored;
+
+  const seedBySpordleId = new Map<number, TournamentSnapshot["games"][number]>();
+  const seedById = new Map<string, TournamentSnapshot["games"][number]>();
+  for (const sg of seed.games) {
+    if (sg.homePlayerStats === undefined && sg.awayPlayerStats === undefined) {
+      continue;
+    }
+    if (typeof sg.spordleGameId === "number") {
+      seedBySpordleId.set(sg.spordleGameId, sg);
+    }
+    seedById.set(sg.id, sg);
+  }
+  if (seedBySpordleId.size === 0 && seedById.size === 0) return stored;
+
+  let changed = false;
+  const games = stored.games.map((g) => {
+    if (
+      g.status === "scheduled" ||
+      g.homePlayerStats !== undefined ||
+      g.awayPlayerStats !== undefined
+    ) {
+      return g;
+    }
+    const seedGame =
+      (typeof g.spordleGameId === "number"
+        ? seedBySpordleId.get(g.spordleGameId)
+        : undefined) ?? seedById.get(g.id);
+    if (!seedGame) return g;
+
+    const scoresMatch =
+      seedGame.homeScore === g.homeScore && seedGame.awayScore === g.awayScore;
+    const updatedAtMatches =
+      Boolean(seedGame.updatedAt) && seedGame.updatedAt === g.updatedAt;
+    if (!scoresMatch && !updatedAtMatches) return g;
+
+    changed = true;
+    return {
+      ...g,
+      homePlayerStats: seedGame.homePlayerStats,
+      awayPlayerStats: seedGame.awayPlayerStats,
+      periodScores: g.periodScores ?? seedGame.periodScores,
+      scoring: g.scoring ?? seedGame.scoring,
+    };
+  });
+
+  return changed ? { ...stored, games } : stored;
+}
+
 export async function loadTournamentSnapshot(
   scheduleId: string
 ): Promise<TournamentSnapshot | null> {
@@ -452,7 +514,9 @@ export async function loadTournamentSnapshot(
       adapter.getOverrides(scheduleId),
     ]);
 
-    const base = stored ?? readBundledSnapshotSeed(scheduleId);
+    const base = stored
+      ? backfillBoxscoresFromSeed(stored, scheduleId)
+      : readBundledSnapshotSeed(scheduleId);
     if (!base) return null;
     return applyTournamentLogoMetadata(applyOverrides(base, overrides));
   } catch (err) {

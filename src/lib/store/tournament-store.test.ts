@@ -120,6 +120,31 @@ describe("Async Tournament Store & Upstash Redis Adapter", () => {
     expect(loaded?.games.length).toBeGreaterThan(0);
   });
 
+  it("backfills missing boxscore player stats on pre-existing Redis snapshots from bundled seed", async () => {
+    // Load the bundled seed, strip player stats to simulate a pre-PR Redis snapshot, and save to Redis
+    const seed = await loadTournamentSnapshot("202755");
+    expect(seed).not.toBeNull();
+    const prePrRedisSnap: TournamentSnapshot = {
+      ...seed!,
+      title: "Redis Cached Gold Classic",
+      games: seed!.games.map((g) => ({
+        ...g,
+        homePlayerStats: undefined,
+        awayPlayerStats: undefined,
+        periodScores: undefined,
+        scoring: undefined,
+      })),
+    };
+    await saveTournamentSnapshot(prePrRedisSnap);
+
+    const loaded = await loadTournamentSnapshot("202755");
+    expect(loaded?.title).toBe("Redis Cached Gold Classic");
+    const gamesWithPlayerStats = loaded!.games.filter(
+      (g) => (g.homePlayerStats?.length ?? 0) > 0 || (g.awayPlayerStats?.length ?? 0) > 0
+    );
+    expect(gamesWithPlayerStats.length).toBe(seed!.games.length);
+  });
+
   it("degrades gracefully to bundled seed with stale=true on transient Redis read failure", async () => {
     mockRedis.failReads = true;
     const loaded = await loadTournamentSnapshot("202755");
