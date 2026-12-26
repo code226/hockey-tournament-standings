@@ -103,6 +103,76 @@ export function getCandyCaneLivePreviewFixture(): TournamentSnapshot {
           { period: "2nd", time: "03:41", teamName: "Vipers", scorerJersey: "#9", assists: ["#18"] },
           { period: "2nd", time: "11:20", teamName: "Comets", scorerJersey: "#21", assists: ["#14"] },
         ],
+        homePlayerStats: [
+          {
+            playerId: "cc-comets-14",
+            jerseyNumber: "14",
+            playerName: "Alex Chen",
+            goals: 1,
+            assists: 1,
+            points: 2,
+            pim: 2,
+            penalties: [
+              { period: "2nd", time: "06:15", infraction: "Tripping", durationLabel: "Minor", minutes: 2 },
+            ],
+          },
+          {
+            playerId: "cc-comets-21",
+            jerseyNumber: "21",
+            playerName: "Maya Patel",
+            goals: 1,
+            assists: 0,
+            points: 1,
+            pim: 0,
+          },
+          {
+            playerId: "cc-comets-7",
+            jerseyNumber: "7",
+            goals: 0,
+            assists: 1,
+            points: 1,
+            pim: 2,
+            penalties: [
+              { period: "1st", time: "04:50", infraction: "Hooking", durationLabel: "Minor", minutes: 2 },
+            ],
+          },
+          {
+            playerId: "cc-comets-22",
+            jerseyNumber: "22",
+            playerName: "Liam Brooks",
+            goals: 0,
+            assists: 1,
+            points: 1,
+            pim: 0,
+          },
+        ],
+        awayPlayerStats: [
+          {
+            playerId: "cc-vipers-9",
+            jerseyNumber: "9",
+            playerName: "Noah Kim",
+            goals: 1,
+            assists: 0,
+            points: 1,
+            pim: 4,
+            penalties: [
+              { period: "1st", time: "09:12", infraction: "Slashing", durationLabel: "Minor", minutes: 2 },
+              { period: "2nd", time: "08:40", infraction: "Roughing", durationLabel: "Minor", minutes: 2 },
+            ],
+          },
+          {
+            playerId: "cc-vipers-18",
+            jerseyNumber: "18",
+            goals: 0,
+            assists: 1,
+            points: 1,
+            pim: 4,
+            penalties: [
+              { period: "1st", time: "02:30", infraction: "Body-Checking", durationLabel: "Minor", minutes: 2 },
+              { period: "2nd", time: "05:05", infraction: "Holding", durationLabel: "Minor", minutes: 2 },
+            ],
+          },
+        ],
       },
       {
         id: "game-5",
@@ -122,6 +192,51 @@ export function getCandyCaneLivePreviewFixture(): TournamentSnapshot {
         awayTeamId: "rockets",
         awayTeamName: "Rockets",
         awayScore: 4,
+        homePlayerStats: [
+          {
+            playerId: "cc-hawks-11",
+            jerseyNumber: "11",
+            playerName: "Ethan Reid",
+            goals: 1,
+            assists: 0,
+            points: 1,
+            pim: 2,
+            penalties: [
+              { period: "2nd", time: "10:05", infraction: "Cross-Checking", durationLabel: "Minor", minutes: 2 },
+            ],
+          },
+        ],
+        awayPlayerStats: [
+          {
+            playerId: "cc-rockets-19",
+            jerseyNumber: "19",
+            playerName: "Chloe Park",
+            goals: 2,
+            assists: 1,
+            points: 3,
+            pim: 0,
+          },
+          {
+            playerId: "cc-rockets-8",
+            jerseyNumber: "8",
+            playerName: "Owen Singh",
+            goals: 1,
+            assists: 2,
+            points: 3,
+            pim: 2,
+            penalties: [
+              { period: "3rd", time: "03:45", infraction: "Tripping", durationLabel: "Minor", minutes: 2 },
+            ],
+          },
+          {
+            playerId: "cc-rockets-4",
+            jerseyNumber: "4",
+            goals: 1,
+            assists: 0,
+            points: 1,
+            pim: 0,
+          },
+        ],
       },
       {
         id: "game-4",
@@ -160,6 +275,52 @@ export function getCandyCaneLivePreviewFixture(): TournamentSnapshot {
         awayTeamId: "rockets",
         awayTeamName: "Rockets",
         awayScore: 5,
+        homePlayerStats: [
+          {
+            playerId: "cc-comets-14",
+            jerseyNumber: "14",
+            playerName: "Alex Chen",
+            goals: 1,
+            assists: 1,
+            points: 2,
+            pim: 0,
+          },
+          {
+            playerId: "cc-comets-21",
+            jerseyNumber: "21",
+            playerName: "Maya Patel",
+            goals: 1,
+            assists: 0,
+            points: 1,
+            pim: 2,
+            penalties: [
+              { period: "2nd", time: "07:10", infraction: "Interference", durationLabel: "Minor", minutes: 2 },
+            ],
+          },
+        ],
+        awayPlayerStats: [
+          {
+            playerId: "cc-rockets-19",
+            jerseyNumber: "19",
+            playerName: "Chloe Park",
+            goals: 2,
+            assists: 2,
+            points: 4,
+            pim: 2,
+            penalties: [
+              { period: "1st", time: "11:40", infraction: "Hooking", durationLabel: "Minor", minutes: 2 },
+            ],
+          },
+          {
+            playerId: "cc-rockets-8",
+            jerseyNumber: "8",
+            playerName: "Owen Singh",
+            goals: 2,
+            assists: 0,
+            points: 2,
+            pim: 0,
+          },
+        ],
       },
       {
         id: "game-2",
@@ -198,6 +359,39 @@ export function getCandyCaneLivePreviewFixture(): TournamentSnapshot {
         awayTeamId: "hawks",
         awayTeamName: "Hawks",
         awayScore: 2,
+        homePlayerStats: [
+          {
+            playerId: "cc-comets-14",
+            jerseyNumber: "14",
+            playerName: "Alex Chen",
+            goals: 2,
+            assists: 1,
+            points: 3,
+            pim: 0,
+          },
+          {
+            playerId: "cc-comets-7",
+            jerseyNumber: "7",
+            goals: 1,
+            assists: 1,
+            points: 2,
+            pim: 0,
+          },
+        ],
+        awayPlayerStats: [
+          {
+            playerId: "cc-hawks-11",
+            jerseyNumber: "11",
+            playerName: "Ethan Reid",
+            goals: 1,
+            assists: 1,
+            points: 2,
+            pim: 2,
+            penalties: [
+              { period: "3rd", time: "01:15", infraction: "Slashing", durationLabel: "Minor", minutes: 2 },
+            ],
+          },
+        ],
       },
       { id: "gb-1", gameNumber: "Game 11", dateLabel: "Sat Dec 19", isoDate: "2026-12-19", timeLabel: "Sat 9:00 am", status: "final", statusRaw: "FINAL", venue: "Tournament Arena", rink: "Rink 3", playoffLabel: null, isPlayoff: false, homeTeamId: "bears", homeTeamName: "Bears", homeScore: 5, awayTeamId: "wolves", awayTeamName: "Wolves", awayScore: 2 },
       { id: "gb-2", gameNumber: "Game 12", dateLabel: "Sat Dec 19", isoDate: "2026-12-19", timeLabel: "Sat 11:15 am", status: "final", statusRaw: "FINAL", venue: "Tournament Arena", rink: "Rink 3", playoffLabel: null, isPlayoff: false, homeTeamId: "eagles", homeTeamName: "Eagles", homeScore: 4, awayTeamId: "sharks", awayTeamName: "Sharks", awayScore: 2 },
@@ -243,6 +437,68 @@ export function isSnapshotStale(
   return nowMs - scrapedMs > intervalSeconds * 1000;
 }
 
+function backfillBoxscoresFromSeed(
+  stored: TournamentSnapshot,
+  scheduleId: string
+): TournamentSnapshot {
+  const needsBackfill = stored.games.some(
+    (g) =>
+      g.status !== "scheduled" &&
+      g.homePlayerStats === undefined &&
+      g.awayPlayerStats === undefined
+  );
+  if (!needsBackfill) return stored;
+
+  const seed = readBundledSnapshotSeed(scheduleId);
+  if (!seed || seed.games.length === 0) return stored;
+
+  const seedBySpordleId = new Map<number, TournamentSnapshot["games"][number]>();
+  const seedById = new Map<string, TournamentSnapshot["games"][number]>();
+  for (const sg of seed.games) {
+    if (sg.homePlayerStats === undefined && sg.awayPlayerStats === undefined) {
+      continue;
+    }
+    if (typeof sg.spordleGameId === "number") {
+      seedBySpordleId.set(sg.spordleGameId, sg);
+    }
+    seedById.set(sg.id, sg);
+  }
+  if (seedBySpordleId.size === 0 && seedById.size === 0) return stored;
+
+  let changed = false;
+  const games = stored.games.map((g) => {
+    if (
+      g.status === "scheduled" ||
+      g.homePlayerStats !== undefined ||
+      g.awayPlayerStats !== undefined
+    ) {
+      return g;
+    }
+    const seedGame =
+      (typeof g.spordleGameId === "number"
+        ? seedBySpordleId.get(g.spordleGameId)
+        : undefined) ?? seedById.get(g.id);
+    if (!seedGame) return g;
+
+    const scoresMatch =
+      seedGame.homeScore === g.homeScore && seedGame.awayScore === g.awayScore;
+    const updatedAtMatches =
+      Boolean(seedGame.updatedAt) && seedGame.updatedAt === g.updatedAt;
+    if (!scoresMatch && !updatedAtMatches) return g;
+
+    changed = true;
+    return {
+      ...g,
+      homePlayerStats: seedGame.homePlayerStats,
+      awayPlayerStats: seedGame.awayPlayerStats,
+      periodScores: g.periodScores ?? seedGame.periodScores,
+      scoring: g.scoring ?? seedGame.scoring,
+    };
+  });
+
+  return changed ? { ...stored, games } : stored;
+}
+
 export async function loadTournamentSnapshot(
   scheduleId: string
 ): Promise<TournamentSnapshot | null> {
@@ -258,7 +514,9 @@ export async function loadTournamentSnapshot(
       adapter.getOverrides(scheduleId),
     ]);
 
-    const base = stored ?? readBundledSnapshotSeed(scheduleId);
+    const base = stored
+      ? backfillBoxscoresFromSeed(stored, scheduleId)
+      : readBundledSnapshotSeed(scheduleId);
     if (!base) return null;
     return applyTournamentLogoMetadata(applyOverrides(base, overrides));
   } catch (err) {

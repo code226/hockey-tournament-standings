@@ -66,6 +66,46 @@ export interface ScoringEvent {
   assists: string[];
 }
 
+export interface PlayerPenaltyEvent {
+  period: string;
+  time: string;
+  infraction: string;
+  durationLabel?: string;
+  minutes: number;
+}
+
+export interface PlayerGameStat {
+  playerId?: string;
+  jerseyNumber: string;
+  playerName?: string;
+  position?: string;
+  isBench?: boolean;
+  goals: number;
+  assists: number;
+  points: number;
+  pim: number;
+  penalties?: PlayerPenaltyEvent[];
+}
+
+export interface ComputedPlayerTournamentStat {
+  playerKey: string;
+  playerId?: string;
+  jerseyNumber: string;
+  playerName?: string;
+  displayLabel: string;
+  isBench?: boolean;
+  teamId: string;
+  teamName: string;
+  groupId: string | null;
+  groupName: string | null;
+  gp: number;
+  goals: number;
+  assists: number;
+  points: number;
+  pim: number;
+  penaltyCount: number;
+}
+
 export interface TeamGamePenaltySummary {
   pim: number;
   regularTimePim?: number;
@@ -105,6 +145,8 @@ export interface ScrapedGame {
   scoring?: ScoringEvent[];
   awayPenalties?: TeamGamePenaltySummary;
   homePenalties?: TeamGamePenaltySummary;
+  awayPlayerStats?: PlayerGameStat[];
+  homePlayerStats?: PlayerGameStat[];
 }
 
 export interface ScrapedTeamStanding {

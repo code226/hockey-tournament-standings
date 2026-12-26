@@ -16,8 +16,13 @@ import {
   inferGroupsFromGames,
   isPlayoffLabel,
 } from "@/lib/scraper/schedule-helpers";
+import { sortGamePlayerStats } from "@/lib/engine/player-stats";
 import type {
   GameStatus,
+  PeriodScore,
+  PlayerGameStat,
+  PlayerPenaltyEvent,
+  ScoringEvent,
   ScrapedGame,
   ScrapedTeamStanding,
   TeamGamePenaltySummary,
@@ -160,9 +165,74 @@ export const SpordleGameDetailSchema = z
   })
   .passthrough();
 
+export const SpordleBoxscoreGameTimeSchema = z
+  .object({
+    period: z.union([z.string(), z.number()]).nullable().optional(),
+    minutes: z.number().nullable().optional(),
+    seconds: z.number().nullable().optional(),
+    periodOT: z.number().nullable().optional(),
+    elapsedMinutes: z.number().nullable().optional(),
+    elapsedSeconds: z.number().nullable().optional(),
+  })
+  .passthrough();
+
+export const SpordleBoxscoreParticipantSchema = z
+  .object({
+    participantId: z.union([z.number(), z.string()]).nullable().optional(),
+    number: z.union([z.number(), z.string()]).nullable().optional(),
+    fullName: z.string().nullable().optional(),
+    isAffiliate: z.boolean().nullable().optional(),
+  })
+  .passthrough();
+
+export const SpordleBoxscoreGoalSchema = z
+  .object({
+    gameTime: SpordleBoxscoreGameTimeSchema.nullable().optional(),
+    teamId: z.number(),
+    participant: SpordleBoxscoreParticipantSchema.nullable().optional(),
+    assists: z.array(SpordleBoxscoreParticipantSchema).optional().default([]),
+    isPowerplay: z.boolean().nullable().optional(),
+    isShorthanded: z.boolean().nullable().optional(),
+    isEmptyNet: z.boolean().nullable().optional(),
+    isPenaltyShot: z.boolean().nullable().optional(),
+    isOwnGoal: z.boolean().nullable().optional(),
+  })
+  .passthrough();
+
+export const SpordleBoxscorePenaltyDurationSchema = z
+  .object({
+    name: z.string().nullable().optional(),
+    description: z.string().nullable().optional(),
+  })
+  .passthrough();
+
+export const SpordleBoxscorePenaltySchema = z
+  .object({
+    gameTime: SpordleBoxscoreGameTimeSchema.nullable().optional(),
+    teamId: z.number(),
+    infraction: z.string().nullable().optional(),
+    duration: SpordleBoxscorePenaltyDurationSchema.nullable().optional(),
+    participant: SpordleBoxscoreParticipantSchema.nullable().optional(),
+    isBenchPenalty: z.boolean().nullable().optional(),
+    code: z.string().nullable().optional(),
+  })
+  .passthrough();
+
+export const SpordleGameBoxscoreSchema = z
+  .object({
+    gameNumber: z.string().nullable().optional(),
+    teams: z.array(z.unknown()).optional().default([]),
+    goals: z.array(SpordleBoxscoreGoalSchema).optional().default([]),
+    shootout: z.array(z.unknown()).optional().default([]),
+    penalties: z.array(SpordleBoxscorePenaltySchema).optional().default([]),
+  })
+  .passthrough();
+
 type SpordleGameListItem = z.infer<typeof SpordleGameListItemSchema>;
 type SpordleGameDetail = z.infer<typeof SpordleGameDetailSchema>;
 type SpordleTeamStat = z.infer<typeof SpordleTeamStatSchema>;
+export type SpordleGameBoxscore = z.infer<typeof SpordleGameBoxscoreSchema>;
+type SpordleBoxscoreParticipant = z.infer<typeof SpordleBoxscoreParticipantSchema>;
 
 /* ---------- Options & Internal Helpers ---------- */
 
@@ -174,6 +244,7 @@ export interface SpordleScraperOptions {
   ruleSet?: TournamentRuleSet;
   pollingIntervalSeconds?: number;
   previousSnapshot?: TournamentSnapshot | null;
+  includeBoxscores?: boolean;
   dates?: string[];
   pageLimit?: number;
   concurrency?: number;
@@ -557,6 +628,360 @@ async function fetchGameDetail(params: {
     );
   }
   return parsed.data;
+}
+
+/**
+ * Resolves a Spordle /boxscore penalty duration object to official Hockey Canada / PCAHA PIM.
+ * Parses explicit minute counts from duration.description first (e.g. "5 min", "10 min"),
+ * then maps standard duration names (verified against Spordle teamStats[].pim).
+ */
+export function resolveSpordlePenaltyMinutes(
+  duration?: { name?: string | null; description?: string | null } | null
+): number {
+  const desc = duration?.description?.trim() ?? "";
+  const explicitMatch = desc.match(/(\d+)\s*min/i);
+  if (explicitMatch) {
+    const mins = parseInt(explicitMatch[1], 10);
+    if (!Number.isNaN(mins) && mins > 0) return mins;
+  }
+
+  const name = (duration?.name ?? "").trim().toLowerCase();
+  if (name.includes("double minor")) return 4;
+  if (name.includes("gross misconduct") || name.includes("game misconduct") || name.includes("misconduct")) {
+    return 10;
+  }
+  if (name.includes("major") || name.includes("match")) return 5;
+  if (name.includes("minor")) return 2;
+  return 2;
+}
+
+/**
+ * Formats ALL-CAPS Spordle full names ("BRANDON AKIRA WONG") into readable Title Case
+ * while preserving hyphenated and apostrophe names.
+ */
+export function formatSpordlePlayerName(
+  fullName?: string | null
+): string | undefined {
+  const trimmed = fullName?.trim();
+  if (!trimmed) return undefined;
+  const isAllUpper = trimmed === trimmed.toUpperCase() && /[A-Z]/.test(trimmed);
+  if (!isAllUpper) return trimmed;
+
+  return trimmed
+    .toLowerCase()
+    .replace(/(^|[\s\-'])([a-z])/g, (_, sep: string, ch: string) => `${sep}${ch.toUpperCase()}`);
+}
+
+export function formatBoxscorePeriodLabel(
+  period?: string | number | null,
+  periodOT?: number | null
+): string {
+  const raw = String(period ?? "").trim().toUpperCase();
+  if (!raw) return "";
+  if (raw === "1") return "1st";
+  if (raw === "2") return "2nd";
+  if (raw === "3") return "3rd";
+  if (raw === "OT") {
+    return periodOT && periodOT > 1 ? `${periodOT}OT` : "OT";
+  }
+  return raw;
+}
+
+export function formatBoxscoreClock(
+  minutes?: number | null,
+  seconds?: number | null
+): string {
+  if (minutes == null || seconds == null) return "";
+  const mm = String(Math.max(0, Math.floor(minutes))).padStart(2, "0");
+  const ss = String(Math.max(0, Math.floor(seconds))).padStart(2, "0");
+  return `${mm}:${ss}`;
+}
+
+function periodSortOrder(period?: string | number | null, periodOT?: number | null): number {
+  const raw = String(period ?? "").trim().toUpperCase();
+  if (raw === "1") return 1;
+  if (raw === "2") return 2;
+  if (raw === "3") return 3;
+  if (raw === "OT") return 10 + (periodOT ?? 1);
+  if (raw === "SO") return 50;
+  const num = parseInt(raw, 10);
+  return Number.isNaN(num) ? 99 : num;
+}
+
+function gameTimeSortOrder(
+  gt?: {
+    period?: string | number | null;
+    periodOT?: number | null;
+    elapsedMinutes?: number | null;
+    elapsedSeconds?: number | null;
+    minutes?: number | null;
+    seconds?: number | null;
+  } | null
+): number {
+  const pOrder = periodSortOrder(gt?.period, gt?.periodOT) * 100_000;
+  if (gt?.elapsedMinutes != null && gt?.elapsedSeconds != null) {
+    return pOrder + gt.elapsedMinutes * 60 + gt.elapsedSeconds;
+  }
+  if (gt?.minutes != null && gt?.seconds != null) {
+    // Remaining clock counts down within a period
+    return pOrder + (1800 - (gt.minutes * 60 + gt.seconds));
+  }
+  return pOrder;
+}
+
+export interface MappedGameBoxscore {
+  homePlayerStats?: PlayerGameStat[];
+  awayPlayerStats?: PlayerGameStat[];
+  periodScores?: PeriodScore[];
+  scoring?: ScoringEvent[];
+}
+
+/**
+ * Pure mapper converting a Spordle /api/sp/games/{id}/boxscore payload into
+ * per-team PlayerGameStat[], PeriodScore[], and ScoringEvent[].
+ */
+export function mapSpordleGameBoxscore(
+  boxscore: SpordleGameBoxscore,
+  homeTeamId: string,
+  awayTeamId: string,
+  teamNames?: { homeTeamName?: string; awayTeamName?: string }
+): MappedGameBoxscore {
+  const hasGoals = boxscore.goals.length > 0;
+  const hasPenalties = boxscore.penalties.length > 0;
+  if (!hasGoals && !hasPenalties) {
+    return {};
+  }
+
+  const byTeam = new Map<string, Map<string, PlayerGameStat>>();
+  byTeam.set(homeTeamId, new Map());
+  byTeam.set(awayTeamId, new Map());
+
+  const ensurePlayer = (
+    teamId: string,
+    participant: SpordleBoxscoreParticipant | null | undefined,
+    isBench: boolean
+  ): PlayerGameStat | null => {
+    const teamMap = byTeam.get(teamId);
+    if (!teamMap) return null;
+
+    if (isBench || !participant) {
+      const benchKey = "bench";
+      let benchRow = teamMap.get(benchKey);
+      if (!benchRow) {
+        benchRow = {
+          jerseyNumber: "",
+          playerName: "Team Bench",
+          isBench: true,
+          goals: 0,
+          assists: 0,
+          points: 0,
+          pim: 0,
+          penalties: [],
+        };
+        teamMap.set(benchKey, benchRow);
+      }
+      return benchRow;
+    }
+
+    const playerId =
+      participant.participantId != null ? String(participant.participantId) : undefined;
+    const jerseyNumber =
+      participant.number != null ? String(participant.number).trim() : "";
+    const playerName = formatSpordlePlayerName(participant.fullName);
+
+    const key = playerId
+      ? `id:${playerId}`
+      : jerseyNumber
+        ? `jersey:${jerseyNumber.toLowerCase()}`
+        : `name:${(playerName ?? "unknown").toLowerCase()}`;
+
+    let row = teamMap.get(key);
+    if (!row) {
+      row = {
+        playerId,
+        jerseyNumber,
+        playerName,
+        goals: 0,
+        assists: 0,
+        points: 0,
+        pim: 0,
+        penalties: [],
+      };
+      teamMap.set(key, row);
+    } else {
+      if (!row.jerseyNumber && jerseyNumber) row.jerseyNumber = jerseyNumber;
+      if (!row.playerName && playerName) row.playerName = playerName;
+    }
+    return row;
+  };
+
+  // Sort goals chronologically for scoring log and period tallying
+  const sortedGoals = [...boxscore.goals].sort(
+    (a, b) => gameTimeSortOrder(a.gameTime) - gameTimeSortOrder(b.gameTime)
+  );
+
+  const periodBuckets = new Map<string, { order: number; home: number; away: number }>();
+  for (const p of ["1", "2", "3"]) {
+    periodBuckets.set(p, { order: periodSortOrder(p), home: 0, away: 0 });
+  }
+
+  const scoringEvents: ScoringEvent[] = [];
+
+  for (const goal of sortedGoals) {
+    const tid = String(goal.teamId);
+    const isHome = tid === homeTeamId;
+    const isAway = tid === awayTeamId;
+    if (!isHome && !isAway) continue;
+
+    // Period tally
+    const rawPeriod = String(goal.gameTime?.period ?? "").trim().toUpperCase();
+    const bucketKey =
+      rawPeriod === "OT"
+        ? goal.gameTime?.periodOT && goal.gameTime.periodOT > 1
+          ? `${goal.gameTime.periodOT}OT`
+          : "OT"
+        : rawPeriod || "1";
+    let bucket = periodBuckets.get(bucketKey);
+    if (!bucket) {
+      bucket = {
+        order: periodSortOrder(goal.gameTime?.period, goal.gameTime?.periodOT),
+        home: 0,
+        away: 0,
+      };
+      periodBuckets.set(bucketKey, bucket);
+    }
+    if (isHome) bucket.home += 1;
+    else bucket.away += 1;
+
+    // Player goal & assists
+    if (!goal.isOwnGoal && goal.participant) {
+      const scorer = ensurePlayer(tid, goal.participant, false);
+      if (scorer) {
+        scorer.goals += 1;
+        scorer.points = scorer.goals + scorer.assists;
+      }
+      for (const assist of goal.assists ?? []) {
+        const assister = ensurePlayer(tid, assist, false);
+        if (assister) {
+          assister.assists += 1;
+          assister.points = assister.goals + assister.assists;
+        }
+      }
+    }
+
+    const scorerLabel = goal.participant
+      ? goal.participant.number != null
+        ? `#${goal.participant.number}`
+        : formatSpordlePlayerName(goal.participant.fullName) ?? "Goal"
+      : "Goal";
+    const assistLabels = (goal.assists ?? [])
+      .map((a) =>
+        a.number != null
+          ? `#${a.number}`
+          : formatSpordlePlayerName(a.fullName) ?? ""
+      )
+      .filter(Boolean);
+
+    scoringEvents.push({
+      period: formatBoxscorePeriodLabel(goal.gameTime?.period, goal.gameTime?.periodOT),
+      time: formatBoxscoreClock(goal.gameTime?.minutes, goal.gameTime?.seconds),
+      teamName: isHome
+        ? teamNames?.homeTeamName ?? homeTeamId
+        : teamNames?.awayTeamName ?? awayTeamId,
+      scorerJersey: scorerLabel,
+      assists: assistLabels,
+    });
+  }
+
+  // Sort penalties chronologically
+  const sortedPenalties = [...boxscore.penalties].sort(
+    (a, b) => gameTimeSortOrder(a.gameTime) - gameTimeSortOrder(b.gameTime)
+  );
+
+  for (const pen of sortedPenalties) {
+    const tid = String(pen.teamId);
+    if (tid !== homeTeamId && tid !== awayTeamId) continue;
+
+    const isBench = Boolean(pen.isBenchPenalty) || !pen.participant;
+    const row = ensurePlayer(tid, pen.participant, isBench);
+    if (!row) continue;
+
+    const minutes = resolveSpordlePenaltyMinutes(pen.duration);
+    const event: PlayerPenaltyEvent = {
+      period: formatBoxscorePeriodLabel(pen.gameTime?.period, pen.gameTime?.periodOT),
+      time: formatBoxscoreClock(pen.gameTime?.minutes, pen.gameTime?.seconds),
+      infraction: pen.infraction?.trim() || "Penalty",
+      durationLabel: pen.duration?.name?.trim() || undefined,
+      minutes,
+    };
+
+    row.pim += minutes;
+    row.penalties = [...(row.penalties ?? []), event];
+  }
+
+  const cleanPlayers = (teamId: string): PlayerGameStat[] | undefined => {
+    const rows = Array.from(byTeam.get(teamId)?.values() ?? []).map((r) => ({
+      ...r,
+      points: r.goals + r.assists,
+      penalties: r.penalties && r.penalties.length > 0 ? r.penalties : undefined,
+    }));
+    if (rows.length === 0) return undefined;
+    return sortGamePlayerStats(rows);
+  };
+
+  const periodScores: PeriodScore[] | undefined = hasGoals
+    ? Array.from(periodBuckets.entries())
+        .sort((a, b) => a[1].order - b[1].order)
+        .map(([period, totals]) => ({
+          period,
+          home: totals.home,
+          away: totals.away,
+        }))
+    : undefined;
+
+  return {
+    homePlayerStats: cleanPlayers(homeTeamId),
+    awayPlayerStats: cleanPlayers(awayTeamId),
+    periodScores,
+    scoring: scoringEvents.length > 0 ? scoringEvents : undefined,
+  };
+}
+
+export async function fetchGameBoxscore(params: {
+  spordleGameId: number;
+  pubApiKey: string;
+  timeoutMs: number;
+  fetchImpl: typeof fetch;
+}): Promise<SpordleGameBoxscore | null> {
+  const url = `${SPORDLE_PUB_API_BASE_URL}/games/${params.spordleGameId}/boxscore`;
+
+  try {
+    const res = await params.fetchImpl(url, {
+      method: "GET",
+      headers: {
+        accept: "application/json, text/plain, */*",
+        "accept-language": "en-CA,en;q=0.9",
+        authorization: `API-Key ${params.pubApiKey}`,
+        origin: "https://page.spordle.com",
+        referer: "https://page.spordle.com/",
+        "x-page-type": "LEAGUE",
+      },
+      signal: AbortSignal.timeout(params.timeoutMs),
+    });
+
+    if (!res.ok) {
+      return null;
+    }
+
+    const json = await res.json();
+    const parsed = SpordleGameBoxscoreSchema.safeParse(json);
+    if (!parsed.success) {
+      return null;
+    }
+    return parsed.data;
+  } catch {
+    return null;
+  }
 }
 
 function aggregateStandingsFromGames(
@@ -966,6 +1391,64 @@ export async function scrapeSpordleSchedule(
     });
   }
 
+  // Stage 3.5: Hydrate per-game /boxscore player stats (reusing cached completed games when updatedAt matches)
+  const includeBoxscores = options?.includeBoxscores ?? true;
+  if (includeBoxscores && mappedGames.length > 0) {
+    const prevGameBySpordleId = new Map<number, ScrapedGame>();
+    if (prev) {
+      for (const pg of prev.games) {
+        if (typeof pg.spordleGameId === "number") {
+          prevGameBySpordleId.set(pg.spordleGameId, pg);
+        }
+      }
+    }
+
+    const gamesNeedingBoxscore: ScrapedGame[] = [];
+    for (const mg of mappedGames) {
+      if (mg.status === "scheduled" || typeof mg.spordleGameId !== "number") {
+        continue;
+      }
+      const cached = prevGameBySpordleId.get(mg.spordleGameId);
+      const hasCachedPlayerStats =
+        cached != null &&
+        (cached.homePlayerStats !== undefined || cached.awayPlayerStats !== undefined);
+      const isUnchangedCompleted =
+        mg.status !== "live" &&
+        hasCachedPlayerStats &&
+        Boolean(mg.updatedAt) &&
+        cached!.updatedAt === mg.updatedAt;
+
+      if (isUnchangedCompleted && cached) {
+        mg.homePlayerStats = cached.homePlayerStats;
+        mg.awayPlayerStats = cached.awayPlayerStats;
+        mg.periodScores = cached.periodScores;
+        mg.scoring = cached.scoring;
+      } else {
+        gamesNeedingBoxscore.push(mg);
+      }
+    }
+
+    if (gamesNeedingBoxscore.length > 0) {
+      await runWithConcurrency(gamesNeedingBoxscore, concurrency, async (mg) => {
+        const box = await fetchGameBoxscore({
+          spordleGameId: mg.spordleGameId!,
+          pubApiKey,
+          timeoutMs,
+          fetchImpl,
+        });
+        if (!box) return;
+        const mapped = mapSpordleGameBoxscore(box, mg.homeTeamId, mg.awayTeamId, {
+          homeTeamName: mg.homeTeamName,
+          awayTeamName: mg.awayTeamName,
+        });
+        if (mapped.homePlayerStats) mg.homePlayerStats = mapped.homePlayerStats;
+        if (mapped.awayPlayerStats) mg.awayPlayerStats = mapped.awayPlayerStats;
+        if (mapped.periodScores) mg.periodScores = mapped.periodScores;
+        if (mapped.scoring) mg.scoring = mapped.scoring;
+      });
+    }
+  }
+
   const teams = aggregateStandingsFromGames(rawGames, mappedGames, teamMetaById);
   const groups = deriveGroupsFromSpordleGames(
     rawGames,
@@ -1017,4 +1500,65 @@ export async function scrapeSpordleSchedule(
       daysScraped: distinctDates.size,
     },
   });
+}
+
+/**
+ * Hydrates /boxscore player stats onto an existing TournamentSnapshot using only
+ * SPORDLE_PUB_API_KEY (useful for enriching bundled seed JSON snapshots).
+ */
+export async function hydrateSnapshotBoxscores(
+  snapshot: TournamentSnapshot,
+  options?: {
+    pubApiKey?: string;
+    concurrency?: number;
+    timeoutMs?: number;
+    force?: boolean;
+    fetchImpl?: typeof fetch;
+  }
+): Promise<TournamentSnapshot> {
+  const pubApiKey = (
+    options?.pubApiKey ??
+    process.env.SPORDLE_PUB_API_KEY ??
+    ""
+  ).trim();
+  if (!pubApiKey) {
+    throw new Error(
+      "Missing required server environment variable SPORDLE_PUB_API_KEY for Spordle Public Game API."
+    );
+  }
+  const fetchImpl = options?.fetchImpl ?? fetch;
+  const concurrency = options?.concurrency ?? DEFAULT_CONCURRENCY;
+  const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+
+  const updatedGames = snapshot.games.map((g) => ({ ...g }));
+  const targets = updatedGames.filter(
+    (g) =>
+      g.status !== "scheduled" &&
+      typeof g.spordleGameId === "number" &&
+      (options?.force ||
+        (g.homePlayerStats === undefined && g.awayPlayerStats === undefined))
+  );
+
+  await runWithConcurrency(targets, concurrency, async (mg) => {
+    const box = await fetchGameBoxscore({
+      spordleGameId: mg.spordleGameId!,
+      pubApiKey,
+      timeoutMs,
+      fetchImpl,
+    });
+    if (!box) return;
+    const mapped = mapSpordleGameBoxscore(box, mg.homeTeamId, mg.awayTeamId, {
+      homeTeamName: mg.homeTeamName,
+      awayTeamName: mg.awayTeamName,
+    });
+    if (mapped.homePlayerStats) mg.homePlayerStats = mapped.homePlayerStats;
+    if (mapped.awayPlayerStats) mg.awayPlayerStats = mapped.awayPlayerStats;
+    if (mapped.periodScores) mg.periodScores = mapped.periodScores;
+    if (mapped.scoring) mg.scoring = mapped.scoring;
+  });
+
+  return {
+    ...snapshot,
+    games: updatedGames,
+  };
 }

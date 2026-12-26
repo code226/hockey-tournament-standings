@@ -1,0 +1,6298 @@
+{
+  "scheduleId": "203850",
+  "title": "Merritt U18 Rec Tournament",
+  "seasonLabel": "2026-27 Tournament",
+  "dateRangeLabel": "Dec 4 - 6",
+  "sourceUrl": "https://games.pcaha.ca/schedules/203850",
+  "scrapedAt": "2026-12-26T19:28:54.456Z",
+  "pollingIntervalSeconds": 300,
+  "teams": [
+    {
+      "teamId": "177912",
+      "teamName": "COQUITLAM MHA U18 C4",
+      "logoUrl": "https://d1yykh3c16sa22.cloudfront.net/teams/1f021fd5-75eb-6786-92c5-06ee120d0117/logos/1f021fd5-75d6-6e6c-8f93-06ee120d0117.png",
+      "gp": 5,
+      "w": 4,
+      "rw": 4,
+      "otw": 0,
+      "sow": 0,
+      "t": 0,
+      "l": 1,
+      "rl": 0,
+      "otl": 0,
+      "sol": 1,
+      "sp": null,
+      "pts": 9,
+      "gf": 23,
+      "ga": 15,
+      "diff": 8,
+      "pim": 22,
+      "pimPerGp": "4:24"
+    },
+    {
+      "teamId": "178789",
+      "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+      "logoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebb67c6-92e0-6728-8be4-0220ca96f6a8/logos/1ebc017f-5f4e-6682-b1dd-0255dd204abc.png",
+      "gp": 5,
+      "w": 3,
+      "rw": 2,
+      "otw": 0,
+      "sow": 1,
+      "t": 2,
+      "l": 0,
+      "rl": 0,
+      "otl": 0,
+      "sol": 0,
+      "sp": null,
+      "pts": 8,
+      "gf": 22,
+      "ga": 13,
+      "diff": 9,
+      "pim": 84,
+      "pimPerGp": "16:48"
+    },
+    {
+      "teamId": "177930",
+      "teamName": "ABBOTSFORD MHA U18 C2",
+      "logoUrl": "https://hcr-filestorage-public.s3.ca-central-1.amazonaws.com/organizations/1ebb6706-01b6-625e-a92d-068fc9a36a40/logos/1ebc017f-2c1b-6b5c-bd73-02d407c77c5a.png",
+      "gp": 5,
+      "w": 2,
+      "rw": 2,
+      "otw": 0,
+      "sow": 0,
+      "t": 1,
+      "l": 2,
+      "rl": 2,
+      "otl": 0,
+      "sol": 0,
+      "sp": null,
+      "pts": 5,
+      "gf": 13,
+      "ga": 17,
+      "diff": -4,
+      "pim": 60,
+      "pimPerGp": "12:00"
+    },
+    {
+      "teamId": "228526",
+      "teamName": "MERRITT (MHA 4) U18 RECREATION #2",
+      "logoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebb67c6-92e0-6728-8be4-0220ca96f6a8/logos/1ebc017f-5f4e-6682-b1dd-0255dd204abc.png",
+      "gp": 4,
+      "w": 2,
+      "rw": 2,
+      "otw": 0,
+      "sow": 0,
+      "t": 0,
+      "l": 2,
+      "rl": 2,
+      "otl": 0,
+      "sol": 0,
+      "sp": null,
+      "pts": 4,
+      "gf": 13,
+      "ga": 12,
+      "diff": 1,
+      "pim": 77,
+      "pimPerGp": "19:15"
+    },
+    {
+      "teamId": "178820",
+      "teamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+      "logoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebb679a-fcba-60ee-9eb0-068fc9a36a40/logos/1ebc017f-51be-67c4-86b1-02d407c77c5a.png",
+      "gp": 4,
+      "w": 1,
+      "rw": 1,
+      "otw": 0,
+      "sow": 0,
+      "t": 1,
+      "l": 2,
+      "rl": 2,
+      "otl": 0,
+      "sol": 0,
+      "sp": null,
+      "pts": 3,
+      "gf": 16,
+      "ga": 18,
+      "diff": -2,
+      "pim": 62,
+      "pimPerGp": "15:30"
+    },
+    {
+      "teamId": "177921",
+      "teamName": "BURNABY MHA U18 C4",
+      "logoUrl": "https://hcr-filestorage-public.s3.ca-central-1.amazonaws.com/organizations/1ebb6706-2ffa-62f0-a5e6-0220ca96f6a8/logos/1ebc017f-20d9-6ea6-a2b1-06d7167eb1a8.jpg",
+      "gp": 4,
+      "w": 1,
+      "rw": 1,
+      "otw": 0,
+      "sow": 0,
+      "t": 1,
+      "l": 2,
+      "rl": 2,
+      "otl": 0,
+      "sol": 0,
+      "sp": null,
+      "pts": 3,
+      "gf": 13,
+      "ga": 16,
+      "diff": -3,
+      "pim": 16,
+      "pimPerGp": "4:00"
+    },
+    {
+      "teamId": "177893",
+      "teamName": "PORT COQUITLAM MHA U18 C2",
+      "logoUrl": "https://hcr-filestorage-public.s3.ca-central-1.amazonaws.com/organizations/1ebb6706-f6e3-6de4-b572-0220ca96f6a8/logos/1ebc017f-455f-6898-9c57-020ca418dc48.png",
+      "gp": 5,
+      "w": 1,
+      "rw": 1,
+      "otw": 0,
+      "sow": 0,
+      "t": 1,
+      "l": 3,
+      "rl": 3,
+      "otl": 0,
+      "sol": 0,
+      "sp": null,
+      "pts": 3,
+      "gf": 17,
+      "ga": 20,
+      "diff": -3,
+      "pim": 66,
+      "pimPerGp": "13:12"
+    },
+    {
+      "teamId": "177857",
+      "teamName": "RICHMOND JETS MHA U18 C4",
+      "logoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebbdb1c-5a85-6d8c-bf63-02bb3c474244/logos/1ebc0182-4c11-688c-b2cc-0682f9c65d50.png",
+      "gp": 4,
+      "w": 0,
+      "rw": 0,
+      "otw": 0,
+      "sow": 0,
+      "t": 2,
+      "l": 2,
+      "rl": 2,
+      "otl": 0,
+      "sol": 0,
+      "sp": null,
+      "pts": 2,
+      "gf": 14,
+      "ga": 20,
+      "diff": -6,
+      "pim": 42,
+      "pimPerGp": "10:30"
+    }
+  ],
+  "games": [
+    {
+      "id": "MU18RT01-178820-178789",
+      "spordleGameId": 1044225,
+      "gameNumber": "MU18RT01",
+      "dateLabel": "Fri 4",
+      "isoDate": "2026-12-04",
+      "startTimeIso": "2026-12-04T22:30:00.000Z",
+      "updatedAt": "2026-12-05T00:03:43.120Z",
+      "timeLabel": "3:30 PM",
+      "status": "final",
+      "statusRaw": "FINAL",
+      "venue": "Nicola Valley Memorial Arena",
+      "rink": "Nicola Valley Memorial Arena",
+      "playoffLabel": null,
+      "isPlayoff": false,
+      "awayTeamId": "178820",
+      "awayTeamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+      "awayLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebb679a-fcba-60ee-9eb0-068fc9a36a40/logos/1ebc017f-51be-67c4-86b1-02d407c77c5a.png",
+      "awayScore": 3,
+      "homeTeamId": "178789",
+      "homeTeamName": "MERRITT MHA (4) U18 RECREATION #1",
+      "homeLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebb67c6-92e0-6728-8be4-0220ca96f6a8/logos/1ebc017f-5f4e-6682-b1dd-0255dd204abc.png",
+      "homeScore": 3,
+      "awayPenalties": {
+        "pim": 10,
+        "regularTimePim": 10,
+        "penaltyOccurrences": 5,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePenalties": {
+        "pim": 10,
+        "regularTimePim": 10,
+        "penaltyOccurrences": 5,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePlayerStats": [
+        {
+          "playerId": "928478",
+          "jerseyNumber": "3",
+          "playerName": "David Martens",
+          "goals": 2,
+          "assists": 0,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "42063",
+          "jerseyNumber": "7",
+          "playerName": "Covin Pierce",
+          "goals": 0,
+          "assists": 2,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "49575",
+          "jerseyNumber": "16",
+          "playerName": "Layne Derose",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "04:31",
+              "infraction": "Roughing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "126258",
+          "jerseyNumber": "17",
+          "playerName": "Noah Klapstein",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "36845",
+          "jerseyNumber": "22",
+          "playerName": "Jake Voigt",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "34046",
+          "jerseyNumber": "18",
+          "playerName": "Mitchell Denton",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "20:00",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "02:36",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "42268",
+          "jerseyNumber": "8",
+          "playerName": "Halem Wallace-Bobroske",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "04:10",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "33808",
+          "jerseyNumber": "15",
+          "playerName": "Ethan Taylor",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "02:12",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "awayPlayerStats": [
+        {
+          "playerId": "35628",
+          "jerseyNumber": "8",
+          "playerName": "Tyis Lee",
+          "goals": 2,
+          "assists": 0,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "40519",
+          "jerseyNumber": "6",
+          "playerName": "Ronan Mccagherty",
+          "goals": 0,
+          "assists": 2,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "35338",
+          "jerseyNumber": "12",
+          "playerName": "Trenton Wood",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "45597",
+          "jerseyNumber": "9",
+          "playerName": "Brayden Thiessen",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "43681",
+          "jerseyNumber": "16",
+          "playerName": "Noah Gervais",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "51169",
+          "jerseyNumber": "18",
+          "playerName": "Jaxston Andruschak",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "42900",
+          "jerseyNumber": "3",
+          "playerName": "Brady Konrad",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "04:31",
+              "infraction": "Roughing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "04:52",
+              "infraction": "Slashing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "35447",
+          "jerseyNumber": "15",
+          "playerName": "Xander Griffiths",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "10:31",
+              "infraction": "Hooking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "1st",
+              "time": "03:30",
+              "infraction": "Unsportsmanlike Conduct",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "36814",
+          "jerseyNumber": "14",
+          "playerName": "Carter Stadnyk",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "09:03",
+              "infraction": "Head Contact",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "periodScores": [
+        {
+          "period": "1",
+          "home": 1,
+          "away": 0
+        },
+        {
+          "period": "2",
+          "home": 1,
+          "away": 3
+        },
+        {
+          "period": "3",
+          "home": 1,
+          "away": 0
+        }
+      ],
+      "scoring": [
+        {
+          "period": "1st",
+          "time": "16:18",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#3",
+          "assists": [
+            "#17",
+            "#7"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "19:24",
+          "teamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+          "scorerJersey": "#8",
+          "assists": [
+            "#6",
+            "#18"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "13:35",
+          "teamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+          "scorerJersey": "#12",
+          "assists": [
+            "#16"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "09:06",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#3",
+          "assists": []
+        },
+        {
+          "period": "2nd",
+          "time": "02:11",
+          "teamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+          "scorerJersey": "#8",
+          "assists": [
+            "#6",
+            "#9"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "01:01",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#16",
+          "assists": [
+            "#7",
+            "#22"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MU18RT02-177930-228526",
+      "spordleGameId": 1044215,
+      "gameNumber": "MU18RT02",
+      "dateLabel": "Fri 4",
+      "isoDate": "2026-12-04",
+      "startTimeIso": "2026-12-04T23:30:00.000Z",
+      "updatedAt": "2026-12-05T01:13:37.883Z",
+      "timeLabel": "4:30 PM",
+      "status": "final",
+      "statusRaw": "FINAL",
+      "venue": "Shulus Community Arena",
+      "rink": "Shulus Community Arena",
+      "playoffLabel": null,
+      "isPlayoff": false,
+      "awayTeamId": "177930",
+      "awayTeamName": "ABBOTSFORD MHA U18 C2",
+      "awayLogoUrl": "https://hcr-filestorage-public.s3.ca-central-1.amazonaws.com/organizations/1ebb6706-01b6-625e-a92d-068fc9a36a40/logos/1ebc017f-2c1b-6b5c-bd73-02d407c77c5a.png",
+      "awayScore": 2,
+      "homeTeamId": "228526",
+      "homeTeamName": "MERRITT (MHA 4) U18 RECREATION #2",
+      "homeLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebb67c6-92e0-6728-8be4-0220ca96f6a8/logos/1ebc017f-5f4e-6682-b1dd-0255dd204abc.png",
+      "homeScore": 1,
+      "awayPenalties": {
+        "pim": 12,
+        "regularTimePim": 12,
+        "penaltyOccurrences": 6,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePenalties": {
+        "pim": 12,
+        "regularTimePim": 12,
+        "penaltyOccurrences": 6,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePlayerStats": [
+        {
+          "playerId": "29117",
+          "jerseyNumber": "7",
+          "playerName": "Wyatt Streek",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "11:50",
+              "infraction": "Roughing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "126266",
+          "jerseyNumber": "8",
+          "playerName": "Daniel Hodson",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "04:04",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "07:22",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "46440",
+          "jerseyNumber": "3",
+          "playerName": "Gunner Schulte",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "20:00",
+              "infraction": "Slashing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "34052",
+          "jerseyNumber": "5",
+          "playerName": "Aleck Henry",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "11:50",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "37582",
+          "jerseyNumber": "10",
+          "playerName": "Trevin Rooke",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "15:40",
+              "infraction": "Holding",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "awayPlayerStats": [
+        {
+          "playerId": "82858",
+          "jerseyNumber": "11",
+          "playerName": "Jaxon Ivany",
+          "goals": 2,
+          "assists": 0,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "44984",
+          "jerseyNumber": "15",
+          "playerName": "Sophie Akina Hebert",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "11:50",
+              "infraction": "Roughing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "59704",
+          "jerseyNumber": "3",
+          "playerName": "Corben Dudka",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "82860",
+          "jerseyNumber": "6",
+          "playerName": "Spencer Bergen",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "39384",
+          "jerseyNumber": "10",
+          "playerName": "Nathan Allard",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 6,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "07:42",
+              "infraction": "Slashing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "1st",
+              "time": "03:32",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "17:52",
+              "infraction": "Hooking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "124809",
+          "jerseyNumber": "7",
+          "playerName": "Taylor Sharp",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "12:10",
+              "infraction": "Illegal Equipment",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "47245",
+          "jerseyNumber": "18",
+          "playerName": "Jaya Dhillon",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "07:30",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "periodScores": [
+        {
+          "period": "1",
+          "home": 0,
+          "away": 0
+        },
+        {
+          "period": "2",
+          "home": 0,
+          "away": 1
+        },
+        {
+          "period": "3",
+          "home": 1,
+          "away": 1
+        }
+      ],
+      "scoring": [
+        {
+          "period": "2nd",
+          "time": "13:34",
+          "teamName": "ABBOTSFORD MHA U18 C2",
+          "scorerJersey": "#11",
+          "assists": [
+            "#6",
+            "#15"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "09:37",
+          "teamName": "ABBOTSFORD MHA U18 C2",
+          "scorerJersey": "#11",
+          "assists": [
+            "#3"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "00:35",
+          "teamName": "MERRITT (MHA 4) U18 RECREATION #2",
+          "scorerJersey": "#7",
+          "assists": []
+        }
+      ]
+    },
+    {
+      "id": "MU18RT03-177857-177893",
+      "spordleGameId": 1044230,
+      "gameNumber": "MU18RT03",
+      "dateLabel": "Fri 4",
+      "isoDate": "2026-12-04",
+      "startTimeIso": "2026-12-05T01:30:00.000Z",
+      "updatedAt": "2026-12-05T03:03:13.322Z",
+      "timeLabel": "6:30 PM",
+      "status": "final",
+      "statusRaw": "FINAL",
+      "venue": "Shulus Community Arena",
+      "rink": "Shulus Community Arena",
+      "playoffLabel": null,
+      "isPlayoff": false,
+      "awayTeamId": "177857",
+      "awayTeamName": "RICHMOND JETS MHA U18 C4",
+      "awayLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebbdb1c-5a85-6d8c-bf63-02bb3c474244/logos/1ebc0182-4c11-688c-b2cc-0682f9c65d50.png",
+      "awayScore": 3,
+      "homeTeamId": "177893",
+      "homeTeamName": "PORT COQUITLAM MHA U18 C2",
+      "homeLogoUrl": "https://hcr-filestorage-public.s3.ca-central-1.amazonaws.com/organizations/1ebb6706-f6e3-6de4-b572-0220ca96f6a8/logos/1ebc017f-455f-6898-9c57-020ca418dc48.png",
+      "homeScore": 3,
+      "awayPenalties": {
+        "pim": 6,
+        "regularTimePim": 6,
+        "penaltyOccurrences": 3,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePenalties": {
+        "pim": 8,
+        "regularTimePim": 8,
+        "penaltyOccurrences": 4,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePlayerStats": [
+        {
+          "playerId": "50332",
+          "jerseyNumber": "3",
+          "playerName": "Samuel Olson",
+          "goals": 2,
+          "assists": 0,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "39331",
+          "jerseyNumber": "11",
+          "playerName": "Cameron Wilkie",
+          "goals": 0,
+          "assists": 2,
+          "points": 2,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "14:50",
+              "infraction": "Interference",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "36423",
+          "jerseyNumber": "2",
+          "playerName": "Brody Marshall",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "40040",
+          "jerseyNumber": "10",
+          "playerName": "Dominic Brisebois",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "01:05",
+              "infraction": "Boarding",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "86785",
+          "jerseyNumber": "17",
+          "playerName": "Valentin Cristian Harpa",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "12:00",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "91019",
+          "jerseyNumber": "7",
+          "playerName": "Benjamin Olson",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "91009",
+          "jerseyNumber": "8",
+          "playerName": "Alex Vasilache",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "03:55",
+              "infraction": "Head Contact",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "awayPlayerStats": [
+        {
+          "playerId": "43859",
+          "jerseyNumber": "5",
+          "playerName": "Nathan Chew",
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "37315",
+          "jerseyNumber": "14",
+          "playerName": "Jack Curtis Moser",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "30754",
+          "jerseyNumber": "18",
+          "playerName": "Cole Truelove",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "43862",
+          "jerseyNumber": "16",
+          "playerName": "Matviy Fedyunin",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "02:22",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "30752",
+          "jerseyNumber": "2",
+          "playerName": "Evan Light",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "44209",
+          "jerseyNumber": "10",
+          "playerName": "Noah Assakkali",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "159481",
+          "jerseyNumber": "13",
+          "playerName": "Ching Long Ho",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "120742",
+          "jerseyNumber": "15",
+          "playerName": "Tristan Sin",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "34012",
+          "jerseyNumber": "4",
+          "playerName": "Kyle Cheng",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "00:01",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "48372",
+          "jerseyNumber": "8",
+          "playerName": "Tristan Lee",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "08:35",
+              "infraction": "Interference",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "periodScores": [
+        {
+          "period": "1",
+          "home": 1,
+          "away": 1
+        },
+        {
+          "period": "2",
+          "home": 2,
+          "away": 1
+        },
+        {
+          "period": "3",
+          "home": 0,
+          "away": 1
+        }
+      ],
+      "scoring": [
+        {
+          "period": "1st",
+          "time": "10:38",
+          "teamName": "RICHMOND JETS MHA U18 C4",
+          "scorerJersey": "#18",
+          "assists": [
+            "#15",
+            "#13"
+          ]
+        },
+        {
+          "period": "1st",
+          "time": "08:29",
+          "teamName": "PORT COQUITLAM MHA U18 C2",
+          "scorerJersey": "#3",
+          "assists": [
+            "#7",
+            "#11"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "16:34",
+          "teamName": "PORT COQUITLAM MHA U18 C2",
+          "scorerJersey": "#3",
+          "assists": [
+            "#17"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "07:15",
+          "teamName": "RICHMOND JETS MHA U18 C4",
+          "scorerJersey": "#14",
+          "assists": [
+            "#10",
+            "#5"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "01:18",
+          "teamName": "PORT COQUITLAM MHA U18 C2",
+          "scorerJersey": "#2",
+          "assists": [
+            "#11",
+            "#10"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "11:41",
+          "teamName": "RICHMOND JETS MHA U18 C4",
+          "scorerJersey": "#5",
+          "assists": [
+            "#2",
+            "#16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MU18RT04-177921-177912",
+      "spordleGameId": 1044223,
+      "gameNumber": "MU18RT04",
+      "dateLabel": "Fri 4",
+      "isoDate": "2026-12-04",
+      "startTimeIso": "2026-12-05T03:30:00.000Z",
+      "updatedAt": "2026-12-05T05:01:02.771Z",
+      "timeLabel": "8:30 PM",
+      "status": "final",
+      "statusRaw": "FINAL",
+      "venue": "Shulus Community Arena",
+      "rink": "Shulus Community Arena",
+      "playoffLabel": null,
+      "isPlayoff": false,
+      "awayTeamId": "177921",
+      "awayTeamName": "BURNABY MHA U18 C4",
+      "awayLogoUrl": "https://hcr-filestorage-public.s3.ca-central-1.amazonaws.com/organizations/1ebb6706-2ffa-62f0-a5e6-0220ca96f6a8/logos/1ebc017f-20d9-6ea6-a2b1-06d7167eb1a8.jpg",
+      "awayScore": 4,
+      "homeTeamId": "177912",
+      "homeTeamName": "COQUITLAM MHA U18 C4",
+      "homeLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/teams/1f021fd5-75eb-6786-92c5-06ee120d0117/logos/1f021fd5-75d6-6e6c-8f93-06ee120d0117.png",
+      "homeScore": 5,
+      "awayPenalties": {
+        "pim": 4,
+        "regularTimePim": 4,
+        "penaltyOccurrences": 2,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePenalties": {
+        "pim": 2,
+        "regularTimePim": 2,
+        "penaltyOccurrences": 1,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePlayerStats": [
+        {
+          "playerId": "500842",
+          "jerseyNumber": "5",
+          "playerName": "Kaito Miyamoto",
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "136800",
+          "jerseyNumber": "6",
+          "playerName": "Owen Oh",
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "45917",
+          "jerseyNumber": "9",
+          "playerName": "William Foo",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "35047",
+          "jerseyNumber": "11",
+          "playerName": "Tanner Cupit",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "40053",
+          "jerseyNumber": "16",
+          "playerName": "Darwin Chongpison",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "90574",
+          "jerseyNumber": "7",
+          "playerName": "Tomio Oshika",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "12:05",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "49305",
+          "jerseyNumber": "8",
+          "playerName": "Zachary Tan",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "43718",
+          "jerseyNumber": "18",
+          "playerName": "Samuel Ostensen",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        }
+      ],
+      "awayPlayerStats": [
+        {
+          "playerId": "84522",
+          "jerseyNumber": "13",
+          "playerName": "Justin Hayato Ng",
+          "goals": 2,
+          "assists": 0,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "40832",
+          "jerseyNumber": "6",
+          "playerName": "Tyson Chow",
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "90331",
+          "jerseyNumber": "9",
+          "playerName": "Ethan Low",
+          "goals": 0,
+          "assists": 2,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "90313",
+          "jerseyNumber": "16",
+          "playerName": "Zachary Sison",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "01:23",
+              "infraction": "Boarding",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "41869",
+          "jerseyNumber": "4",
+          "playerName": "Edward Brewster",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "45973",
+          "jerseyNumber": "7",
+          "playerName": "Brandon Kristian Wong",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "84519",
+          "jerseyNumber": "14",
+          "playerName": "Kristian Ng",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "36043",
+          "jerseyNumber": "17",
+          "playerName": "Matthew Sullivan",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "01:35",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "periodScores": [
+        {
+          "period": "1",
+          "home": 0,
+          "away": 2
+        },
+        {
+          "period": "2",
+          "home": 3,
+          "away": 1
+        },
+        {
+          "period": "3",
+          "home": 2,
+          "away": 1
+        }
+      ],
+      "scoring": [
+        {
+          "period": "1st",
+          "time": "08:36",
+          "teamName": "BURNABY MHA U18 C4",
+          "scorerJersey": "#13",
+          "assists": [
+            "#7",
+            "#6"
+          ]
+        },
+        {
+          "period": "1st",
+          "time": "05:54",
+          "teamName": "BURNABY MHA U18 C4",
+          "scorerJersey": "#16",
+          "assists": [
+            "#9"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "15:40",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#16",
+          "assists": [
+            "#8"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "07:36",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#11",
+          "assists": [
+            "#5"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "04:29",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#5",
+          "assists": [
+            "#18"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "02:38",
+          "teamName": "BURNABY MHA U18 C4",
+          "scorerJersey": "#13",
+          "assists": [
+            "#4"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "11:42",
+          "teamName": "BURNABY MHA U18 C4",
+          "scorerJersey": "#6",
+          "assists": [
+            "#14",
+            "#9"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "11:22",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#9",
+          "assists": [
+            "#6"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "09:09",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#6",
+          "assists": [
+            "#7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MU18RT05-177857-178820",
+      "spordleGameId": 1044222,
+      "gameNumber": "MU18RT05",
+      "dateLabel": "Sat 5",
+      "isoDate": "2026-12-05",
+      "startTimeIso": "2026-12-05T15:00:00.000Z",
+      "updatedAt": "2026-12-05T16:48:09.472Z",
+      "timeLabel": "8:00 AM",
+      "status": "final",
+      "statusRaw": "FINAL",
+      "venue": "Shulus Community Arena",
+      "rink": "Shulus Community Arena",
+      "playoffLabel": null,
+      "isPlayoff": false,
+      "awayTeamId": "177857",
+      "awayTeamName": "RICHMOND JETS MHA U18 C4",
+      "awayLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebbdb1c-5a85-6d8c-bf63-02bb3c474244/logos/1ebc0182-4c11-688c-b2cc-0682f9c65d50.png",
+      "awayScore": 5,
+      "homeTeamId": "178820",
+      "homeTeamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+      "homeLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebb679a-fcba-60ee-9eb0-068fc9a36a40/logos/1ebc017f-51be-67c4-86b1-02d407c77c5a.png",
+      "homeScore": 8,
+      "awayPenalties": {
+        "pim": 14,
+        "regularTimePim": 14,
+        "penaltyOccurrences": 3,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePenalties": {
+        "pim": 6,
+        "regularTimePim": 6,
+        "penaltyOccurrences": 3,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePlayerStats": [
+        {
+          "playerId": "35628",
+          "jerseyNumber": "8",
+          "playerName": "Tyis Lee",
+          "goals": 2,
+          "assists": 1,
+          "points": 3,
+          "pim": 0
+        },
+        {
+          "playerId": "43681",
+          "jerseyNumber": "16",
+          "playerName": "Noah Gervais",
+          "goals": 1,
+          "assists": 2,
+          "points": 3,
+          "pim": 0
+        },
+        {
+          "playerId": "35338",
+          "jerseyNumber": "12",
+          "playerName": "Trenton Wood",
+          "goals": 2,
+          "assists": 0,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "1394012",
+          "jerseyNumber": "7",
+          "playerName": "Charlie Martin",
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "45597",
+          "jerseyNumber": "9",
+          "playerName": "Brayden Thiessen",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "51169",
+          "jerseyNumber": "18",
+          "playerName": "Jaxston Andruschak",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "42900",
+          "jerseyNumber": "3",
+          "playerName": "Brady Konrad",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "00:39",
+              "infraction": "Holding",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "40519",
+          "jerseyNumber": "6",
+          "playerName": "Ronan Mccagherty",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "08:16",
+              "infraction": "Roughing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "35447",
+          "jerseyNumber": "15",
+          "playerName": "Xander Griffiths",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "20:00",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "awayPlayerStats": [
+        {
+          "playerId": "159481",
+          "jerseyNumber": "13",
+          "playerName": "Ching Long Ho",
+          "goals": 2,
+          "assists": 3,
+          "points": 5,
+          "pim": 0
+        },
+        {
+          "playerId": "34632",
+          "jerseyNumber": "9",
+          "playerName": "Kyle Logan Arnold",
+          "goals": 3,
+          "assists": 1,
+          "points": 4,
+          "pim": 0
+        },
+        {
+          "playerId": "47211",
+          "jerseyNumber": "6",
+          "playerName": "Jackson Simmons",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "5542",
+          "jerseyNumber": "",
+          "playerName": "Aaron Truelove",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 10,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "10:26",
+              "infraction": "Unsportsmanlike Conduct",
+              "durationLabel": "Misconduct",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "playerId": "120742",
+          "jerseyNumber": "15",
+          "playerName": "Tristan Sin",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "08:16",
+              "infraction": "Roughing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "2nd",
+              "time": "02:25",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "periodScores": [
+        {
+          "period": "1",
+          "home": 2,
+          "away": 0
+        },
+        {
+          "period": "2",
+          "home": 5,
+          "away": 3
+        },
+        {
+          "period": "3",
+          "home": 1,
+          "away": 2
+        }
+      ],
+      "scoring": [
+        {
+          "period": "1st",
+          "time": "18:25",
+          "teamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+          "scorerJersey": "#8",
+          "assists": [
+            "#16"
+          ]
+        },
+        {
+          "period": "1st",
+          "time": "05:29",
+          "teamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+          "scorerJersey": "#16",
+          "assists": [
+            "#8"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "18:53",
+          "teamName": "RICHMOND JETS MHA U18 C4",
+          "scorerJersey": "#9",
+          "assists": [
+            "#6",
+            "#13"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "12:44",
+          "teamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+          "scorerJersey": "#12",
+          "assists": []
+        },
+        {
+          "period": "2nd",
+          "time": "07:48",
+          "teamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+          "scorerJersey": "#12",
+          "assists": []
+        },
+        {
+          "period": "2nd",
+          "time": "07:27",
+          "teamName": "RICHMOND JETS MHA U18 C4",
+          "scorerJersey": "#13",
+          "assists": [
+            "#9"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "04:41",
+          "teamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+          "scorerJersey": "#8",
+          "assists": [
+            "#16"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "04:25",
+          "teamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+          "scorerJersey": "#18",
+          "assists": [
+            "#7"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "01:29",
+          "teamName": "RICHMOND JETS MHA U18 C4",
+          "scorerJersey": "#13",
+          "assists": []
+        },
+        {
+          "period": "2nd",
+          "time": "00:01",
+          "teamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+          "scorerJersey": "#7",
+          "assists": []
+        },
+        {
+          "period": "3rd",
+          "time": "11:43",
+          "teamName": "RICHMOND JETS MHA U18 C4",
+          "scorerJersey": "#9",
+          "assists": [
+            "#13"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "09:05",
+          "teamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+          "scorerJersey": "#9",
+          "assists": []
+        },
+        {
+          "period": "3rd",
+          "time": "03:14",
+          "teamName": "RICHMOND JETS MHA U18 C4",
+          "scorerJersey": "#9",
+          "assists": [
+            "#13"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MU18RT06-178789-177893",
+      "spordleGameId": 1044217,
+      "gameNumber": "MU18RT06",
+      "dateLabel": "Sat 5",
+      "isoDate": "2026-12-05",
+      "startTimeIso": "2026-12-05T15:00:00.000Z",
+      "updatedAt": "2026-12-05T16:41:40.618Z",
+      "timeLabel": "8:00 AM",
+      "status": "final",
+      "statusRaw": "FINAL",
+      "venue": "Nicola Valley Memorial Arena",
+      "rink": "Nicola Valley Memorial Arena",
+      "playoffLabel": null,
+      "isPlayoff": false,
+      "awayTeamId": "178789",
+      "awayTeamName": "MERRITT MHA (4) U18 RECREATION #1",
+      "awayLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebb67c6-92e0-6728-8be4-0220ca96f6a8/logos/1ebc017f-5f4e-6682-b1dd-0255dd204abc.png",
+      "awayScore": 6,
+      "homeTeamId": "177893",
+      "homeTeamName": "PORT COQUITLAM MHA U18 C2",
+      "homeLogoUrl": "https://hcr-filestorage-public.s3.ca-central-1.amazonaws.com/organizations/1ebb6706-f6e3-6de4-b572-0220ca96f6a8/logos/1ebc017f-455f-6898-9c57-020ca418dc48.png",
+      "homeScore": 4,
+      "awayPenalties": {
+        "pim": 24,
+        "regularTimePim": 24,
+        "penaltyOccurrences": 8,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePenalties": {
+        "pim": 12,
+        "regularTimePim": 12,
+        "penaltyOccurrences": 6,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePlayerStats": [
+        {
+          "playerId": "40040",
+          "jerseyNumber": "10",
+          "playerName": "Dominic Brisebois",
+          "goals": 2,
+          "assists": 0,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "50332",
+          "jerseyNumber": "3",
+          "playerName": "Samuel Olson",
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "00:14",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "2nd",
+              "time": "08:06",
+              "infraction": "Head Contact",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "36423",
+          "jerseyNumber": "2",
+          "playerName": "Brody Marshall",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "91019",
+          "jerseyNumber": "7",
+          "playerName": "Benjamin Olson",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "39325",
+          "jerseyNumber": "12",
+          "playerName": "Colton Elliot",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "50705",
+          "jerseyNumber": "21",
+          "playerName": "Brennan Forbes",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "86785",
+          "jerseyNumber": "17",
+          "playerName": "Valentin Cristian Harpa",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "13:43",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "07:03",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "39331",
+          "jerseyNumber": "11",
+          "playerName": "Cameron Wilkie",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "15:49",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "49616",
+          "jerseyNumber": "18",
+          "playerName": "Ben Whyte",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "06:30",
+              "infraction": "Roughing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "awayPlayerStats": [
+        {
+          "playerId": "36845",
+          "jerseyNumber": "22",
+          "playerName": "Jake Voigt",
+          "goals": 2,
+          "assists": 2,
+          "points": 4,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "09:11",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "34046",
+          "jerseyNumber": "18",
+          "playerName": "Mitchell Denton",
+          "goals": 2,
+          "assists": 0,
+          "points": 2,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "08:17",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "42063",
+          "jerseyNumber": "7",
+          "playerName": "Covin Pierce",
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "02:03",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "49575",
+          "jerseyNumber": "16",
+          "playerName": "Layne Derose",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 12,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "04:02",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "00:40",
+              "infraction": "Unsportsmanlike Conduct",
+              "durationLabel": "Misconduct",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "playerId": "28546",
+          "jerseyNumber": "2",
+          "playerName": "Kolton Brigden",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "07:03",
+              "infraction": "Unsportsmanlike Conduct",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "42268",
+          "jerseyNumber": "8",
+          "playerName": "Halem Wallace-Bobroske",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "40962",
+          "jerseyNumber": "12",
+          "playerName": "Ava Clayton Charters",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "40751",
+          "jerseyNumber": "11",
+          "playerName": "Alex Lambe",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "06:15",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "33808",
+          "jerseyNumber": "15",
+          "playerName": "Ethan Taylor",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "20:00",
+              "infraction": "Unsportsmanlike Conduct",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "periodScores": [
+        {
+          "period": "1",
+          "home": 0,
+          "away": 2
+        },
+        {
+          "period": "2",
+          "home": 0,
+          "away": 1
+        },
+        {
+          "period": "3",
+          "home": 4,
+          "away": 3
+        }
+      ],
+      "scoring": [
+        {
+          "period": "1st",
+          "time": "11:45",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#7",
+          "assists": [
+            "#2",
+            "#22"
+          ]
+        },
+        {
+          "period": "1st",
+          "time": "02:05",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#18",
+          "assists": []
+        },
+        {
+          "period": "2nd",
+          "time": "06:55",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#22",
+          "assists": [
+            "#8",
+            "#12"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "14:51",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#16",
+          "assists": [
+            "#22"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "11:19",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#18",
+          "assists": []
+        },
+        {
+          "period": "3rd",
+          "time": "11:04",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#22",
+          "assists": [
+            "#7"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "09:02",
+          "teamName": "PORT COQUITLAM MHA U18 C2",
+          "scorerJersey": "#10",
+          "assists": [
+            "#12"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "07:30",
+          "teamName": "PORT COQUITLAM MHA U18 C2",
+          "scorerJersey": "#2",
+          "assists": [
+            "#3"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "03:35",
+          "teamName": "PORT COQUITLAM MHA U18 C2",
+          "scorerJersey": "#3",
+          "assists": [
+            "#7"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "00:40",
+          "teamName": "PORT COQUITLAM MHA U18 C2",
+          "scorerJersey": "#10",
+          "assists": [
+            "#21"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MU18RT08-228526-177912",
+      "spordleGameId": 1044226,
+      "gameNumber": "MU18RT08",
+      "dateLabel": "Sat 5",
+      "isoDate": "2026-12-05",
+      "startTimeIso": "2026-12-05T17:00:00.000Z",
+      "updatedAt": "2026-12-05T18:41:10.338Z",
+      "timeLabel": "10:00 AM",
+      "status": "final",
+      "statusRaw": "FINAL",
+      "venue": "Nicola Valley Memorial Arena",
+      "rink": "Nicola Valley Memorial Arena",
+      "playoffLabel": null,
+      "isPlayoff": false,
+      "awayTeamId": "228526",
+      "awayTeamName": "MERRITT (MHA 4) U18 RECREATION #2",
+      "awayLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebb67c6-92e0-6728-8be4-0220ca96f6a8/logos/1ebc017f-5f4e-6682-b1dd-0255dd204abc.png",
+      "awayScore": 1,
+      "homeTeamId": "177912",
+      "homeTeamName": "COQUITLAM MHA U18 C4",
+      "homeLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/teams/1f021fd5-75eb-6786-92c5-06ee120d0117/logos/1f021fd5-75d6-6e6c-8f93-06ee120d0117.png",
+      "homeScore": 5,
+      "awayPenalties": {
+        "pim": 12,
+        "regularTimePim": 12,
+        "penaltyOccurrences": 6,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePenalties": {
+        "pim": 8,
+        "regularTimePim": 8,
+        "penaltyOccurrences": 4,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePlayerStats": [
+        {
+          "playerId": "90574",
+          "jerseyNumber": "7",
+          "playerName": "Tomio Oshika",
+          "goals": 1,
+          "assists": 2,
+          "points": 3,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "00:46",
+              "infraction": "Holding",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "35047",
+          "jerseyNumber": "11",
+          "playerName": "Tanner Cupit",
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "03:05",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "62005",
+          "jerseyNumber": "17",
+          "playerName": "Aarik Sowick",
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "58555",
+          "jerseyNumber": "10",
+          "playerName": "Janella Sowick",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "43718",
+          "jerseyNumber": "18",
+          "playerName": "Samuel Ostensen",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "49305",
+          "jerseyNumber": "8",
+          "playerName": "Zachary Tan",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "45917",
+          "jerseyNumber": "9",
+          "playerName": "William Foo",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "500842",
+          "jerseyNumber": "5",
+          "playerName": "Kaito Miyamoto",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "06:03",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "136800",
+          "jerseyNumber": "6",
+          "playerName": "Owen Oh",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "08:34",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "awayPlayerStats": [
+        {
+          "playerId": "36021",
+          "jerseyNumber": "12",
+          "playerName": "Hunter Pickering",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "37330",
+          "jerseyNumber": "13",
+          "playerName": "Carter Hughes",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "37128",
+          "jerseyNumber": "2",
+          "playerName": "Tayton Payne",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "04:46",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "10:31",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "34052",
+          "jerseyNumber": "5",
+          "playerName": "Aleck Henry",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "03:05",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "42010",
+          "jerseyNumber": "11",
+          "playerName": "Cooper Hatfield",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "09:42",
+              "infraction": "Slashing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "38388",
+          "jerseyNumber": "14",
+          "playerName": "Linden Russell",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "15:32",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "31680",
+          "jerseyNumber": "16",
+          "playerName": "Travis King",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "06:03",
+              "infraction": "Unsportsmanlike Conduct",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "periodScores": [
+        {
+          "period": "1",
+          "home": 1,
+          "away": 0
+        },
+        {
+          "period": "2",
+          "home": 2,
+          "away": 1
+        },
+        {
+          "period": "3",
+          "home": 2,
+          "away": 0
+        }
+      ],
+      "scoring": [
+        {
+          "period": "1st",
+          "time": "19:32",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#18",
+          "assists": [
+            "#11"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "08:04",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#11",
+          "assists": []
+        },
+        {
+          "period": "2nd",
+          "time": "06:29",
+          "teamName": "MERRITT (MHA 4) U18 RECREATION #2",
+          "scorerJersey": "#12",
+          "assists": [
+            "#13"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "03:51",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#17",
+          "assists": [
+            "#7"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "04:10",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#7",
+          "assists": [
+            "#9",
+            "#8"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "00:01",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#10",
+          "assists": [
+            "#7",
+            "#17"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MU18RT07-177921-177930",
+      "spordleGameId": 1044213,
+      "gameNumber": "MU18RT07",
+      "dateLabel": "Sat 5",
+      "isoDate": "2026-12-05",
+      "startTimeIso": "2026-12-05T17:00:00.000Z",
+      "updatedAt": "2026-12-05T18:37:03.748Z",
+      "timeLabel": "10:00 AM",
+      "status": "final",
+      "statusRaw": "FINAL",
+      "venue": "Shulus Community Arena",
+      "rink": "Shulus Community Arena",
+      "playoffLabel": null,
+      "isPlayoff": false,
+      "awayTeamId": "177921",
+      "awayTeamName": "BURNABY MHA U18 C4",
+      "awayLogoUrl": "https://hcr-filestorage-public.s3.ca-central-1.amazonaws.com/organizations/1ebb6706-2ffa-62f0-a5e6-0220ca96f6a8/logos/1ebc017f-20d9-6ea6-a2b1-06d7167eb1a8.jpg",
+      "awayScore": 1,
+      "homeTeamId": "177930",
+      "homeTeamName": "ABBOTSFORD MHA U18 C2",
+      "homeLogoUrl": "https://hcr-filestorage-public.s3.ca-central-1.amazonaws.com/organizations/1ebb6706-01b6-625e-a92d-068fc9a36a40/logos/1ebc017f-2c1b-6b5c-bd73-02d407c77c5a.png",
+      "homeScore": 1,
+      "awayPenalties": {
+        "pim": 2,
+        "regularTimePim": 2,
+        "penaltyOccurrences": 1,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePenalties": {
+        "pim": 20,
+        "regularTimePim": 20,
+        "penaltyOccurrences": 10,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePlayerStats": [
+        {
+          "playerId": "82858",
+          "jerseyNumber": "11",
+          "playerName": "Jaxon Ivany",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "05:49",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "82856",
+          "jerseyNumber": "8",
+          "playerName": "Carter Ivany",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "10:32",
+              "infraction": "Interference",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "2nd",
+              "time": "12:00",
+              "infraction": "Hooking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "44984",
+          "jerseyNumber": "15",
+          "playerName": "Sophie Akina Hebert",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "10:50",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "2nd",
+              "time": "05:36",
+              "infraction": "Head Contact",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "59704",
+          "jerseyNumber": "3",
+          "playerName": "Corben Dudka",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "06:53",
+              "infraction": "Interference",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "44546",
+          "jerseyNumber": "9",
+          "playerName": "Jordan Allard",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "13:50",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "39384",
+          "jerseyNumber": "10",
+          "playerName": "Nathan Allard",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "01:01",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "45663",
+          "jerseyNumber": "22",
+          "playerName": "Sartaj Gill",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "00:00",
+              "infraction": "Unsportsmanlike Conduct",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "jerseyNumber": "",
+          "playerName": "Team Bench",
+          "isBench": true,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "00:56",
+              "infraction": "Too Many Players",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "awayPlayerStats": [
+        {
+          "playerId": "84522",
+          "jerseyNumber": "13",
+          "playerName": "Justin Hayato Ng",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "40832",
+          "jerseyNumber": "6",
+          "playerName": "Tyson Chow",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "93026",
+          "jerseyNumber": "11",
+          "playerName": "Marcus Ignatius Wong",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "90313",
+          "jerseyNumber": "16",
+          "playerName": "Zachary Sison",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "14:56",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "periodScores": [
+        {
+          "period": "1",
+          "home": 0,
+          "away": 0
+        },
+        {
+          "period": "2",
+          "home": 1,
+          "away": 0
+        },
+        {
+          "period": "3",
+          "home": 0,
+          "away": 1
+        }
+      ],
+      "scoring": [
+        {
+          "period": "2nd",
+          "time": "16:47",
+          "teamName": "ABBOTSFORD MHA U18 C2",
+          "scorerJersey": "#11",
+          "assists": [
+            "#8"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "01:31",
+          "teamName": "BURNABY MHA U18 C4",
+          "scorerJersey": "#13",
+          "assists": [
+            "#6",
+            "#11"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MU18RT10-178789-177857",
+      "spordleGameId": 1044229,
+      "gameNumber": "MU18RT10",
+      "dateLabel": "Sat 5",
+      "isoDate": "2026-12-05",
+      "startTimeIso": "2026-12-05T20:15:00.000Z",
+      "updatedAt": "2026-12-05T21:51:55.684Z",
+      "timeLabel": "1:15 PM",
+      "status": "final",
+      "statusRaw": "FINAL",
+      "venue": "Nicola Valley Memorial Arena",
+      "rink": "Nicola Valley Memorial Arena",
+      "playoffLabel": null,
+      "isPlayoff": false,
+      "awayTeamId": "178789",
+      "awayTeamName": "MERRITT MHA (4) U18 RECREATION #1",
+      "awayLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebb67c6-92e0-6728-8be4-0220ca96f6a8/logos/1ebc017f-5f4e-6682-b1dd-0255dd204abc.png",
+      "awayScore": 3,
+      "homeTeamId": "177857",
+      "homeTeamName": "RICHMOND JETS MHA U18 C4",
+      "homeLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebbdb1c-5a85-6d8c-bf63-02bb3c474244/logos/1ebc0182-4c11-688c-b2cc-0682f9c65d50.png",
+      "homeScore": 3,
+      "awayPenalties": {
+        "pim": 4,
+        "regularTimePim": 4,
+        "penaltyOccurrences": 2,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePenalties": {
+        "pim": 14,
+        "regularTimePim": 14,
+        "penaltyOccurrences": 3,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePlayerStats": [
+        {
+          "playerId": "48372",
+          "jerseyNumber": "8",
+          "playerName": "Tristan Lee",
+          "goals": 3,
+          "assists": 0,
+          "points": 3,
+          "pim": 0
+        },
+        {
+          "playerId": "37315",
+          "jerseyNumber": "14",
+          "playerName": "Jack Curtis Moser",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "12:44",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "41286",
+          "jerseyNumber": "3",
+          "playerName": "Hamish Liu",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "47211",
+          "jerseyNumber": "6",
+          "playerName": "Jackson Simmons",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "44209",
+          "jerseyNumber": "10",
+          "playerName": "Noah Assakkali",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "34098",
+          "jerseyNumber": "",
+          "playerName": "Jesse Arnold",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 10,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "00:06",
+              "infraction": "Unsportsmanlike Conduct",
+              "durationLabel": "Game Misconduct",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "playerId": "30752",
+          "jerseyNumber": "2",
+          "playerName": "Evan Light",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "10:10",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "awayPlayerStats": [
+        {
+          "playerId": "49575",
+          "jerseyNumber": "16",
+          "playerName": "Layne Derose",
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "14:30",
+              "infraction": "Interference",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "00:06",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "36845",
+          "jerseyNumber": "22",
+          "playerName": "Jake Voigt",
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "34046",
+          "jerseyNumber": "18",
+          "playerName": "Mitchell Denton",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "42063",
+          "jerseyNumber": "7",
+          "playerName": "Covin Pierce",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "126258",
+          "jerseyNumber": "17",
+          "playerName": "Noah Klapstein",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        }
+      ],
+      "periodScores": [
+        {
+          "period": "1",
+          "home": 0,
+          "away": 1
+        },
+        {
+          "period": "2",
+          "home": 2,
+          "away": 1
+        },
+        {
+          "period": "3",
+          "home": 1,
+          "away": 1
+        }
+      ],
+      "scoring": [
+        {
+          "period": "1st",
+          "time": "15:20",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#16",
+          "assists": [
+            "#22"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "16:11",
+          "teamName": "RICHMOND JETS MHA U18 C4",
+          "scorerJersey": "#8",
+          "assists": []
+        },
+        {
+          "period": "2nd",
+          "time": "06:57",
+          "teamName": "RICHMOND JETS MHA U18 C4",
+          "scorerJersey": "#8",
+          "assists": [
+            "#6",
+            "#3"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "06:01",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#18",
+          "assists": [
+            "#7",
+            "#17"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "14:28",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#22",
+          "assists": [
+            "#16"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "00:15",
+          "teamName": "RICHMOND JETS MHA U18 C4",
+          "scorerJersey": "#8",
+          "assists": [
+            "#14",
+            "#10"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MU18RT09-177893-178820",
+      "spordleGameId": 1044224,
+      "gameNumber": "MU18RT09",
+      "dateLabel": "Sat 5",
+      "isoDate": "2026-12-05",
+      "startTimeIso": "2026-12-05T20:15:00.000Z",
+      "updatedAt": "2026-12-05T21:53:42.937Z",
+      "timeLabel": "1:15 PM",
+      "status": "final",
+      "statusRaw": "FINAL",
+      "venue": "Shulus Community Arena",
+      "rink": "Shulus Community Arena",
+      "playoffLabel": null,
+      "isPlayoff": false,
+      "awayTeamId": "177893",
+      "awayTeamName": "PORT COQUITLAM MHA U18 C2",
+      "awayLogoUrl": "https://hcr-filestorage-public.s3.ca-central-1.amazonaws.com/organizations/1ebb6706-f6e3-6de4-b572-0220ca96f6a8/logos/1ebc017f-455f-6898-9c57-020ca418dc48.png",
+      "awayScore": 6,
+      "homeTeamId": "178820",
+      "homeTeamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+      "homeLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebb679a-fcba-60ee-9eb0-068fc9a36a40/logos/1ebc017f-51be-67c4-86b1-02d407c77c5a.png",
+      "homeScore": 2,
+      "awayPenalties": {
+        "pim": 2,
+        "regularTimePim": 2,
+        "penaltyOccurrences": 1,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePenalties": {
+        "pim": 8,
+        "regularTimePim": 8,
+        "penaltyOccurrences": 4,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePlayerStats": [
+        {
+          "playerId": "43681",
+          "jerseyNumber": "16",
+          "playerName": "Noah Gervais",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "11:54",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "35628",
+          "jerseyNumber": "8",
+          "playerName": "Tyis Lee",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "1394012",
+          "jerseyNumber": "7",
+          "playerName": "Charlie Martin",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "51232",
+          "jerseyNumber": "17",
+          "playerName": "Callan Robertson",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "51169",
+          "jerseyNumber": "18",
+          "playerName": "Jaxston Andruschak",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "11:51",
+              "infraction": "Head Contact",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "00:32",
+              "infraction": "Head Contact",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "35447",
+          "jerseyNumber": "15",
+          "playerName": "Xander Griffiths",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "08:07",
+              "infraction": "Roughing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "awayPlayerStats": [
+        {
+          "playerId": "50332",
+          "jerseyNumber": "3",
+          "playerName": "Samuel Olson",
+          "goals": 2,
+          "assists": 1,
+          "points": 3,
+          "pim": 0
+        },
+        {
+          "playerId": "45205",
+          "jerseyNumber": "4",
+          "playerName": "Seth Crawford",
+          "goals": 2,
+          "assists": 0,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "40040",
+          "jerseyNumber": "10",
+          "playerName": "Dominic Brisebois",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "13:33",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "39325",
+          "jerseyNumber": "12",
+          "playerName": "Colton Elliot",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "86785",
+          "jerseyNumber": "17",
+          "playerName": "Valentin Cristian Harpa",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        }
+      ],
+      "periodScores": [
+        {
+          "period": "1",
+          "home": 0,
+          "away": 4
+        },
+        {
+          "period": "2",
+          "home": 2,
+          "away": 0
+        },
+        {
+          "period": "3",
+          "home": 0,
+          "away": 2
+        }
+      ],
+      "scoring": [
+        {
+          "period": "1st",
+          "time": "18:18",
+          "teamName": "PORT COQUITLAM MHA U18 C2",
+          "scorerJersey": "#10",
+          "assists": [
+            "#17"
+          ]
+        },
+        {
+          "period": "1st",
+          "time": "16:47",
+          "teamName": "PORT COQUITLAM MHA U18 C2",
+          "scorerJersey": "#12",
+          "assists": []
+        },
+        {
+          "period": "1st",
+          "time": "15:25",
+          "teamName": "PORT COQUITLAM MHA U18 C2",
+          "scorerJersey": "#3",
+          "assists": []
+        },
+        {
+          "period": "1st",
+          "time": "11:00",
+          "teamName": "PORT COQUITLAM MHA U18 C2",
+          "scorerJersey": "#4",
+          "assists": [
+            "#3"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "08:10",
+          "teamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+          "scorerJersey": "#8",
+          "assists": []
+        },
+        {
+          "period": "2nd",
+          "time": "06:47",
+          "teamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+          "scorerJersey": "#16",
+          "assists": [
+            "#7",
+            "#17"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "07:16",
+          "teamName": "PORT COQUITLAM MHA U18 C2",
+          "scorerJersey": "#3",
+          "assists": []
+        },
+        {
+          "period": "3rd",
+          "time": "03:25",
+          "teamName": "PORT COQUITLAM MHA U18 C2",
+          "scorerJersey": "#4",
+          "assists": []
+        }
+      ]
+    },
+    {
+      "id": "MU18RT12-228526-177921",
+      "spordleGameId": 1044221,
+      "gameNumber": "MU18RT12",
+      "dateLabel": "Sat 5",
+      "isoDate": "2026-12-05",
+      "startTimeIso": "2026-12-05T22:15:00.000Z",
+      "updatedAt": "2026-12-05T23:52:41.214Z",
+      "timeLabel": "3:15 PM",
+      "status": "final",
+      "statusRaw": "FINAL",
+      "venue": "Nicola Valley Memorial Arena",
+      "rink": "Nicola Valley Memorial Arena",
+      "playoffLabel": null,
+      "isPlayoff": false,
+      "awayTeamId": "228526",
+      "awayTeamName": "MERRITT (MHA 4) U18 RECREATION #2",
+      "awayLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebb67c6-92e0-6728-8be4-0220ca96f6a8/logos/1ebc017f-5f4e-6682-b1dd-0255dd204abc.png",
+      "awayScore": 7,
+      "homeTeamId": "177921",
+      "homeTeamName": "BURNABY MHA U18 C4",
+      "homeLogoUrl": "https://hcr-filestorage-public.s3.ca-central-1.amazonaws.com/organizations/1ebb6706-2ffa-62f0-a5e6-0220ca96f6a8/logos/1ebc017f-20d9-6ea6-a2b1-06d7167eb1a8.jpg",
+      "homeScore": 2,
+      "awayPenalties": {
+        "pim": 37,
+        "regularTimePim": 37,
+        "penaltyOccurrences": 13,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePenalties": {
+        "pim": 8,
+        "regularTimePim": 8,
+        "penaltyOccurrences": 4,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePlayerStats": [
+        {
+          "playerId": "916467",
+          "jerseyNumber": "8",
+          "playerName": "Devin So",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "09:40",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "84522",
+          "jerseyNumber": "13",
+          "playerName": "Justin Hayato Ng",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "36043",
+          "jerseyNumber": "17",
+          "playerName": "Matthew Sullivan",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "04:48",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "10:21",
+              "infraction": "Roughing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "90313",
+          "jerseyNumber": "16",
+          "playerName": "Zachary Sison",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "06:01",
+              "infraction": "Slashing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "84519",
+          "jerseyNumber": "14",
+          "playerName": "Kristian Ng",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        }
+      ],
+      "awayPlayerStats": [
+        {
+          "playerId": "42010",
+          "jerseyNumber": "11",
+          "playerName": "Cooper Hatfield",
+          "goals": 2,
+          "assists": 1,
+          "points": 3,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "17:48",
+              "infraction": "Interference",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "07:34",
+              "infraction": "Interference",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "36021",
+          "jerseyNumber": "12",
+          "playerName": "Hunter Pickering",
+          "goals": 2,
+          "assists": 1,
+          "points": 3,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "03:38",
+              "infraction": "Head Contact",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "03:38",
+              "infraction": "Head Contact",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "23184",
+          "jerseyNumber": "19",
+          "playerName": "Ethan Pickering",
+          "goals": 1,
+          "assists": 2,
+          "points": 3,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "02:01",
+              "infraction": "Hooking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "03:49",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "126266",
+          "jerseyNumber": "8",
+          "playerName": "Daniel Hodson",
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "34052",
+          "jerseyNumber": "5",
+          "playerName": "Aleck Henry",
+          "goals": 0,
+          "assists": 2,
+          "points": 2,
+          "pim": 15,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "01:24",
+              "infraction": "Body-Checking",
+              "durationLabel": "Game Misconduct",
+              "minutes": 10
+            },
+            {
+              "period": "3rd",
+              "time": "01:24",
+              "infraction": "Body-Checking",
+              "durationLabel": "Major",
+              "minutes": 5
+            }
+          ]
+        },
+        {
+          "playerId": "29117",
+          "jerseyNumber": "7",
+          "playerName": "Wyatt Streek",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "46440",
+          "jerseyNumber": "3",
+          "playerName": "Gunner Schulte",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "00:27",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "10:21",
+              "infraction": "Roughing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "31680",
+          "jerseyNumber": "16",
+          "playerName": "Travis King",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "00:00",
+              "infraction": "Slashing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "37582",
+          "jerseyNumber": "10",
+          "playerName": "Trevin Rooke",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "38388",
+          "jerseyNumber": "14",
+          "playerName": "Linden Russell",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "47568",
+          "jerseyNumber": "17",
+          "playerName": "Chance Shackelly",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "13:27",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "51589",
+          "jerseyNumber": "35",
+          "playerName": "Justin Farmer",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "06:01",
+              "infraction": "Slashing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "periodScores": [
+        {
+          "period": "1",
+          "home": 2,
+          "away": 3
+        },
+        {
+          "period": "2",
+          "home": 0,
+          "away": 3
+        },
+        {
+          "period": "3",
+          "home": 0,
+          "away": 1
+        }
+      ],
+      "scoring": [
+        {
+          "period": "1st",
+          "time": "17:54",
+          "teamName": "BURNABY MHA U18 C4",
+          "scorerJersey": "#13",
+          "assists": [
+            "#14",
+            "#17"
+          ]
+        },
+        {
+          "period": "1st",
+          "time": "16:27",
+          "teamName": "MERRITT (MHA 4) U18 RECREATION #2",
+          "scorerJersey": "#8",
+          "assists": [
+            "#19"
+          ]
+        },
+        {
+          "period": "1st",
+          "time": "06:49",
+          "teamName": "MERRITT (MHA 4) U18 RECREATION #2",
+          "scorerJersey": "#7",
+          "assists": [
+            "#11",
+            "#5"
+          ]
+        },
+        {
+          "period": "1st",
+          "time": "06:05",
+          "teamName": "MERRITT (MHA 4) U18 RECREATION #2",
+          "scorerJersey": "#11",
+          "assists": [
+            "#3",
+            "#5"
+          ]
+        },
+        {
+          "period": "1st",
+          "time": "00:21",
+          "teamName": "BURNABY MHA U18 C4",
+          "scorerJersey": "#8",
+          "assists": [
+            "#16"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "07:20",
+          "teamName": "MERRITT (MHA 4) U18 RECREATION #2",
+          "scorerJersey": "#19",
+          "assists": [
+            "#12"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "07:09",
+          "teamName": "MERRITT (MHA 4) U18 RECREATION #2",
+          "scorerJersey": "#12",
+          "assists": [
+            "#19",
+            "#8"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "02:17",
+          "teamName": "MERRITT (MHA 4) U18 RECREATION #2",
+          "scorerJersey": "#12",
+          "assists": [
+            "#14"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "05:17",
+          "teamName": "MERRITT (MHA 4) U18 RECREATION #2",
+          "scorerJersey": "#11",
+          "assists": [
+            "#16",
+            "#10"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MU18RT11-177912-177930",
+      "spordleGameId": 1044220,
+      "gameNumber": "MU18RT11",
+      "dateLabel": "Sat 5",
+      "isoDate": "2026-12-05",
+      "startTimeIso": "2026-12-05T22:15:00.000Z",
+      "updatedAt": "2026-12-05T23:54:12.276Z",
+      "timeLabel": "3:15 PM",
+      "status": "final",
+      "statusRaw": "FINAL",
+      "venue": "Shulus Community Arena",
+      "rink": "Shulus Community Arena",
+      "playoffLabel": null,
+      "isPlayoff": false,
+      "awayTeamId": "177912",
+      "awayTeamName": "COQUITLAM MHA U18 C4",
+      "awayLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/teams/1f021fd5-75eb-6786-92c5-06ee120d0117/logos/1f021fd5-75d6-6e6c-8f93-06ee120d0117.png",
+      "awayScore": 6,
+      "homeTeamId": "177930",
+      "homeTeamName": "ABBOTSFORD MHA U18 C2",
+      "homeLogoUrl": "https://hcr-filestorage-public.s3.ca-central-1.amazonaws.com/organizations/1ebb6706-01b6-625e-a92d-068fc9a36a40/logos/1ebc017f-2c1b-6b5c-bd73-02d407c77c5a.png",
+      "homeScore": 5,
+      "awayPenalties": {
+        "pim": 2,
+        "regularTimePim": 2,
+        "penaltyOccurrences": 1,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePenalties": {
+        "pim": 8,
+        "regularTimePim": 8,
+        "penaltyOccurrences": 4,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePlayerStats": [
+        {
+          "playerId": "39384",
+          "jerseyNumber": "10",
+          "playerName": "Nathan Allard",
+          "goals": 3,
+          "assists": 2,
+          "points": 5,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "02:03",
+              "infraction": "Interference with the Goaltender",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "82858",
+          "jerseyNumber": "11",
+          "playerName": "Jaxon Ivany",
+          "goals": 2,
+          "assists": 0,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "59704",
+          "jerseyNumber": "3",
+          "playerName": "Corben Dudka",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "82860",
+          "jerseyNumber": "6",
+          "playerName": "Spencer Bergen",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "15:00",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "12:24",
+              "infraction": "Head Contact",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "46148",
+          "jerseyNumber": "13",
+          "playerName": "Dylan Thomas",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "00:01",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "awayPlayerStats": [
+        {
+          "playerId": "45917",
+          "jerseyNumber": "9",
+          "playerName": "William Foo",
+          "goals": 1,
+          "assists": 2,
+          "points": 3,
+          "pim": 0
+        },
+        {
+          "playerId": "126632",
+          "jerseyNumber": "3",
+          "playerName": "James Oh",
+          "goals": 2,
+          "assists": 0,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "90574",
+          "jerseyNumber": "7",
+          "playerName": "Tomio Oshika",
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "62005",
+          "jerseyNumber": "17",
+          "playerName": "Aarik Sowick",
+          "goals": 0,
+          "assists": 2,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "46529",
+          "jerseyNumber": "4",
+          "playerName": "Luke Ramsay",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "500842",
+          "jerseyNumber": "5",
+          "playerName": "Kaito Miyamoto",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "136800",
+          "jerseyNumber": "6",
+          "playerName": "Owen Oh",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "58555",
+          "jerseyNumber": "10",
+          "playerName": "Janella Sowick",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "90589",
+          "jerseyNumber": "15",
+          "playerName": "Logan Leung",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "40053",
+          "jerseyNumber": "16",
+          "playerName": "Darwin Chongpison",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "13:20",
+              "infraction": "Slashing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "periodScores": [
+        {
+          "period": "1",
+          "home": 1,
+          "away": 2
+        },
+        {
+          "period": "2",
+          "home": 2,
+          "away": 3
+        },
+        {
+          "period": "3",
+          "home": 2,
+          "away": 1
+        }
+      ],
+      "scoring": [
+        {
+          "period": "1st",
+          "time": "18:03",
+          "teamName": "ABBOTSFORD MHA U18 C2",
+          "scorerJersey": "#10",
+          "assists": []
+        },
+        {
+          "period": "1st",
+          "time": "13:30",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#7",
+          "assists": [
+            "#17",
+            "#6"
+          ]
+        },
+        {
+          "period": "1st",
+          "time": "06:29",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#3",
+          "assists": [
+            "#9",
+            "#15"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "15:53",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#5",
+          "assists": [
+            "#7"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "14:55",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#4",
+          "assists": [
+            "#10",
+            "#17"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "12:19",
+          "teamName": "ABBOTSFORD MHA U18 C2",
+          "scorerJersey": "#10",
+          "assists": []
+        },
+        {
+          "period": "2nd",
+          "time": "04:08",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#9",
+          "assists": []
+        },
+        {
+          "period": "2nd",
+          "time": "03:19",
+          "teamName": "ABBOTSFORD MHA U18 C2",
+          "scorerJersey": "#10",
+          "assists": [
+            "#3"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "07:11",
+          "teamName": "ABBOTSFORD MHA U18 C2",
+          "scorerJersey": "#11",
+          "assists": [
+            "#10"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "05:23",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#3",
+          "assists": [
+            "#9"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "01:35",
+          "teamName": "ABBOTSFORD MHA U18 C2",
+          "scorerJersey": "#11",
+          "assists": [
+            "#10"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MU18RT14-177930-178789",
+      "spordleGameId": 1044228,
+      "gameNumber": "MU18RT14",
+      "dateLabel": "Sun 6",
+      "isoDate": "2026-12-06",
+      "startTimeIso": "2026-12-06T14:30:00.000Z",
+      "updatedAt": "2026-12-06T16:30:24.856Z",
+      "timeLabel": "7:30 AM",
+      "status": "final",
+      "statusRaw": "FINAL",
+      "venue": "Nicola Valley Memorial Arena",
+      "rink": "Nicola Valley Memorial Arena",
+      "playoffLabel": null,
+      "isPlayoff": false,
+      "awayTeamId": "177930",
+      "awayTeamName": "ABBOTSFORD MHA U18 C2",
+      "awayLogoUrl": "https://hcr-filestorage-public.s3.ca-central-1.amazonaws.com/organizations/1ebb6706-01b6-625e-a92d-068fc9a36a40/logos/1ebc017f-2c1b-6b5c-bd73-02d407c77c5a.png",
+      "awayScore": 1,
+      "homeTeamId": "178789",
+      "homeTeamName": "MERRITT MHA (4) U18 RECREATION #1",
+      "homeLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebb67c6-92e0-6728-8be4-0220ca96f6a8/logos/1ebc017f-5f4e-6682-b1dd-0255dd204abc.png",
+      "homeScore": 7,
+      "awayPenalties": {
+        "pim": 12,
+        "regularTimePim": 12,
+        "penaltyOccurrences": 6,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePenalties": {
+        "pim": 18,
+        "regularTimePim": 18,
+        "penaltyOccurrences": 9,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePlayerStats": [
+        {
+          "playerId": "49575",
+          "jerseyNumber": "16",
+          "playerName": "Layne Derose",
+          "goals": 3,
+          "assists": 1,
+          "points": 4,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "17:13",
+              "infraction": "Boarding",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "28546",
+          "jerseyNumber": "2",
+          "playerName": "Kolton Brigden",
+          "goals": 1,
+          "assists": 2,
+          "points": 3,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "07:02",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "42081",
+          "jerseyNumber": "6",
+          "playerName": "Max Bassett",
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "34046",
+          "jerseyNumber": "18",
+          "playerName": "Mitchell Denton",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "18:59",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "33808",
+          "jerseyNumber": "15",
+          "playerName": "Ethan Taylor",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "37039",
+          "jerseyNumber": "4",
+          "playerName": "Ryan Lambe",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "05:29",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "42063",
+          "jerseyNumber": "7",
+          "playerName": "Covin Pierce",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "09:29",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "40751",
+          "jerseyNumber": "11",
+          "playerName": "Alex Lambe",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "01:03",
+              "infraction": "Slashing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "42268",
+          "jerseyNumber": "8",
+          "playerName": "Halem Wallace-Bobroske",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "928478",
+          "jerseyNumber": "3",
+          "playerName": "David Martens",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "14:40",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "02:55",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "36845",
+          "jerseyNumber": "22",
+          "playerName": "Jake Voigt",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "02:42",
+              "infraction": "Interference",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "awayPlayerStats": [
+        {
+          "playerId": "41714",
+          "jerseyNumber": "16",
+          "playerName": "Linden Bergen",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "82858",
+          "jerseyNumber": "11",
+          "playerName": "Jaxon Ivany",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "82860",
+          "jerseyNumber": "6",
+          "playerName": "Spencer Bergen",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "00:17",
+              "infraction": "Slashing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "05:29",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "39384",
+          "jerseyNumber": "10",
+          "playerName": "Nathan Allard",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "13:37",
+              "infraction": "Head Contact",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "13:37",
+              "infraction": "Head Contact",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "44546",
+          "jerseyNumber": "9",
+          "playerName": "Jordan Allard",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "03:30",
+              "infraction": "Hooking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "49829",
+          "jerseyNumber": "12",
+          "playerName": "Sterling Craig",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "05:52",
+              "infraction": "Too Many Players",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "periodScores": [
+        {
+          "period": "1",
+          "home": 2,
+          "away": 0
+        },
+        {
+          "period": "2",
+          "home": 3,
+          "away": 1
+        },
+        {
+          "period": "3",
+          "home": 2,
+          "away": 0
+        }
+      ],
+      "scoring": [
+        {
+          "period": "1st",
+          "time": "02:00",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#15",
+          "assists": [
+            "#16",
+            "#6"
+          ]
+        },
+        {
+          "period": "1st",
+          "time": "00:21",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#6",
+          "assists": [
+            "#11"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "13:25",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#16",
+          "assists": [
+            "#2"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "10:28",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#2",
+          "assists": [
+            "#8"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "06:47",
+          "teamName": "ABBOTSFORD MHA U18 C2",
+          "scorerJersey": "#16",
+          "assists": [
+            "#11"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "04:26",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#16",
+          "assists": [
+            "#2"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "13:25",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#18",
+          "assists": [
+            "#4",
+            "#7"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "09:29",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#16",
+          "assists": []
+        }
+      ]
+    },
+    {
+      "id": "MU18RT13-177893-177912",
+      "spordleGameId": 1044214,
+      "gameNumber": "MU18RT13",
+      "dateLabel": "Sun 6",
+      "isoDate": "2026-12-06",
+      "startTimeIso": "2026-12-06T14:30:00.000Z",
+      "updatedAt": "2026-12-06T16:13:03.242Z",
+      "timeLabel": "7:30 AM",
+      "status": "final",
+      "statusRaw": "FINAL",
+      "venue": "Shulus Community Arena",
+      "rink": "Shulus Community Arena",
+      "playoffLabel": null,
+      "isPlayoff": false,
+      "awayTeamId": "177893",
+      "awayTeamName": "PORT COQUITLAM MHA U18 C2",
+      "awayLogoUrl": "https://hcr-filestorage-public.s3.ca-central-1.amazonaws.com/organizations/1ebb6706-f6e3-6de4-b572-0220ca96f6a8/logos/1ebc017f-455f-6898-9c57-020ca418dc48.png",
+      "awayScore": 2,
+      "homeTeamId": "177912",
+      "homeTeamName": "COQUITLAM MHA U18 C4",
+      "homeLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/teams/1f021fd5-75eb-6786-92c5-06ee120d0117/logos/1f021fd5-75d6-6e6c-8f93-06ee120d0117.png",
+      "homeScore": 5,
+      "awayPenalties": {
+        "pim": 38,
+        "regularTimePim": 38,
+        "penaltyOccurrences": 8,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePenalties": {
+        "pim": 4,
+        "regularTimePim": 4,
+        "penaltyOccurrences": 2,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePlayerStats": [
+        {
+          "playerId": "45917",
+          "jerseyNumber": "9",
+          "playerName": "William Foo",
+          "goals": 3,
+          "assists": 0,
+          "points": 3,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "05:02",
+              "infraction": "Roughing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "40053",
+          "jerseyNumber": "16",
+          "playerName": "Darwin Chongpison",
+          "goals": 0,
+          "assists": 2,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "500842",
+          "jerseyNumber": "5",
+          "playerName": "Kaito Miyamoto",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "62005",
+          "jerseyNumber": "17",
+          "playerName": "Aarik Sowick",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "49305",
+          "jerseyNumber": "8",
+          "playerName": "Zachary Tan",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "07:50",
+              "infraction": "Slashing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "46529",
+          "jerseyNumber": "4",
+          "playerName": "Luke Ramsay",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "35047",
+          "jerseyNumber": "11",
+          "playerName": "Tanner Cupit",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        }
+      ],
+      "awayPlayerStats": [
+        {
+          "playerId": "40040",
+          "jerseyNumber": "10",
+          "playerName": "Dominic Brisebois",
+          "goals": 2,
+          "assists": 0,
+          "points": 2,
+          "pim": 17,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "12:06",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "00:00",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Major",
+              "minutes": 5
+            },
+            {
+              "period": "3rd",
+              "time": "00:00",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Game Misconduct",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "playerId": "49616",
+          "jerseyNumber": "18",
+          "playerName": "Ben Whyte",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 15,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "00:00",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Game Misconduct",
+              "minutes": 10
+            },
+            {
+              "period": "3rd",
+              "time": "00:00",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Major",
+              "minutes": 5
+            }
+          ]
+        },
+        {
+          "playerId": "50332",
+          "jerseyNumber": "3",
+          "playerName": "Samuel Olson",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "05:02",
+              "infraction": "Roughing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "39331",
+          "jerseyNumber": "11",
+          "playerName": "Cameron Wilkie",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "03:02",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "50705",
+          "jerseyNumber": "21",
+          "playerName": "Brennan Forbes",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "08:56",
+              "infraction": "Illegal Equipment",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "periodScores": [
+        {
+          "period": "1",
+          "home": 1,
+          "away": 0
+        },
+        {
+          "period": "2",
+          "home": 4,
+          "away": 0
+        },
+        {
+          "period": "3",
+          "home": 0,
+          "away": 2
+        }
+      ],
+      "scoring": [
+        {
+          "period": "1st",
+          "time": "11:59",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#5",
+          "assists": [
+            "#11"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "18:20",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#9",
+          "assists": [
+            "#16"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "13:08",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#9",
+          "assists": [
+            "#8"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "10:25",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#17",
+          "assists": [
+            "#16",
+            "#4"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "02:20",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#9",
+          "assists": []
+        },
+        {
+          "period": "3rd",
+          "time": "09:42",
+          "teamName": "PORT COQUITLAM MHA U18 C2",
+          "scorerJersey": "#10",
+          "assists": []
+        },
+        {
+          "period": "3rd",
+          "time": "05:48",
+          "teamName": "PORT COQUITLAM MHA U18 C2",
+          "scorerJersey": "#10",
+          "assists": []
+        }
+      ]
+    },
+    {
+      "id": "MU18RT16-178820-228526",
+      "spordleGameId": 1044227,
+      "gameNumber": "MU18RT16",
+      "dateLabel": "Sun 6",
+      "isoDate": "2026-12-06",
+      "startTimeIso": "2026-12-06T16:30:00.000Z",
+      "updatedAt": "2026-12-06T18:16:26.018Z",
+      "timeLabel": "9:30 AM",
+      "status": "final",
+      "statusRaw": "FINAL",
+      "venue": "Nicola Valley Memorial Arena",
+      "rink": "Nicola Valley Memorial Arena",
+      "playoffLabel": null,
+      "isPlayoff": false,
+      "awayTeamId": "178820",
+      "awayTeamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+      "awayLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebb679a-fcba-60ee-9eb0-068fc9a36a40/logos/1ebc017f-51be-67c4-86b1-02d407c77c5a.png",
+      "awayScore": 3,
+      "homeTeamId": "228526",
+      "homeTeamName": "MERRITT (MHA 4) U18 RECREATION #2",
+      "homeLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebb67c6-92e0-6728-8be4-0220ca96f6a8/logos/1ebc017f-5f4e-6682-b1dd-0255dd204abc.png",
+      "homeScore": 4,
+      "awayPenalties": {
+        "pim": 38,
+        "regularTimePim": 38,
+        "penaltyOccurrences": 11,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePenalties": {
+        "pim": 16,
+        "regularTimePim": 16,
+        "penaltyOccurrences": 8,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePlayerStats": [
+        {
+          "playerId": "126266",
+          "jerseyNumber": "8",
+          "playerName": "Daniel Hodson",
+          "goals": 2,
+          "assists": 0,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "38388",
+          "jerseyNumber": "14",
+          "playerName": "Linden Russell",
+          "goals": 0,
+          "assists": 2,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "36021",
+          "jerseyNumber": "12",
+          "playerName": "Hunter Pickering",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "01:01",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "06:50",
+              "infraction": "Roughing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "29117",
+          "jerseyNumber": "7",
+          "playerName": "Wyatt Streek",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "06:20",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "42010",
+          "jerseyNumber": "11",
+          "playerName": "Cooper Hatfield",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 6,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "06:25",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "09:39",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "03:41",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "31680",
+          "jerseyNumber": "16",
+          "playerName": "Travis King",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "10:29",
+              "infraction": "Roughing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "23184",
+          "jerseyNumber": "19",
+          "playerName": "Ethan Pickering",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "46440",
+          "jerseyNumber": "3",
+          "playerName": "Gunner Schulte",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "10:07",
+              "infraction": "Slashing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "awayPlayerStats": [
+        {
+          "playerId": "35447",
+          "jerseyNumber": "15",
+          "playerName": "Xander Griffiths",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "10:29",
+              "infraction": "Roughing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "06:50",
+              "infraction": "Roughing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "1394012",
+          "jerseyNumber": "7",
+          "playerName": "Charlie Martin",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "51231",
+          "jerseyNumber": "20",
+          "playerName": "Linden Robertson",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "43681",
+          "jerseyNumber": "16",
+          "playerName": "Noah Gervais",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "13:48",
+              "infraction": "Head Contact",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "13:48",
+              "infraction": "Head Contact",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "40519",
+          "jerseyNumber": "6",
+          "playerName": "Ronan Mccagherty",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "02:03",
+              "infraction": "Hooking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "36814",
+          "jerseyNumber": "14",
+          "playerName": "Carter Stadnyk",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "08:12",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "47966",
+          "jerseyNumber": "",
+          "playerName": "Dave Gervais",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 10,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "04:19",
+              "infraction": "Abusive Behaviour",
+              "durationLabel": "Game Misconduct",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "playerId": "32330",
+          "jerseyNumber": "",
+          "playerName": "Robert Mccagherty",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 10,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "04:19",
+              "infraction": "Abusive Behaviour",
+              "durationLabel": "Game Misconduct",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "playerId": "35338",
+          "jerseyNumber": "12",
+          "playerName": "Trenton Wood",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "09:48",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "00:30",
+              "infraction": "Slashing",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "jerseyNumber": "",
+          "playerName": "Team Bench",
+          "isBench": true,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "04:19",
+              "infraction": "Unsportsmanlike Conduct",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "periodScores": [
+        {
+          "period": "1",
+          "home": 2,
+          "away": 2
+        },
+        {
+          "period": "2",
+          "home": 2,
+          "away": 0
+        },
+        {
+          "period": "3",
+          "home": 0,
+          "away": 1
+        }
+      ],
+      "scoring": [
+        {
+          "period": "1st",
+          "time": "18:41",
+          "teamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+          "scorerJersey": "#15",
+          "assists": [
+            "#14",
+            "#6"
+          ]
+        },
+        {
+          "period": "1st",
+          "time": "14:51",
+          "teamName": "MERRITT (MHA 4) U18 RECREATION #2",
+          "scorerJersey": "#8",
+          "assists": [
+            "#14"
+          ]
+        },
+        {
+          "period": "1st",
+          "time": "07:20",
+          "teamName": "MERRITT (MHA 4) U18 RECREATION #2",
+          "scorerJersey": "#8",
+          "assists": [
+            "#14",
+            "#16"
+          ]
+        },
+        {
+          "period": "1st",
+          "time": "04:19",
+          "teamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+          "scorerJersey": "#20",
+          "assists": []
+        },
+        {
+          "period": "2nd",
+          "time": "11:06",
+          "teamName": "MERRITT (MHA 4) U18 RECREATION #2",
+          "scorerJersey": "#7",
+          "assists": [
+            "#11"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "07:18",
+          "teamName": "MERRITT (MHA 4) U18 RECREATION #2",
+          "scorerJersey": "#12",
+          "assists": [
+            "#19"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "01:47",
+          "teamName": "KELOWNA MHA (1) U18 REC TEAM 1",
+          "scorerJersey": "#7",
+          "assists": [
+            "#16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MU18RT15-177857-177921",
+      "spordleGameId": 1044219,
+      "gameNumber": "MU18RT15",
+      "dateLabel": "Sun 6",
+      "isoDate": "2026-12-06",
+      "startTimeIso": "2026-12-06T16:30:00.000Z",
+      "updatedAt": "2026-12-06T18:07:09.453Z",
+      "timeLabel": "9:30 AM",
+      "status": "final",
+      "statusRaw": "FINAL",
+      "venue": "Shulus Community Arena",
+      "rink": "Shulus Community Arena",
+      "playoffLabel": null,
+      "isPlayoff": false,
+      "awayTeamId": "177857",
+      "awayTeamName": "RICHMOND JETS MHA U18 C4",
+      "awayLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebbdb1c-5a85-6d8c-bf63-02bb3c474244/logos/1ebc0182-4c11-688c-b2cc-0682f9c65d50.png",
+      "awayScore": 3,
+      "homeTeamId": "177921",
+      "homeTeamName": "BURNABY MHA U18 C4",
+      "homeLogoUrl": "https://hcr-filestorage-public.s3.ca-central-1.amazonaws.com/organizations/1ebb6706-2ffa-62f0-a5e6-0220ca96f6a8/logos/1ebc017f-20d9-6ea6-a2b1-06d7167eb1a8.jpg",
+      "homeScore": 6,
+      "awayPenalties": {
+        "pim": 8,
+        "regularTimePim": 8,
+        "penaltyOccurrences": 4,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePenalties": {
+        "pim": 2,
+        "regularTimePim": 2,
+        "penaltyOccurrences": 1,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePlayerStats": [
+        {
+          "playerId": "46202",
+          "jerseyNumber": "2",
+          "playerName": "Jayin Verma",
+          "goals": 1,
+          "assists": 2,
+          "points": 3,
+          "pim": 0
+        },
+        {
+          "playerId": "40832",
+          "jerseyNumber": "6",
+          "playerName": "Tyson Chow",
+          "goals": 2,
+          "assists": 0,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "916467",
+          "jerseyNumber": "8",
+          "playerName": "Devin So",
+          "goals": 2,
+          "assists": 0,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "84519",
+          "jerseyNumber": "14",
+          "playerName": "Kristian Ng",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "84522",
+          "jerseyNumber": "13",
+          "playerName": "Justin Hayato Ng",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "07:17",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "45973",
+          "jerseyNumber": "7",
+          "playerName": "Brandon Kristian Wong",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "90313",
+          "jerseyNumber": "16",
+          "playerName": "Zachary Sison",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        }
+      ],
+      "awayPlayerStats": [
+        {
+          "playerId": "48372",
+          "jerseyNumber": "8",
+          "playerName": "Tristan Lee",
+          "goals": 3,
+          "assists": 0,
+          "points": 3,
+          "pim": 0
+        },
+        {
+          "playerId": "41286",
+          "jerseyNumber": "3",
+          "playerName": "Hamish Liu",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "16:57",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "47211",
+          "jerseyNumber": "6",
+          "playerName": "Jackson Simmons",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "01:55",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "30752",
+          "jerseyNumber": "2",
+          "playerName": "Evan Light",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "05:14",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "08:13",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "periodScores": [
+        {
+          "period": "1",
+          "home": 3,
+          "away": 0
+        },
+        {
+          "period": "2",
+          "home": 2,
+          "away": 2
+        },
+        {
+          "period": "3",
+          "home": 1,
+          "away": 1
+        }
+      ],
+      "scoring": [
+        {
+          "period": "1st",
+          "time": "13:40",
+          "teamName": "BURNABY MHA U18 C4",
+          "scorerJersey": "#6",
+          "assists": [
+            "#7"
+          ]
+        },
+        {
+          "period": "1st",
+          "time": "10:39",
+          "teamName": "BURNABY MHA U18 C4",
+          "scorerJersey": "#8",
+          "assists": [
+            "#16"
+          ]
+        },
+        {
+          "period": "1st",
+          "time": "01:08",
+          "teamName": "BURNABY MHA U18 C4",
+          "scorerJersey": "#2",
+          "assists": []
+        },
+        {
+          "period": "2nd",
+          "time": "14:27",
+          "teamName": "BURNABY MHA U18 C4",
+          "scorerJersey": "#8",
+          "assists": [
+            "#13"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "12:13",
+          "teamName": "BURNABY MHA U18 C4",
+          "scorerJersey": "#6",
+          "assists": [
+            "#2"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "07:55",
+          "teamName": "RICHMOND JETS MHA U18 C4",
+          "scorerJersey": "#8",
+          "assists": [
+            "#3",
+            "#6"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "00:39",
+          "teamName": "RICHMOND JETS MHA U18 C4",
+          "scorerJersey": "#8",
+          "assists": []
+        },
+        {
+          "period": "3rd",
+          "time": "09:01",
+          "teamName": "BURNABY MHA U18 C4",
+          "scorerJersey": "#14",
+          "assists": [
+            "#2"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "02:35",
+          "teamName": "RICHMOND JETS MHA U18 C4",
+          "scorerJersey": "#8",
+          "assists": []
+        }
+      ]
+    },
+    {
+      "id": "MU18RT17-177893-177930",
+      "spordleGameId": 1044216,
+      "gameNumber": "MU18RT17",
+      "dateLabel": "Sun 6",
+      "isoDate": "2026-12-06",
+      "startTimeIso": "2026-12-06T18:30:00.000Z",
+      "updatedAt": "2026-12-06T20:14:46.023Z",
+      "timeLabel": "11:30 AM",
+      "status": "final",
+      "statusRaw": "FINAL",
+      "venue": "Nicola Valley Memorial Arena",
+      "rink": "Nicola Valley Memorial Arena",
+      "playoffLabel": null,
+      "isPlayoff": false,
+      "awayTeamId": "177893",
+      "awayTeamName": "PORT COQUITLAM MHA U18 C2",
+      "awayLogoUrl": "https://hcr-filestorage-public.s3.ca-central-1.amazonaws.com/organizations/1ebb6706-f6e3-6de4-b572-0220ca96f6a8/logos/1ebc017f-455f-6898-9c57-020ca418dc48.png",
+      "awayScore": 2,
+      "homeTeamId": "177930",
+      "homeTeamName": "ABBOTSFORD MHA U18 C2",
+      "homeLogoUrl": "https://hcr-filestorage-public.s3.ca-central-1.amazonaws.com/organizations/1ebb6706-01b6-625e-a92d-068fc9a36a40/logos/1ebc017f-2c1b-6b5c-bd73-02d407c77c5a.png",
+      "homeScore": 4,
+      "awayPenalties": {
+        "pim": 6,
+        "regularTimePim": 6,
+        "penaltyOccurrences": 3,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePenalties": {
+        "pim": 8,
+        "regularTimePim": 8,
+        "penaltyOccurrences": 4,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePlayerStats": [
+        {
+          "playerId": "82856",
+          "jerseyNumber": "8",
+          "playerName": "Carter Ivany",
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "12:52",
+              "infraction": "Cross-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "44546",
+          "jerseyNumber": "9",
+          "playerName": "Jordan Allard",
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "05:46",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "39384",
+          "jerseyNumber": "10",
+          "playerName": "Nathan Allard",
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "15:07",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "82858",
+          "jerseyNumber": "11",
+          "playerName": "Jaxon Ivany",
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "pim": 0
+        },
+        {
+          "playerId": "46148",
+          "jerseyNumber": "13",
+          "playerName": "Dylan Thomas",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "47245",
+          "jerseyNumber": "18",
+          "playerName": "Jaya Dhillon",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "43968",
+          "jerseyNumber": "2",
+          "playerName": "Aedia Veldhoen",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "14:41",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "awayPlayerStats": [
+        {
+          "playerId": "45205",
+          "jerseyNumber": "4",
+          "playerName": "Seth Crawford",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "50321",
+          "jerseyNumber": "5",
+          "playerName": "Ethan Horbach",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "91019",
+          "jerseyNumber": "7",
+          "playerName": "Benjamin Olson",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "39328",
+          "jerseyNumber": "13",
+          "playerName": "Jacob Sanderson",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "91014",
+          "jerseyNumber": "16",
+          "playerName": "Evan Shandler",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "50705",
+          "jerseyNumber": "21",
+          "playerName": "Brennan Forbes",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "39331",
+          "jerseyNumber": "11",
+          "playerName": "Cameron Wilkie",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 4,
+          "penalties": [
+            {
+              "period": "3rd",
+              "time": "14:28",
+              "infraction": "Interference",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "05:29",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "50332",
+          "jerseyNumber": "3",
+          "playerName": "Samuel Olson",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "00:39",
+              "infraction": "Head Contact",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "periodScores": [
+        {
+          "period": "1",
+          "home": 1,
+          "away": 1
+        },
+        {
+          "period": "2",
+          "home": 0,
+          "away": 1
+        },
+        {
+          "period": "3",
+          "home": 3,
+          "away": 0
+        }
+      ],
+      "scoring": [
+        {
+          "period": "1st",
+          "time": "14:47",
+          "teamName": "PORT COQUITLAM MHA U18 C2",
+          "scorerJersey": "#5",
+          "assists": [
+            "#13",
+            "#16"
+          ]
+        },
+        {
+          "period": "1st",
+          "time": "10:13",
+          "teamName": "ABBOTSFORD MHA U18 C2",
+          "scorerJersey": "#9",
+          "assists": [
+            "#8",
+            "#13"
+          ]
+        },
+        {
+          "period": "2nd",
+          "time": "04:34",
+          "teamName": "PORT COQUITLAM MHA U18 C2",
+          "scorerJersey": "#4",
+          "assists": [
+            "#21",
+            "#7"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "14:42",
+          "teamName": "ABBOTSFORD MHA U18 C2",
+          "scorerJersey": "#10",
+          "assists": [
+            "#9",
+            "#11"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "07:51",
+          "teamName": "ABBOTSFORD MHA U18 C2",
+          "scorerJersey": "#8",
+          "assists": [
+            "#10",
+            "#18"
+          ]
+        },
+        {
+          "period": "3rd",
+          "time": "01:47",
+          "teamName": "ABBOTSFORD MHA U18 C2",
+          "scorerJersey": "#11",
+          "assists": []
+        }
+      ]
+    },
+    {
+      "id": "MU18RT18-177912-178789",
+      "spordleGameId": 1044218,
+      "gameNumber": "MU18RT18",
+      "dateLabel": "Sun 6",
+      "isoDate": "2026-12-06",
+      "startTimeIso": "2026-12-06T20:30:00.000Z",
+      "updatedAt": "2026-12-06T22:19:56.511Z",
+      "timeLabel": "1:30 PM",
+      "status": "final_so",
+      "statusRaw": "FINAL/SO",
+      "venue": "Nicola Valley Memorial Arena",
+      "rink": "Nicola Valley Memorial Arena",
+      "playoffLabel": null,
+      "isPlayoff": false,
+      "awayTeamId": "177912",
+      "awayTeamName": "COQUITLAM MHA U18 C4",
+      "awayLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/teams/1f021fd5-75eb-6786-92c5-06ee120d0117/logos/1f021fd5-75d6-6e6c-8f93-06ee120d0117.png",
+      "awayScore": 2,
+      "homeTeamId": "178789",
+      "homeTeamName": "MERRITT MHA (4) U18 RECREATION #1",
+      "homeLogoUrl": "https://d1yykh3c16sa22.cloudfront.net/organizations/1ebb67c6-92e0-6728-8be4-0220ca96f6a8/logos/1ebc017f-5f4e-6682-b1dd-0255dd204abc.png",
+      "homeScore": 3,
+      "awayPenalties": {
+        "pim": 6,
+        "regularTimePim": 4,
+        "penaltyOccurrences": 3,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePenalties": {
+        "pim": 28,
+        "regularTimePim": 28,
+        "penaltyOccurrences": 6,
+        "hasDisqualifyingPenalty": false
+      },
+      "homePlayerStats": [
+        {
+          "playerId": "49575",
+          "jerseyNumber": "16",
+          "playerName": "Layne Derose",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 26,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "11:48",
+              "infraction": "Body-Checking",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "06:51",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "00:43",
+              "infraction": "Unsportsmanlike Conduct",
+              "durationLabel": "Minor",
+              "minutes": 2
+            },
+            {
+              "period": "3rd",
+              "time": "00:43",
+              "infraction": "Unsportsmanlike Conduct",
+              "durationLabel": "Game Misconduct",
+              "minutes": 10
+            },
+            {
+              "period": "3rd",
+              "time": "00:43",
+              "infraction": "Abusive Behaviour",
+              "durationLabel": "Gross Misconduct",
+              "minutes": 10
+            }
+          ]
+        },
+        {
+          "playerId": "42081",
+          "jerseyNumber": "6",
+          "playerName": "Max Bassett",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "33808",
+          "jerseyNumber": "15",
+          "playerName": "Ethan Taylor",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "36845",
+          "jerseyNumber": "22",
+          "playerName": "Jake Voigt",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "08:11",
+              "infraction": "Interference with the Goaltender",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "awayPlayerStats": [
+        {
+          "playerId": "46529",
+          "jerseyNumber": "4",
+          "playerName": "Luke Ramsay",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "49305",
+          "jerseyNumber": "8",
+          "playerName": "Zachary Tan",
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "pim": 0
+        },
+        {
+          "playerId": "90574",
+          "jerseyNumber": "7",
+          "playerName": "Tomio Oshika",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "2nd",
+              "time": "14:12",
+              "infraction": "Holding",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "45917",
+          "jerseyNumber": "9",
+          "playerName": "William Foo",
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "1st",
+              "time": "17:40",
+              "infraction": "Interference",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        },
+        {
+          "playerId": "136800",
+          "jerseyNumber": "6",
+          "playerName": "Owen Oh",
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "pim": 2,
+          "penalties": [
+            {
+              "period": "6OT",
+              "time": "03:48",
+              "infraction": "Tripping",
+              "durationLabel": "Minor",
+              "minutes": 2
+            }
+          ]
+        }
+      ],
+      "periodScores": [
+        {
+          "period": "1",
+          "home": 1,
+          "away": 1
+        },
+        {
+          "period": "2",
+          "home": 1,
+          "away": 0
+        },
+        {
+          "period": "3",
+          "home": 0,
+          "away": 1
+        },
+        {
+          "period": "SO",
+          "home": 1,
+          "away": 0
+        }
+      ],
+      "scoring": [
+        {
+          "period": "1st",
+          "time": "10:47",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#4",
+          "assists": [
+            "#9",
+            "#7"
+          ]
+        },
+        {
+          "period": "1st",
+          "time": "10:40",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#16",
+          "assists": []
+        },
+        {
+          "period": "2nd",
+          "time": "17:58",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#15",
+          "assists": []
+        },
+        {
+          "period": "3rd",
+          "time": "14:37",
+          "teamName": "COQUITLAM MHA U18 C4",
+          "scorerJersey": "#8",
+          "assists": []
+        },
+        {
+          "period": "SO",
+          "time": "00:00",
+          "teamName": "MERRITT MHA (4) U18 RECREATION #1",
+          "scorerJersey": "#6",
+          "assists": []
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "pool-a",
+      "name": "Pool A",
+      "teamIds": [
+        "178789",
+        "177893",
+        "178820",
+        "177857"
+      ]
+    },
+    {
+      "id": "pool-b",
+      "name": "Pool B",
+      "teamIds": [
+        "177912",
+        "177930",
+        "228526",
+        "177921"
+      ]
+    }
+  ],
+  "ruleSet": {
+    "id": "merritt-u18c-2026",
+    "name": "2026 Merritt U18 Rec Tournament Rules",
+    "division": "U18C",
+    "standingsMode": "competitive",
+    "points": {
+      "win": 2,
+      "tie": 1,
+      "loss": 0
+    },
+    "sportsmanship": {
+      "enabled": false,
+      "points": 1,
+      "maxPim": 12,
+      "disqualifyingPenalties": [
+        "Major",
+        "Misconduct",
+        "Game Misconduct",
+        "Gross Misconduct",
+        "Match"
+      ]
+    },
+    "mercyRule": {
+      "runningTimeLead": 6,
+      "resumeStopTimeLead": 5,
+      "minorStopMinutes": 2,
+      "minorRunningMinutes": 3
+    },
+    "goalAverage": {
+      "maxGoalDiffPerGame": 6
+    },
+    "tieBreakers": {
+      "twoTeam": [
+        "headToHead",
+        "mostWins",
+        "bestGoalAverage",
+        "fewestPim",
+        "coinToss"
+      ],
+      "multiTeam": [
+        "bestGoalAverage",
+        "fewestPim",
+        "coinToss"
+      ]
+    },
+    "playoffs": {
+      "topPerGroupAdvance": 1,
+      "semiFinalPairings": [
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "reseedAfterSemis": true,
+      "higherSeedIsHome": true,
+      "overtimeSummary": "5 min 4-on-4 sudden death → 3-shooter NHL shootout"
+    },
+    "periods": {
+      "warmupMinutes": 5,
+      "roundRobin": [
+        15,
+        20,
+        20
+      ],
+      "playoff": [
+        15,
+        20,
+        20
+      ]
+    }
+  },
+  "syncMeta": {
+    "source": "spordle-api",
+    "dataTier": "tier2-full",
+    "stale": false,
+    "lastError": null,
+    "daysScraped": 3
+  }
+}

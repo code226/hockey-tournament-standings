@@ -70,6 +70,18 @@ export const U15C_TOURNAMENT_RULES: TournamentRuleSet = {
   standingsMode: "competitive",
 };
 
+export const U18C_MERRITT_RULES: TournamentRuleSet = {
+  ...U18C_GOLD_CLASSIC_RULES,
+  id: "merritt-u18c-2026",
+  name: "2026 Merritt U18 Rec Tournament Rules",
+  division: "U18C",
+  standingsMode: "competitive",
+  sportsmanship: {
+    ...U18C_GOLD_CLASSIC_RULES.sportsmanship,
+    enabled: false,
+  },
+};
+
 export const CANDY_CANE_U9_RULES: TournamentRuleSet = {
   ...U18C_GOLD_CLASSIC_RULES,
   id: "candy-cane-u9-2026",
@@ -88,6 +100,9 @@ export function getRuleSetForSchedule(scheduleId: string): TournamentRuleSet {
   }
   if (scheduleId === "201544" || scheduleId === "204458") {
     return U15C_TOURNAMENT_RULES;
+  }
+  if (scheduleId === "203850") {
+    return U18C_MERRITT_RULES;
   }
   return U18C_GOLD_CLASSIC_RULES;
 }

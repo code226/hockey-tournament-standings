@@ -317,7 +317,53 @@ describe("Spordle API Scraper", () => {
           sp: 0, pts: 1, gf: 5, ga: 6, diff: -1, pim: 30, pimPerGp: "30:00",
         },
       ],
-      games: [],
+      games: [
+        {
+          id: "U18T5041-223572-177926",
+          spordleGameId: 1007200,
+          gameNumber: "U18T5041",
+          dateLabel: "Sun 15",
+          isoDate: "2026-11-15",
+          updatedAt: "2026-11-15T16:30:27.332Z",
+          timeLabel: "6:45 AM",
+          status: "final_ot",
+          statusRaw: "FINAL/OT",
+          venue: "Poirier Sport & Leisure Complex",
+          rink: "Rink 1 (Main)",
+          playoffLabel: "SEMI FINAL - 2nd vs. 3rd",
+          isPlayoff: true,
+          awayTeamId: "223572",
+          awayTeamName: "COQUITLAM MHA U18 C5",
+          awayLogoUrl: "https://cdn.example.com/coquitlam.png",
+          awayScore: 5,
+          homeTeamId: "177926",
+          homeTeamName: "BURNABY MHA U18 C2",
+          homeLogoUrl: "https://cdn.example.com/burnaby.jpg",
+          homeScore: 6,
+          homePlayerStats: [
+            {
+              playerId: "36657",
+              jerseyNumber: "17",
+              playerName: "Avyn Garcha",
+              goals: 1,
+              assists: 1,
+              points: 2,
+              pim: 0,
+            },
+          ],
+          awayPlayerStats: [
+            {
+              playerId: "35679",
+              jerseyNumber: "10",
+              playerName: "Brayden Stephen",
+              goals: 0,
+              assists: 0,
+              points: 0,
+              pim: 12,
+            },
+          ],
+        },
+      ],
       groups: [],
       ruleSet: (await import("@/lib/rules/presets")).U18C_GOLD_CLASSIC_RULES,
       syncMeta: {
@@ -348,6 +394,7 @@ describe("Spordle API Scraper", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(snapshot.games[0].homeTeamName).toBe("BURNABY MHA U18 C2");
     expect(snapshot.games[0].awayLogoUrl).toBe("https://cdn.example.com/coquitlam.png");
+    expect(snapshot.games[0].homePlayerStats?.[0]?.playerName).toBe("Avyn Garcha");
   });
 
   it("hydrates active-window games and maps isLive + score map", async () => {
@@ -366,6 +413,9 @@ describe("Spordle API Scraper", () => {
       const url = String(input);
       if (url.startsWith("https://api.play.spordle.com/api/games")) {
         return makeJsonResponse([liveGameListItem]);
+      }
+      if (url.endsWith("/api/sp/games/2000001/boxscore")) {
+        return makeJsonResponse({ goals: [], penalties: [], shootout: [] });
       }
       if (url.includes("/api/sp/games/2000001")) {
         return makeJsonResponse({
@@ -426,4 +476,126 @@ describe("Spordle API Scraper", () => {
       })
     ).rejects.toThrow(/schema validation failed/i);
   });
+
+  it("hydrates /boxscore player goals, assists, and official PIM parity across all penalty durations with graceful fallback", async () => {
+    const { mapSpordleGameBoxscore, resolveSpordlePenaltyMinutes } = await import(
+      "@/lib/scraper/spordle-api-scraper"
+    );
+
+    expect(resolveSpordlePenaltyMinutes({ name: "Minor", description: null })).toBe(2);
+    expect(resolveSpordlePenaltyMinutes({ name: "Double Minor", description: null })).toBe(4);
+    expect(resolveSpordlePenaltyMinutes({ name: "Major", description: "5 min" })).toBe(5);
+    expect(resolveSpordlePenaltyMinutes({ name: "Match", description: "5 min" })).toBe(5);
+    expect(resolveSpordlePenaltyMinutes({ name: "Misconduct", description: "10 min" })).toBe(10);
+    expect(resolveSpordlePenaltyMinutes({ name: "Game Misconduct", description: null })).toBe(10);
+    expect(resolveSpordlePenaltyMinutes({ name: "Gross Misconduct", description: null })).toBe(10);
+
+    const mapped = mapSpordleGameBoxscore(
+      {
+        gameNumber: "U18T5041",
+        teams: [],
+        shootout: [],
+        goals: [
+          {
+            gameTime: { period: "1", minutes: 5, seconds: 35, elapsedMinutes: 9, elapsedSeconds: 25 },
+            teamId: 177926,
+            participant: { participantId: 45976, number: 16, fullName: "QIHANG SUN" },
+            assists: [
+              { participantId: 45442, number: 10, fullName: "BRANDON AKIRA WONG" },
+              { participantId: 36657, number: 17, fullName: "AVYN GARCHA" },
+            ],
+          },
+          {
+            gameTime: { period: "OT", minutes: 3, seconds: 25, periodOT: 1, elapsedMinutes: 1, elapsedSeconds: 35 },
+            teamId: 177926,
+            participant: { participantId: 36657, number: 17, fullName: "AVYN GARCHA" },
+            assists: [{ participantId: 40525, number: 11, fullName: "NICO MALET VEALE" }],
+          },
+        ],
+        penalties: [
+          {
+            gameTime: { period: "1", minutes: 8, seconds: 4, elapsedMinutes: 6, elapsedSeconds: 56 },
+            teamId: 223572,
+            infraction: "Tripping",
+            duration: { name: "Minor", description: null },
+            participant: { participantId: 35679, number: 10, fullName: "BRAYDEN STEPHEN" },
+            isBenchPenalty: false,
+          },
+          {
+            gameTime: { period: "OT", minutes: 3, seconds: 25, periodOT: 1, elapsedMinutes: 1, elapsedSeconds: 35 },
+            teamId: 223572,
+            infraction: "Unsportsmanlike Conduct",
+            duration: { name: "Misconduct", description: "10 min" },
+            participant: { participantId: 35679, number: 10, fullName: "BRAYDEN STEPHEN" },
+            isBenchPenalty: false,
+          },
+          {
+            gameTime: { period: "2", minutes: 10, seconds: 0, elapsedMinutes: 10, elapsedSeconds: 0 },
+            teamId: 223572,
+            infraction: "Too Many Players",
+            duration: { name: "Minor", description: null },
+            participant: null,
+            isBenchPenalty: true,
+          },
+        ],
+      },
+      "177926",
+      "223572",
+      { homeTeamName: "BURNABY MHA U18 C2", awayTeamName: "COQUITLAM MHA U18 C5" }
+    );
+
+    expect(mapped.homePlayerStats?.[0]).toMatchObject({
+      playerId: "36657",
+      jerseyNumber: "17",
+      playerName: "Avyn Garcha",
+      goals: 1,
+      assists: 1,
+      points: 2,
+      pim: 0,
+    });
+    expect(mapped.awayPlayerStats?.[0]).toMatchObject({
+      playerId: "35679",
+      jerseyNumber: "10",
+      playerName: "Brayden Stephen",
+      pim: 12,
+    });
+    expect(mapped.awayPlayerStats?.[0]?.penalties).toHaveLength(2);
+    expect(mapped.awayPlayerStats?.[1]).toMatchObject({
+      isBench: true,
+      playerName: "Team Bench",
+      pim: 2,
+    });
+    expect(mapped.periodScores).toEqual([
+      { period: "1", home: 1, away: 0 },
+      { period: "2", home: 0, away: 0 },
+      { period: "3", home: 0, away: 0 },
+      { period: "OT", home: 1, away: 0 },
+    ]);
+    expect(mapped.scoring).toHaveLength(2);
+
+    // Non-fatal fallback when /boxscore returns 404
+    const fallbackFetch = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.startsWith("https://api.play.spordle.com/api/games")) {
+        return makeJsonResponse([SAMPLE_U18T5041_LIST]);
+      }
+      if (url.endsWith("/boxscore")) {
+        return makeJsonResponse({ error: "not found" }, 404);
+      }
+      if (url.includes("/api/sp/games/1007200")) {
+        return makeJsonResponse(SAMPLE_DETAIL_1007200);
+      }
+      return makeJsonResponse({}, 404);
+    });
+
+    const fallbackSnap = await scrapeSpordleSchedule("202755", {
+      apiKey: "test-api-key",
+      pubApiKey: "test-pub-key",
+      fetchImpl: fallbackFetch as unknown as typeof fetch,
+    });
+    expect(fallbackSnap.games).toHaveLength(1);
+    expect(fallbackSnap.games[0].homePlayerStats).toBeUndefined();
+    expect(fallbackSnap.games[0].awayPlayerStats).toBeUndefined();
+  });
 });
+

@@ -1,6 +1,7 @@
 import {
   U15C_TOURNAMENT_RULES,
   U18C_GOLD_CLASSIC_RULES,
+  U18C_MERRITT_RULES,
 } from "@/lib/rules/presets";
 import type { SupportedTournamentConfig } from "@/lib/types";
 
@@ -72,6 +73,26 @@ export const SUPPORTED_TOURNAMENTS: SupportedTournamentConfig[] = [
     name: "Pirates Cup Tournament - U15 C",
     ruleSet: U15C_TOURNAMENT_RULES,
     groupNames: ["Group A", "Group B"],
+    pollingIntervalSeconds: DEFAULT_POLLING_INTERVAL_SECONDS,
+    enabled: true,
+  },
+  {
+    scheduleId: "203850",
+    sourceUrl: buildPcahaScheduleUrl("203850"),
+    name: "Merritt U18 Rec Tournament",
+    ruleSet: U18C_MERRITT_RULES,
+    explicitGroups: [
+      {
+        id: "pool-a",
+        name: "Pool A",
+        teamIds: ["178789", "177893", "178820", "177857"],
+      },
+      {
+        id: "pool-b",
+        name: "Pool B",
+        teamIds: ["177912", "177930", "228526", "177921"],
+      },
+    ],
     pollingIntervalSeconds: DEFAULT_POLLING_INTERVAL_SECONDS,
     enabled: true,
   },

@@ -158,6 +158,8 @@ export function projectSnapshotAsOfDate(
         scoring: undefined,
         homePenalties: undefined,
         awayPenalties: undefined,
+        homePlayerStats: undefined,
+        awayPlayerStats: undefined,
       };
     }
 

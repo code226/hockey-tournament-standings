@@ -248,4 +248,44 @@ describe("Date Replay & Backtesting Engine (Gold Classic 202755)", () => {
     expect(audit.pointsFormula).not.toContain("SP");
     expect(audit.games.every((g) => g.spNote === "Excluded")).toBe(true);
   });
+
+  it("masks homePlayerStats and awayPlayerStats on games after the replay cutoff date", () => {
+    const snap = loadGoldClassic();
+    const days = extractTournamentDays(snap.games);
+    const friKey = days.find((d) => d.label === "Fri 13")!.key;
+
+    const snapWithPlayerStats: TournamentSnapshot = {
+      ...snap,
+      games: snap.games.map((g) => ({
+        ...g,
+        homePlayerStats: [
+          { jerseyNumber: "10", playerName: "Sample Home", goals: 1, assists: 0, points: 1, pim: 0 },
+        ],
+        awayPlayerStats: [
+          { jerseyNumber: "12", playerName: "Sample Away", goals: 0, assists: 1, points: 1, pim: 2 },
+        ],
+      })),
+    };
+
+    const proj = projectSnapshotAsOfDate(snapWithPlayerStats, friKey, "prorated");
+    const maskedFuture = proj.snapshot.games.filter(
+      (g) => g.dateLabel === "Sat 14" || g.dateLabel === "Sun 15"
+    );
+    expect(maskedFuture.length).toBeGreaterThan(0);
+    expect(
+      maskedFuture.every(
+        (g) => g.homePlayerStats === undefined && g.awayPlayerStats === undefined
+      )
+    ).toBe(true);
+
+    const retainedPast = proj.snapshot.games.filter(
+      (g) => g.dateLabel === "Wed 11" || g.dateLabel === "Thu 12" || g.dateLabel === "Fri 13"
+    );
+    expect(
+      retainedPast.every(
+        (g) => (g.homePlayerStats?.length ?? 0) === 1 && (g.awayPlayerStats?.length ?? 0) === 1
+      )
+    ).toBe(true);
+  });
 });
+
