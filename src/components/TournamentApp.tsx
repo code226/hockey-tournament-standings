@@ -1063,7 +1063,7 @@ export function TournamentApp({
           <GamePlayerStatsSection game={game} isMaterial={isMaterial} />
         )}
 
-        {/* Scoring Log (Tier 2 jersey numbers) */}
+        {/* Scoring Log (scorer & assists shown only under ?debug=99) */}
         {game.scoring && game.scoring.length > 0 && (
           <>
             <div className="text-[13px] font-semibold text-[#6b6b64] -mb-1.5 pl-0.5">
@@ -1082,12 +1082,19 @@ export function TournamentApp({
                   <span className="text-xs text-[#707069] w-20 shrink-0 tabular-nums">
                     {ev.period} · {ev.time}
                   </span>
-                  <span className="font-semibold flex-1">
-                    {ev.teamName} {ev.scorerJersey}
+                  <span className="font-semibold flex-1 truncate">
+                    {shortenTeamName(ev.teamName)}
+                    {playerStatsDebugEnabled && ev.scorerJersey
+                      ? ` ${ev.scorerJersey}`
+                      : ""}
                   </span>
-                  <span className="text-xs text-[#707069] tabular-nums">
-                    {ev.assists.length > 0 ? ev.assists.join(", ") : "Unassisted"}
-                  </span>
+                  {playerStatsDebugEnabled && (
+                    <span className="text-xs text-[#707069] tabular-nums shrink-0">
+                      {ev.assists.length > 0
+                        ? ev.assists.join(", ")
+                        : "Unassisted"}
+                    </span>
+                  )}
                 </div>
               ))}
             </div>
