@@ -13,6 +13,7 @@ import {
 } from "@/lib/config/tournaments";
 import { inferCrossPoolPlayoffGames } from "@/lib/engine/standings";
 import { scrapeSpordleSchedule } from "@/lib/scraper/spordle-api-scraper";
+import type { OnboardingTeamOption } from "@/lib/preferences/user-preferences";
 import {
   getStorageAdapter,
   readBundledSnapshotSeed,
@@ -174,15 +175,62 @@ export async function saveTournamentOverrides(
   await adapter.setOverrides(scheduleId, overrides);
 }
 
-export async function listAvailableTournaments(): Promise<TournamentSummary[]> {
+export function extractOnboardingTeamsFromSnapshot(
+  snapshot: TournamentSnapshot
+): OnboardingTeamOption[] {
+  const byId = new Map(snapshot.teams.map((t) => [t.teamId, t]));
+  const options: OnboardingTeamOption[] = [];
+  const seen = new Set<string>();
+
+  for (const group of snapshot.groups) {
+    const groupTeams = group.teamIds
+      .map((id) => byId.get(id))
+      .filter((t): t is NonNullable<typeof t> => Boolean(t))
+      .sort((a, b) => a.teamName.localeCompare(b.teamName));
+
+    for (const team of groupTeams) {
+      if (seen.has(team.teamId)) continue;
+      seen.add(team.teamId);
+      options.push({
+        teamId: team.teamId,
+        teamName: team.teamName,
+        groupId: group.id,
+        groupName: group.name,
+      });
+    }
+  }
+
+  // Fallback if any teams are outside groups
+  const remaining = snapshot.teams
+    .filter((t) => !seen.has(t.teamId))
+    .sort((a, b) => a.teamName.localeCompare(b.teamName));
+  for (const team of remaining) {
+    options.push({
+      teamId: team.teamId,
+      teamName: team.teamName,
+      groupId: snapshot.groups[0]?.id ?? "all",
+      groupName: snapshot.groups[0]?.name ?? "All Teams",
+    });
+  }
+
+  return options;
+}
+
+export async function listAvailableTournamentsWithOnboardingTeams(): Promise<{
+  tournaments: TournamentSummary[];
+  onboardingTeamsBySchedule: Record<string, OnboardingTeamOption[]>;
+}> {
   const configured = getSupportedTournaments();
   const snapshots = await Promise.all(
     configured.map((config) => loadTournamentSnapshot(config.scheduleId))
   );
 
-  return configured.map((config, idx) => {
+  const onboardingTeamsBySchedule: Record<string, OnboardingTeamOption[]> = {};
+  const tournaments: TournamentSummary[] = configured.map((config, idx) => {
     const snap = snapshots[idx];
     if (snap) {
+      onboardingTeamsBySchedule[snap.scheduleId] =
+        extractOnboardingTeamsFromSnapshot(snap);
       return {
         scheduleId: snap.scheduleId,
         title: snap.title,
@@ -196,6 +244,7 @@ export async function listAvailableTournaments(): Promise<TournamentSummary[]> {
         scrapedAt: snap.scrapedAt,
       };
     }
+    onboardingTeamsBySchedule[config.scheduleId] = [];
     const logo = resolveTournamentLogo(config.scheduleId, config.name);
     return {
       scheduleId: config.scheduleId,
@@ -210,6 +259,13 @@ export async function listAvailableTournaments(): Promise<TournamentSummary[]> {
       scrapedAt: "",
     };
   });
+
+  return { tournaments, onboardingTeamsBySchedule };
+}
+
+export async function listAvailableTournaments(): Promise<TournamentSummary[]> {
+  const { tournaments } = await listAvailableTournamentsWithOnboardingTeams();
+  return tournaments;
 }
 
 export interface SyncOptions {
