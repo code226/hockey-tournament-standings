@@ -13,14 +13,18 @@ import {
   computeAllGroupStandings,
   computeLastGameScenarios,
   computeLiveRankProjection,
-  formatOrdinal,
   isGameCompleted,
 } from "@/lib/engine/standings";
+import {
+  hasTournamentStarted,
+  resolveMyTeamBannerState,
+} from "@/lib/engine/team-banner";
 import {
   DebugDateReplayBar,
   TeamCalculationAuditModal,
 } from "@/components/DebugDateReplayBar";
 import { GamePlayerStatsSection } from "@/components/GamePlayerStatsSection";
+import { MyTeamHeroBanner } from "@/components/MyTeamHeroBanner";
 import { PlayerStatsView } from "@/components/PlayerStatsView";
 import { TournamentLogo } from "@/components/TournamentLogo";
 import type { TournamentSummary } from "@/lib/store/tournament-store";
@@ -744,13 +748,6 @@ export function TournamentApp({
     return pinnedTeamGames[pinnedTeamGames.length - 1] ?? null;
   }, [pinnedLiveGame, pinnedTeamGames]);
 
-  const pinnedLastCompletedGame = useMemo(() => {
-    const finals = pinnedTeamGames.filter(
-      (g) => isGameCompleted(g) && g.id !== pinnedFeaturedGame?.id
-    );
-    return finals[finals.length - 1] ?? null;
-  }, [pinnedTeamGames, pinnedFeaturedGame]);
-
   const liveProjection = useMemo(() => {
     if (!pinnedTeamRow || !pinnedGroup) return null;
     return computeLiveRankProjection(
@@ -761,6 +758,39 @@ export function TournamentApp({
       snapshot.ruleSet
     );
   }, [pinnedTeamRow, pinnedGroup, snapshot]);
+
+  const spEnabled = snapshot.ruleSet.sportsmanship.enabled;
+
+  const tournamentStarted = useMemo(
+    () => hasTournamentStarted(snapshot.games),
+    [snapshot.games]
+  );
+
+  const myTeamBannerState = useMemo(() => {
+    if (!pinnedTeamRow) return null;
+    return resolveMyTeamBannerState({
+      teamRow: pinnedTeamRow,
+      group: pinnedGroup,
+      games: snapshot.games,
+      spEnabled,
+      liveProjection,
+    });
+  }, [pinnedTeamRow, pinnedGroup, snapshot.games, spEnabled, liveProjection]);
+
+  const bannerPlayoffGameId =
+    myTeamBannerState?.kind === "playoff-score"
+      ? myTeamBannerState.game.id
+      : null;
+
+  const pinnedLastCompletedGame = useMemo(() => {
+    const finals = pinnedTeamGames.filter(
+      (g) =>
+        isGameCompleted(g) &&
+        g.id !== pinnedFeaturedGame?.id &&
+        g.id !== bannerPlayoffGameId
+    );
+    return finals[finals.length - 1] ?? null;
+  }, [pinnedTeamGames, pinnedFeaturedGame, bannerPlayoffGameId]);
 
   const scenarioBlock = useMemo(() => {
     if (!pinnedTeamRow || !pinnedGroup) {
@@ -796,7 +826,6 @@ export function TournamentApp({
   );
 
   const updatedTimeLabel = formatShortTime(snapshot.scrapedAt);
-  const spEnabled = snapshot.ruleSet.sportsmanship.enabled;
   const rulesFootnote = spEnabled
     ? `Win ${snapshot.ruleSet.points.win}, tie ${snapshot.ruleSet.points.tie}, loss ${snapshot.ruleSet.points.loss}, plus ${snapshot.ruleSet.sportsmanship.points} sportsmanship point (SP). PTS includes SP. Goal avg is goals for ÷ (for + against), with a +${snapshot.ruleSet.goalAverage.maxGoalDiffPerGame} cap per game.`
     : `Win ${snapshot.ruleSet.points.win}, tie ${snapshot.ruleSet.points.tie}, loss ${snapshot.ruleSet.points.loss}. Sportsmanship points excluded. Goal avg is goals for ÷ (for + against), with a +${snapshot.ruleSet.goalAverage.maxGoalDiffPerGame} cap per game.`;
@@ -1409,63 +1438,17 @@ export function TournamentApp({
         <main className="w-full max-w-[1360px] mx-auto px-8 py-8 grid grid-cols-1 lg:grid-cols-[400px_1fr] gap-7 items-start">
           {/* Left Column: Hero Rank + Scenarios + Playoff Bracket */}
           <div className="flex flex-col gap-5">
-            {/* Black Hero Rank Card */}
-            {pinnedTeamRow && (
-              <div className="bg-black text-white rounded-[20px] p-6">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13.5px] text-[#b5b5ae] font-medium truncate">
-                    {shortenTeamName(pinnedTeamRow.teamName)} · current rank
-                  </span>
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    {debugEnabled && (
-                      <button
-                        type="button"
-                        onClick={() => setAuditTeamId(pinnedTeamRow.teamId)}
-                        className="text-xs font-bold px-2 py-0.5 rounded bg-white/15 text-[#ffce29] hover:bg-white/25 cursor-pointer"
-                      >
-                        Audit math
-                      </button>
-                    )}
-                    <button
-                      onClick={() => setShowTeamPicker(true)}
-                      className="text-xs font-semibold text-[#f5e236] hover:underline cursor-pointer"
-                    >
-                      Change team
-                    </button>
-                  </div>
-                </div>
-                <div className="font-display text-[64px] font-bold leading-[1.04] mt-1.5 mb-4 tracking-tight tabular-nums">
-                  {formatOrdinal(pinnedTeamRow.rank)}
-                </div>
-                <div className="grid grid-cols-3 gap-3 mb-4">
-                  <div>
-                    <div className="text-[13px] text-[#a8a8a0]">Points</div>
-                    <div className="text-[22px] font-bold tabular-nums">
-                      {pinnedTeamRow.pts}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[13px] text-[#a8a8a0]">Record</div>
-                    <div className="text-[22px] font-bold tabular-nums">
-                      {pinnedTeamRow.w}–{pinnedTeamRow.l}–{pinnedTeamRow.t}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[13px] text-[#a8a8a0]">Goal avg</div>
-                    <div className="text-[22px] font-bold tabular-nums">
-                      {pinnedTeamRow.goalAvgFormatted}
-                    </div>
-                  </div>
-                </div>
-                <p className="text-[13.5px] text-[#c6c6bf] leading-snug">
-                  {liveProjection ??
-                    (pinnedTeamRow.clinched
-                      ? `${shortenTeamName(pinnedTeamRow.teamName)} won ${pinnedGroup?.name} and advanced to the semi-finals.`
-                      : spEnabled
-                        ? `${pinnedGroup?.name} · ${pinnedTeamRow.sp} SP · ${pinnedTeamRow.pim} PIM`
-                        : `${pinnedGroup?.name} · ${pinnedTeamRow.pim} PIM`)}
-                </p>
-              </div>
+            {/* Black Hero Banner (Playoff Score / Not Started / In Progress / Current Rank) */}
+            {pinnedTeamRow && myTeamBannerState && (
+              <MyTeamHeroBanner
+                bannerState={myTeamBannerState}
+                teamRow={pinnedTeamRow}
+                variant="web"
+                debugEnabled={debugEnabled}
+                onAuditTeam={setAuditTeamId}
+                onSelectGame={setSelectedGameId}
+                onChangeTeam={() => setShowTeamPicker(true)}
+              />
             )}
 
             {/* What the last game means / Round robin summary */}
@@ -1562,6 +1545,14 @@ export function TournamentApp({
                     <h1 className="font-display text-[23px] font-bold tracking-tight">
                       {activeGroupStandings.groupName} standings
                     </h1>
+                    {!tournamentStarted && (
+                      <span
+                        data-testid="standings-not-started-badge"
+                        className="inline-flex items-center bg-[#e5e5de] text-[#333] text-xs font-bold px-2.5 py-0.5 rounded-full"
+                      >
+                        Not started
+                      </span>
+                    )}
                     {activeGroupStandings.clinchedMessage && (
                       <span className="text-sm font-bold text-[#0e6396]">
                         {activeGroupStandings.clinchedMessage.replace(
@@ -1645,7 +1636,11 @@ export function TournamentApp({
                           >
                             <td className="pl-4 py-3.5 text-center text-[15px]">
                               <div className="inline-flex items-center gap-1">
-                                <span>{r.rank}</span>
+                                <span>
+                                  {activeGroupStandings.roundRobinGamesCompleted === 0
+                                    ? "—"
+                                    : r.rank}
+                                </span>
                                 {delta && delta.rankDelta !== 0 && (
                                   <span
                                     className={`text-[11px] font-bold ${
@@ -1730,10 +1725,17 @@ export function TournamentApp({
 
             {/* Group Games Card */}
             <section className="bg-[#f5f5f0] rounded-[20px] overflow-hidden">
-              <div className="px-6 pt-5 pb-3 flex items-baseline justify-between">
-                <h2 className="font-display text-[23px] font-bold tracking-tight">
-                  {activeGroup?.name ?? "Tournament"} games
-                </h2>
+              <div className="px-6 pt-5 pb-3 flex items-baseline justify-between gap-2">
+                <div className="flex items-baseline gap-2.5">
+                  <h2 className="font-display text-[23px] font-bold tracking-tight">
+                    {activeGroup?.name ?? "Tournament"} games
+                  </h2>
+                  {!tournamentStarted && activeGroupGames.length > 0 && (
+                    <span className="inline-flex items-center bg-[#e5e5de] text-[#333] text-xs font-bold px-2.5 py-0.5 rounded-full">
+                      Not started
+                    </span>
+                  )}
+                </div>
                 <span className="text-xs text-[#707069]">
                   Click any game for details
                 </span>
@@ -2025,64 +2027,21 @@ export function TournamentApp({
                     </button>
                   </div>
 
-                  {/* Pure Black Hero Rank Card */}
-                  {pinnedTeamRow && (
-                    <div
-                      className={`bg-black text-white p-[18px] ${
-                        isMaterial ? "rounded-[22px]" : "rounded-[18px]"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="text-[13px] text-[#b5b5ae] font-medium">
-                          Current rank
-                        </div>
-                        {debugEnabled && (
-                          <button
-                            type="button"
-                            onClick={() => setAuditTeamId(pinnedTeamRow.teamId)}
-                            className="text-[11px] font-bold px-2 py-0.5 rounded bg-white/15 text-[#ffce29] cursor-pointer"
-                          >
-                            Audit math
-                          </button>
-                        )}
-                      </div>
-                      <div className="font-display text-[56px] font-bold leading-[1.04] mt-1 mb-3.5 tracking-tight tabular-nums">
-                        {formatOrdinal(pinnedTeamRow.rank)}
-                      </div>
-                      <div className="grid grid-cols-3 gap-2 mb-3.5">
-                        <div>
-                          <div className="text-xs text-[#a8a8a0]">Points</div>
-                          <div className="text-[20px] font-bold tabular-nums">
-                            {pinnedTeamRow.pts}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-xs text-[#a8a8a0]">Record</div>
-                          <div className="text-[20px] font-bold tabular-nums">
-                            {pinnedTeamRow.w}–{pinnedTeamRow.l}–
-                            {pinnedTeamRow.t}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-xs text-[#a8a8a0]">Goal avg</div>
-                          <div className="text-[20px] font-bold tabular-nums">
-                            {pinnedTeamRow.goalAvgFormatted}
-                          </div>
-                        </div>
-                      </div>
-                      <p className="text-[12.5px] text-[#c6c6bf] leading-snug">
-                        {liveProjection ??
-                          (pinnedTeamRow.clinched
-                            ? `${shortenTeamName(pinnedTeamRow.teamName)} have clinched ${pinnedGroup?.name} and advance to the semi-finals.`
-                            : spEnabled
-                              ? `${pinnedGroup?.name} · ${pinnedTeamRow.sp} SP earned · ${pinnedTeamRow.pim} PIM`
-                              : `${pinnedGroup?.name} · ${pinnedTeamRow.pim} PIM`)}
-                      </p>
-                    </div>
+                  {/* Pure Black Hero Banner (Playoff Score / Not Started / In Progress / Current Rank) */}
+                  {pinnedTeamRow && myTeamBannerState && (
+                    <MyTeamHeroBanner
+                      bannerState={myTeamBannerState}
+                      teamRow={pinnedTeamRow}
+                      variant={isMaterial ? "material3" : "ios"}
+                      debugEnabled={debugEnabled}
+                      onAuditTeam={setAuditTeamId}
+                      onSelectGame={setSelectedGameId}
+                    />
                   )}
 
-                  {/* Live or Featured Game Card */}
-                  {pinnedFeaturedGame && (
+                  {/* Live or Featured Game Card (deduplicated when black banner already displays this playoff game) */}
+                  {pinnedFeaturedGame &&
+                    pinnedFeaturedGame.id !== bannerPlayoffGameId && (
                     <button
                       onClick={() => setSelectedGameId(pinnedFeaturedGame.id)}
                       className={`${cardBg} p-4 text-left w-full cursor-pointer`}
@@ -2196,9 +2155,19 @@ export function TournamentApp({
               {activeTab === "standings" && activeGroupStandings && (
                 <>
                   <div className="flex items-center justify-between gap-2">
-                    <h1 className="font-display text-[30px] font-bold leading-tight tracking-tight">
-                      Standings
-                    </h1>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <h1 className="font-display text-[30px] font-bold leading-tight tracking-tight">
+                        Standings
+                      </h1>
+                      {!tournamentStarted && (
+                        <span
+                          data-testid="standings-not-started-badge"
+                          className="inline-flex items-center bg-[#e5e5de] text-[#333] text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0"
+                        >
+                          Not started
+                        </span>
+                      )}
+                    </div>
                     {isMaterial ? (
                       <button
                         type="button"
@@ -2354,7 +2323,11 @@ export function TournamentApp({
                               } ${isPinned ? "bg-[#fbf89b]" : ""}`}
                             >
                               <td className="pl-2 py-3 text-center text-[14.5px]">
-                                <div>{r.rank}</div>
+                                <div>
+                                  {activeGroupStandings.roundRobinGamesCompleted === 0
+                                    ? "—"
+                                    : r.rank}
+                                </div>
                                 {delta && delta.rankDelta !== 0 && (
                                   <div
                                     className={`text-[10px] font-bold leading-none ${
@@ -2459,7 +2432,9 @@ export function TournamentApp({
                               } ${isPinned ? "bg-[#fbf89b]" : ""}`}
                             >
                               <td className="pl-2 py-3 text-center text-[14.5px]">
-                                {r.rank}
+                                {activeGroupStandings.roundRobinGamesCompleted === 0
+                                  ? "—"
+                                  : r.rank}
                               </td>
                               <td className="py-3 pl-1.5 pr-1 text-[14px] leading-tight">
                                 <div>{shortenTeamName(r.teamName)}</div>
@@ -2491,10 +2466,17 @@ export function TournamentApp({
               {/* ---- TAB 3: GAMES ---- */}
               {activeTab === "games" && (
                 <>
-                  <div className="flex items-baseline justify-between">
-                    <h1 className="font-display text-[30px] font-bold leading-tight tracking-tight">
-                      Games
-                    </h1>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <h1 className="font-display text-[30px] font-bold leading-tight tracking-tight">
+                        Games
+                      </h1>
+                      {!tournamentStarted && snapshot.games.length > 0 && (
+                        <span className="inline-flex items-center bg-[#e5e5de] text-[#333] text-[11px] font-bold px-2 py-0.5 rounded-full">
+                          Not started
+                        </span>
+                      )}
+                    </div>
                     <button
                       onClick={handleLiveSync}
                       disabled={isSyncing}
