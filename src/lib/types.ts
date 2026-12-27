@@ -178,6 +178,31 @@ export interface TournamentGroup {
   teamIds: string[];
 }
 
+export type TournamentLifecycleStatus =
+  | "upcoming"
+  | "in-progress"
+  | "completed"
+  | "unknown";
+
+export interface TournamentPollingPolicy {
+  /** True when at least one supported tournament is currently in progress. */
+  hasLiveTournament: boolean;
+  /** True when the requested/current tournament itself is currently in progress. */
+  isTournamentLive: boolean;
+  /** Lifecycle status of the requested/current tournament. */
+  tournamentStatus: TournamentLifecycleStatus;
+  /** Schedule IDs of all supported tournaments currently in progress. */
+  liveScheduleIds: string[];
+  /** True when automatic backend Spordle scraping is active. */
+  scrapingActive: boolean;
+  /** Backend Spordle scrape cadence in seconds (300s when live, null when stopped). */
+  scrapeIntervalSeconds: number | null;
+  /** Frontend query cadence in seconds (60s when live, 86400s when idle). */
+  frontendPollIntervalSeconds: number;
+  /** Earliest ISO timestamp when an upcoming supported tournament begins, if any. */
+  nextTournamentStartAt: string | null;
+}
+
 export interface SupportedTournamentConfig {
   scheduleId: string;
   sourceUrl: string;
@@ -185,6 +210,9 @@ export interface SupportedTournamentConfig {
   ruleSet: TournamentRuleSet;
   groupNames?: string[];
   explicitGroups?: TournamentGroup[];
+  startDate?: string;
+  endDate?: string;
+  timeZone?: string;
   pollingIntervalSeconds: number;
   enabled: boolean;
   isDefault?: boolean;
@@ -197,6 +225,9 @@ export interface TournamentSnapshot {
   title: string;
   seasonLabel: string;
   dateRangeLabel: string;
+  startDate?: string;
+  endDate?: string;
+  timeZone?: string;
   sourceUrl: string;
   logoUrl?: string;
   logoAlt?: string;

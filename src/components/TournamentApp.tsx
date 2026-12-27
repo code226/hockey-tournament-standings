@@ -42,6 +42,8 @@ import {
   writeSelectedTournamentPreference,
   type OnboardingTeamOption,
 } from "@/lib/preferences/user-preferences";
+import { IDLE_FRONTEND_POLL_INTERVAL_SECONDS } from "@/lib/config/tournaments";
+import { computeNextClientPollDelayMs } from "@/lib/schedules/tournament-activity";
 import type { TournamentSummary } from "@/lib/store/tournament-store";
 import type {
   ComputedGroupStandings,
@@ -51,6 +53,7 @@ import type {
   ScrapedGame,
   SpBacktestMode,
   TeamDayDelta,
+  TournamentPollingPolicy,
   TournamentSnapshot,
 } from "@/lib/types";
 
@@ -58,6 +61,7 @@ interface TournamentPayload {
   snapshot: TournamentSnapshot;
   groupStandings: ComputedGroupStandings[];
   playoffBracket: PlayoffBracketMatchup[];
+  polling?: TournamentPollingPolicy;
 }
 
 interface TournamentAppProps {
@@ -306,6 +310,7 @@ export function TournamentApp({
   >({});
 
   const etagRef = useRef<string | null>(null);
+  const lastPollAtRef = useRef<number>(Date.now());
 
   const includeSportsmanship =
     spRuleBySchedule[payload.snapshot.scheduleId] ??
@@ -373,8 +378,12 @@ export function TournamentApp({
           headers["If-None-Match"] = etagRef.current;
         }
         const res = await fetch(`/api/tournaments/${scheduleId}`, { headers });
-        if (res.status === 304) return null;
+        if (res.status === 304) {
+          lastPollAtRef.current = Date.now();
+          return null;
+        }
         if (!res.ok) return null;
+        lastPollAtRef.current = Date.now();
         const newEtag = res.headers.get("etag");
         if (newEtag) etagRef.current = newEtag;
         const data = (await res.json()) as TournamentPayload;
@@ -691,20 +700,105 @@ export function TournamentApp({
     await fetchTournament(scheduleId, false);
   };
 
-  // Automatic 60-second polling interval (paused during initial setup)
+  const activePollingPolicy: TournamentPollingPolicy = useMemo(() => {
+    const p = payload.polling;
+    return {
+      hasLiveTournament: p?.hasLiveTournament ?? false,
+      isTournamentLive: p?.isTournamentLive ?? false,
+      tournamentStatus: p?.tournamentStatus ?? "unknown",
+      liveScheduleIds: p?.liveScheduleIds ?? [],
+      scrapingActive: p?.scrapingActive ?? false,
+      scrapeIntervalSeconds: p?.scrapeIntervalSeconds ?? null,
+      frontendPollIntervalSeconds:
+        p?.frontendPollIntervalSeconds ?? IDLE_FRONTEND_POLL_INTERVAL_SECONDS,
+      nextTournamentStartAt: p?.nextTournamentStartAt ?? null,
+    };
+  }, [
+    payload.polling?.hasLiveTournament,
+    payload.polling?.isTournamentLive,
+    payload.polling?.tournamentStatus,
+    payload.polling?.scrapingActive,
+    payload.polling?.scrapeIntervalSeconds,
+    payload.polling?.frontendPollIntervalSeconds,
+    payload.polling?.nextTournamentStartAt,
+    payload.polling?.liveScheduleIds?.join(","),
+  ]);
+
+  // Adaptive frontend polling: every 1 minute while a supported tournament is live,
+  // reduced to once a day when no live tournament is in progress (paused during onboarding).
   useEffect(() => {
     if (showOnboarding) return;
-    const intervalMs =
-      Math.max(15, payload.snapshot.pollingIntervalSeconds || 60) * 1000;
-    const timer = window.setInterval(() => {
-      if (navigator.onLine) {
-        fetchTournament(selectedScheduleId, true);
+    let cancelled = false;
+    let timerId: number | null = null;
+
+    const clearTimer = () => {
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+        timerId = null;
       }
-    }, intervalMs);
-    return () => window.clearInterval(timer);
+    };
+
+    const scheduleNext = () => {
+      clearTimer();
+      if (cancelled) return;
+      const delayMs = computeNextClientPollDelayMs(
+        activePollingPolicy,
+        Date.now()
+      );
+      timerId = window.setTimeout(async () => {
+        if (cancelled) return;
+        if (navigator.onLine && !document.hidden) {
+          await fetchTournament(selectedScheduleId, true);
+        }
+        scheduleNext();
+      }, delayMs);
+    };
+
+    const maybePollOnResume = async () => {
+      if (cancelled || !navigator.onLine || document.hidden) return;
+      const now = Date.now();
+      const baseIntervalMs =
+        Math.max(15, activePollingPolicy.frontendPollIntervalSeconds) * 1000;
+      const nextStartMs = activePollingPolicy.nextTournamentStartAt
+        ? Date.parse(activePollingPolicy.nextTournamentStartAt)
+        : NaN;
+      const crossedScheduledStart =
+        !activePollingPolicy.hasLiveTournament &&
+        !Number.isNaN(nextStartMs) &&
+        now >= nextStartMs &&
+        lastPollAtRef.current < nextStartMs;
+
+      if (
+        now - lastPollAtRef.current >= baseIntervalMs ||
+        crossedScheduledStart
+      ) {
+        await fetchTournament(selectedScheduleId, true);
+        scheduleNext();
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (!document.hidden) {
+        void maybePollOnResume();
+      }
+    };
+    const onOnline = () => {
+      void maybePollOnResume();
+    };
+
+    scheduleNext();
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("online", onOnline);
+
+    return () => {
+      cancelled = true;
+      clearTimer();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("online", onOnline);
+    };
   }, [
+    activePollingPolicy,
     fetchTournament,
-    payload.snapshot.pollingIntervalSeconds,
     selectedScheduleId,
     showOnboarding,
   ]);
@@ -727,11 +821,13 @@ export function TournamentApp({
       const data = (await res.json()) as TournamentPayload & {
         skippedDueToCooldown?: boolean;
       };
-      setPayload({
+      lastPollAtRef.current = Date.now();
+      setPayload((prev) => ({
         snapshot: data.snapshot,
         groupStandings: data.groupStandings,
         playoffBracket: data.playoffBracket,
-      });
+        polling: data.polling ?? prev.polling,
+      }));
       setSyncNotice(
         data.skippedDueToCooldown
           ? "Already synced recently"
@@ -1476,14 +1572,29 @@ export function TournamentApp({
             <button
               onClick={handleLiveSync}
               disabled={isSyncing}
-              title="Click to scrape latest public PCAHA schedule now"
+              data-polling-mode={
+                activePollingPolicy.hasLiveTournament ? "live" : "daily"
+              }
+              title={
+                activePollingPolicy.hasLiveTournament
+                  ? "Live tournament in progress — scraping Spordle every 5m, refreshing every 1m. Click to sync now."
+                  : "No live tournament in progress — Spordle auto-scraping paused, refreshing once a day. Click to sync manually."
+              }
               className="inline-flex items-center gap-2 hover:text-white transition whitespace-nowrap cursor-pointer"
             >
-              <span className="w-2 h-2 rounded-full bg-[#f5e236] shrink-0" />
+              <span
+                className={`w-2 h-2 rounded-full shrink-0 ${
+                  activePollingPolicy.hasLiveTournament
+                    ? "bg-[#f5e236]"
+                    : "bg-[#6f6f68]"
+                }`}
+              />
               <span suppressHydrationWarning>
                 {isSyncing
                   ? "Syncing PCAHA…"
-                  : `Updated ${updatedTimeLabel} · ${snapshot.pollingIntervalSeconds}s`}
+                  : activePollingPolicy.hasLiveTournament
+                    ? `Updated ${updatedTimeLabel} · Live 1m`
+                    : `Updated ${updatedTimeLabel} · Daily`}
               </span>
             </button>
 
@@ -2077,8 +2188,25 @@ export function TournamentApp({
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0 text-[13px] text-[#6f6f68]">
-                  <span className="inline-flex items-center gap-1.5" suppressHydrationWarning>
-                    <span className="w-2 h-2 rounded-full bg-[#0e6396]" />
+                  <span
+                    className="inline-flex items-center gap-1.5"
+                    data-polling-mode={
+                      activePollingPolicy.hasLiveTournament ? "live" : "daily"
+                    }
+                    title={
+                      activePollingPolicy.hasLiveTournament
+                        ? "Live tournament in progress — refreshing every 1m"
+                        : "No live tournament in progress — refreshing once a day"
+                    }
+                    suppressHydrationWarning
+                  >
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        activePollingPolicy.hasLiveTournament
+                          ? "bg-[#0e6396]"
+                          : "bg-[#9b9b94]"
+                      }`}
+                    />
                     {isMaterial ? updatedTimeLabel : `Updated ${updatedTimeLabel}`}
                   </span>
                   {isMaterial && (

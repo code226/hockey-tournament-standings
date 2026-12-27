@@ -66,21 +66,25 @@ describe("Private Vercel Schedules Tournament Sync", () => {
     setStorageAdapterForTesting(null);
   });
 
-  it("syncs enabled tournaments on first executionId and skips duplicate deliveries", async () => {
+  it("syncs only in-progress supported tournaments on first executionId and skips duplicate deliveries", async () => {
     const scraperMock = vi.fn(async (id: string) => makeSnapshot(id));
+    // Dec 28, 2026 PST: Pirates Cup (204458, Dec 27-30) is in progress; others are completed
     const meta = {
-      executionId: "exec-2026-12-22-1600",
+      executionId: "exec-2026-12-28-1600",
       name: "sync-tournaments",
-      scheduledAt: new Date("2026-12-22T16:00:00.000Z"),
+      scheduledAt: new Date("2026-12-28T16:00:00.000Z"),
     };
 
     const first = await runScheduledTournamentSync(meta, {
       scraper: scraperMock,
     });
     expect(first.skippedDuplicate).toBe(false);
-    expect(first.synced).toEqual(["202755", "201544", "204458", "203850"]);
+    expect(first.hasLiveTournament).toBe(true);
+    expect(first.synced).toEqual(["204458"]);
+    expect(first.skippedInactive).toEqual(["202755", "201544", "203850"]);
     expect(first.failed).toEqual([]);
-    expect(scraperMock).toHaveBeenCalledTimes(4);
+    expect(scraperMock).toHaveBeenCalledTimes(1);
+    expect(scraperMock).toHaveBeenCalledWith("204458", expect.any(Object));
 
     // Duplicate delivery with the same executionId must be skipped idempotently
     const second = await runScheduledTournamentSync(meta, {
@@ -88,6 +92,26 @@ describe("Private Vercel Schedules Tournament Sync", () => {
     });
     expect(second.skippedDuplicate).toBe(true);
     expect(second.synced).toEqual([]);
-    expect(scraperMock).toHaveBeenCalledTimes(4);
+    expect(scraperMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops scraping Spordle completely when no supported tournament is in progress", async () => {
+    const scraperMock = vi.fn(async (id: string) => makeSnapshot(id));
+    // Jan 5, 2027: all supported tournaments have ended
+    const meta = {
+      executionId: "exec-2027-01-05-1600",
+      name: "sync-tournaments",
+      scheduledAt: new Date("2027-01-05T16:00:00.000Z"),
+    };
+
+    const result = await runScheduledTournamentSync(meta, {
+      scraper: scraperMock,
+    });
+    expect(result.skippedDuplicate).toBe(false);
+    expect(result.hasLiveTournament).toBe(false);
+    expect(result.synced).toEqual([]);
+    expect(result.skippedInactive).toEqual(["202755", "201544", "204458", "203850"]);
+    expect(result.failed).toEqual([]);
+    expect(scraperMock).not.toHaveBeenCalled();
   });
 });

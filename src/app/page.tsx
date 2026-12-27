@@ -35,11 +35,18 @@ export default async function HomePage() {
       ? getTournamentConfig(cookiePrefs.scheduleId)
       : null) ?? getDefaultTournamentConfig();
 
-  const [{ tournaments, onboardingTeamsBySchedule }, loadedSnapshot] =
-    await Promise.all([
-      listAvailableTournamentsWithOnboardingTeams(),
-      loadTournamentSnapshot(selectedConfig.scheduleId),
-    ]);
+  const {
+    tournaments,
+    onboardingTeamsBySchedule,
+    polling: initialPolling,
+    snapshotsBySchedule,
+  } = await listAvailableTournamentsWithOnboardingTeams({
+    currentScheduleId: selectedConfig.scheduleId,
+  });
+
+  const loadedSnapshot =
+    snapshotsBySchedule.get(selectedConfig.scheduleId) ??
+    (await loadTournamentSnapshot(selectedConfig.scheduleId));
 
   const initialSnapshot: TournamentSnapshot =
     loadedSnapshot ??
@@ -48,6 +55,9 @@ export default async function HomePage() {
       title: selectedConfig.name,
       seasonLabel: "Tournament",
       dateRangeLabel: "",
+      startDate: selectedConfig.startDate,
+      endDate: selectedConfig.endDate,
+      timeZone: selectedConfig.timeZone,
       sourceUrl: selectedConfig.sourceUrl,
       scrapedAt: new Date().toISOString(),
       pollingIntervalSeconds: selectedConfig.pollingIntervalSeconds,
@@ -77,6 +87,7 @@ export default async function HomePage() {
         snapshot: initialSnapshot,
         groupStandings: initialStandings,
         playoffBracket: initialBracket,
+        polling: initialPolling,
       }}
       initialHasOnboarded={cookiePrefs.hasOnboarded}
       initialPinnedTeamId={initialPinnedTeamId}

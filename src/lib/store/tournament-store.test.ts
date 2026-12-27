@@ -176,26 +176,26 @@ describe("Async Tournament Store & Upstash Redis Adapter", () => {
     });
   });
 
-  it("enforces single-flight locking across concurrent background refreshes when stale (>300s)", async () => {
+  it("enforces single-flight locking across concurrent background refreshes when live and stale (>300s)", async () => {
     const staleSnap = makeSnapshot({
-      scrapedAt: "2026-12-22T12:00:00.000Z",
+      scrapedAt: "2026-11-12T18:00:00.000Z",
       pollingIntervalSeconds: 300,
     });
     await saveTournamentSnapshot(staleSnap);
 
-    // 4 minutes later: still fresh (<= 300s)
-    const freshNow = Date.parse("2026-12-22T12:04:00.000Z");
+    // 4 minutes later during tournament: still fresh (<= 300s)
+    const freshNow = Date.parse("2026-11-12T18:04:00.000Z");
     expect(isSnapshotStale(staleSnap, freshNow)).toBe(false);
 
-    // 6 minutes later: stale (> 300s)
-    const staleNow = Date.parse("2026-12-22T12:06:00.000Z");
+    // 6 minutes later during tournament: stale (> 300s)
+    const staleNow = Date.parse("2026-11-12T18:06:00.000Z");
     expect(isSnapshotStale(staleSnap, staleNow)).toBe(true);
 
     const scraperMock = vi.fn(async () =>
-      makeSnapshot({ scrapedAt: "2026-12-22T12:06:01.000Z" })
+      makeSnapshot({ scrapedAt: "2026-11-12T18:06:01.000Z" })
     );
 
-    // 5 concurrent spectator requests hit the stale snapshot simultaneously
+    // 3 concurrent spectator requests hit the stale live snapshot simultaneously
     const results = await Promise.all([
       triggerBackgroundSyncIfStale("202755", staleSnap, {
         scraper: scraperMock,
@@ -215,7 +215,27 @@ describe("Async Tournament Store & Upstash Redis Adapter", () => {
     expect(scraperMock).toHaveBeenCalledTimes(1);
 
     const updated = await loadTournamentSnapshot("202755");
-    expect(updated?.scrapedAt).toBe("2026-12-22T12:06:01.000Z");
+    expect(updated?.scrapedAt).toBe("2026-11-12T18:06:01.000Z");
+  });
+
+  it("does not trigger background Spordle scraping when a tournament is no longer in progress", async () => {
+    const staleCompletedSnap = makeSnapshot({
+      scrapedAt: "2026-11-16T00:00:00.000Z",
+      pollingIntervalSeconds: 300,
+    });
+    await saveTournamentSnapshot(staleCompletedSnap);
+
+    const scraperMock = vi.fn(async () =>
+      makeSnapshot({ scrapedAt: "2026-12-22T12:06:01.000Z" })
+    );
+
+    const didSync = await triggerBackgroundSyncIfStale("202755", staleCompletedSnap, {
+      scraper: scraperMock,
+      nowMs: Date.parse("2026-12-22T12:06:00.000Z"),
+    });
+
+    expect(didSync).toBe(false);
+    expect(scraperMock).not.toHaveBeenCalled();
   });
 
   it("preserves last known snapshot marked stale when upstream Spordle sync fails", async () => {
