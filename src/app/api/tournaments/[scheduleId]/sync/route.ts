@@ -13,17 +13,16 @@ export async function POST(
   context: { params: Promise<{ scheduleId: string }> }
 ) {
   const { scheduleId } = await context.params;
-  const isFixture = scheduleId === "candy-cane-preview";
-  const config = isFixture ? null : getTournamentConfig(scheduleId);
+  const config = getTournamentConfig(scheduleId);
 
-  if (!isFixture && !config) {
+  if (!config) {
     return NextResponse.json(
       { error: `Tournament schedule '${scheduleId}' is not supported.` },
       { status: 404 }
     );
   }
 
-  const canonicalId = isFixture ? scheduleId : config!.scheduleId;
+  const canonicalId = config.scheduleId;
   const url = new URL(request.url);
   const force = url.searchParams.get("force") === "true";
 

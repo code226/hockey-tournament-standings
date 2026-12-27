@@ -21,21 +21,20 @@ export async function GET(
   context: { params: Promise<{ scheduleId: string }> }
 ) {
   const { scheduleId } = await context.params;
-  const isFixture = scheduleId === "candy-cane-preview";
-  const config = isFixture ? null : getTournamentConfig(scheduleId);
+  const config = getTournamentConfig(scheduleId);
 
-  if (!isFixture && !config) {
+  if (!config) {
     return NextResponse.json(
       { error: `Tournament schedule '${scheduleId}' is not supported.` },
       { status: 404 }
     );
   }
 
-  const canonicalId = isFixture ? scheduleId : config!.scheduleId;
+  const canonicalId = config.scheduleId;
   let snapshot = await loadTournamentSnapshot(canonicalId);
 
   // If a supported schedule has no cached or seeded snapshot yet, perform initial sync
-  if (!snapshot && config) {
+  if (!snapshot) {
     try {
       const res = await syncTournamentFromPcaha(canonicalId, true);
       snapshot = res.snapshot;

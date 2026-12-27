@@ -5,6 +5,7 @@ import { projectSnapshotAsOfDate } from "@/lib/engine/date-replay";
 import {
   computeAllGroupStandings,
   computeGroupStandings,
+  inferCrossPoolPlayoffGames,
 } from "@/lib/engine/standings";
 import {
   classifyPlayoffBannerRound,
@@ -407,5 +408,120 @@ describe("My Team Hero Banner State Resolver", () => {
       expect(abbyC1State.opponentScore).toBe(6);
       expect(abbyC1State.statusLabel).toBe("Final/OT");
     }
+  });
+
+  it("handles Merritt U18 Rec (203850) Gold Medal, Semi-Final, non-playoff rank, and cross-pool inference", () => {
+    const fp = path.join(process.cwd(), "data/schedule-203850.json");
+    if (!fs.existsSync(fp)) return;
+    const rawSnap = JSON.parse(fs.readFileSync(fp, "utf-8")) as TournamentSnapshot;
+
+    // Also verify inferCrossPoolPlayoffGames recovers labels even if a cached/scraped snapshot had none
+    const unlabeledSnap: TournamentSnapshot = {
+      ...rawSnap,
+      games: rawSnap.games.map((g) => ({
+        ...g,
+        isPlayoff: false,
+        playoffLabel: null,
+      })),
+    };
+    const inferred = inferCrossPoolPlayoffGames(unlabeledSnap);
+    const inferredPlayoffs = inferred.games.filter((g) => g.isPlayoff);
+    expect(inferredPlayoffs.length).toBe(4);
+    expect(
+      inferredPlayoffs.find((g) => g.gameNumber === "MU18RT18")?.playoffLabel
+    ).toBe("Gold Medal Game");
+    expect(
+      inferredPlayoffs.find((g) => g.gameNumber === "MU18RT17")?.playoffLabel
+    ).toBe("Bronze Medal Game");
+
+    const standings = computeAllGroupStandings(inferred);
+    const findTeam = (pattern: RegExp) => {
+      for (const gs of standings) {
+        const row = gs.rows.find((r) => pattern.test(r.teamName));
+        if (row) {
+          const grp = inferred.groups.find((g) => g.id === gs.groupId);
+          return { row, grp };
+        }
+      }
+      throw new Error(`Team not found: ${pattern}`);
+    };
+
+    // Merritt #1 beat Coquitlam C4 3-2 SO in Gold Medal Game
+    const merritt1 = findTeam(/MERRITT MHA \(4\) U18 RECREATION #1/i);
+    const merritt1State = resolveMyTeamBannerState({
+      teamRow: merritt1.row,
+      group: merritt1.grp,
+      games: inferred.games,
+      spEnabled: false,
+      liveProjection: null,
+    });
+    expect(merritt1State.kind).toBe("playoff-score");
+    if (merritt1State.kind === "playoff-score") {
+      expect(merritt1State.round).toBe("gold");
+      expect(merritt1State.roundLabel).toBe("Gold Medal Game");
+      expect(merritt1State.teamScore).toBe(3);
+      expect(merritt1State.opponentScore).toBe(2);
+      expect(merritt1State.statusLabel).toBe("Final/SO");
+      expect(merritt1State.outcome.tone).toBe("win");
+    }
+
+    // Coquitlam C4 lost Gold Medal Game 2-3 SO -> Silver medal banner
+    const coqC4 = findTeam(/COQUITLAM MHA U18 C4/i);
+    const coqC4State = resolveMyTeamBannerState({
+      teamRow: coqC4.row,
+      group: coqC4.grp,
+      games: inferred.games,
+      spEnabled: false,
+      liveProjection: null,
+    });
+    expect(coqC4State.kind).toBe("playoff-score");
+    if (coqC4State.kind === "playoff-score") {
+      expect(coqC4State.round).toBe("gold");
+      expect(coqC4State.teamScore).toBe(2);
+      expect(coqC4State.opponentScore).toBe(3);
+      expect(coqC4State.outcome.tone).toBe("loss");
+    }
+
+    // Abbotsford C2 lost Semi-Final then won Bronze -> Semi-Final banner
+    const abbyC2 = findTeam(/ABBOTSFORD MHA U18 C2/i);
+    const abbyC2State = resolveMyTeamBannerState({
+      teamRow: abbyC2.row,
+      group: abbyC2.grp,
+      games: inferred.games,
+      spEnabled: false,
+      liveProjection: null,
+    });
+    expect(abbyC2State.kind).toBe("playoff-score");
+    if (abbyC2State.kind === "playoff-score") {
+      expect(abbyC2State.round).toBe("semi-final");
+      expect(abbyC2State.teamScore).toBe(1);
+      expect(abbyC2State.opponentScore).toBe(7);
+    }
+
+    // Kelowna played 5th-place consolation only -> stays on Current rank
+    const kelowna = findTeam(/KELOWNA/i);
+    const kelownaState = resolveMyTeamBannerState({
+      teamRow: kelowna.row,
+      group: kelowna.grp,
+      games: inferred.games,
+      spEnabled: false,
+      liveProjection: null,
+    });
+    expect(kelownaState.kind).toBe("rank");
+
+    // Date-replay on Day 2 (Sat Dec 5, before Sunday playoffs) -> Coquitlam C4 shows 1st rank, NOT Gold Medal Game
+    const day2 = projectSnapshotAsOfDate(inferred, "2026-12-05");
+    const day2Standings = computeAllGroupStandings(day2.snapshot);
+    const coqDay2Row = day2Standings
+      .flatMap((g) => g.rows)
+      .find((r) => r.teamId === coqC4.row.teamId)!;
+    const coqDay2State = resolveMyTeamBannerState({
+      teamRow: coqDay2Row,
+      group: coqC4.grp,
+      games: day2.snapshot.games,
+      spEnabled: false,
+      liveProjection: null,
+    });
+    expect(coqDay2State.kind).toBe("rank");
   });
 });

@@ -246,13 +246,13 @@ export function TournamentApp({
   const [pinnedTeamId, setPinnedTeamId] = useState<string>(() => {
     const firstGrp = initialPayload.groupStandings[0];
     const preferred = initialPayload.snapshot.teams.find((t) =>
-      /comets|coquitlam/i.test(t.teamName)
+      /coquitlam/i.test(t.teamName)
     );
     return preferred?.teamId ?? firstGrp?.rows[0]?.teamId ?? "";
   });
   const [selectedGroupId, setSelectedGroupId] = useState<string>(() => {
     const preferred = initialPayload.snapshot.teams.find((t) =>
-      /comets|coquitlam/i.test(t.teamName)
+      /coquitlam/i.test(t.teamName)
     );
     const owning = preferred
       ? initialPayload.snapshot.groups.find((g) =>
@@ -261,6 +261,9 @@ export function TournamentApp({
       : undefined;
     return owning?.id ?? initialPayload.snapshot.groups[0]?.id ?? "group-a";
   });
+
+  const pinnedTeamIdRef = useRef<string>(pinnedTeamId);
+  pinnedTeamIdRef.current = pinnedTeamId;
 
   const [activeTab, setActiveTab] = useState<MobileTab>("my-team");
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
@@ -503,26 +506,36 @@ export function TournamentApp({
         const data = (await res.json()) as TournamentPayload;
         setPayload(data);
 
-        // Keep group & pinned team valid for newly selected tournament
-        setSelectedGroupId((prev) =>
-          data.snapshot.groups.some((g) => g.id === prev)
-            ? prev
-            : data.snapshot.groups[0]?.id ?? "group-a"
-        );
-        setPinnedTeamId((prev) => {
-          if (data.snapshot.teams.some((t) => t.teamId === prev)) return prev;
+        // Keep pinned team & active group aligned for newly selected tournament
+        let nextTeamId = "";
+        if (data.snapshot.teams.some((t) => t.teamId === pinnedTeamIdRef.current)) {
+          nextTeamId = pinnedTeamIdRef.current;
+        } else {
           try {
             const saved = localStorage.getItem(`hts_team_${scheduleId}`);
             if (saved && data.snapshot.teams.some((t) => t.teamId === saved)) {
-              return saved;
+              nextTeamId = saved;
             }
           } catch {
             // ignore
           }
-          const pref = data.snapshot.teams.find((t) =>
-            /comets|coquitlam/i.test(t.teamName)
-          );
-          return pref?.teamId ?? data.groupStandings[0]?.rows[0]?.teamId ?? "";
+          if (!nextTeamId) {
+            const pref = data.snapshot.teams.find((t) =>
+              /coquitlam/i.test(t.teamName)
+            );
+            nextTeamId =
+              pref?.teamId ?? data.groupStandings[0]?.rows[0]?.teamId ?? "";
+          }
+        }
+        setPinnedTeamId(nextTeamId);
+
+        setSelectedGroupId((prev) => {
+          const owning = nextTeamId
+            ? data.snapshot.groups.find((g) => g.teamIds.includes(nextTeamId))
+            : undefined;
+          if (owning) return owning.id;
+          if (data.snapshot.groups.some((g) => g.id === prev)) return prev;
+          return data.snapshot.groups[0]?.id ?? "group-a";
         });
       } catch {
         // Offline or network blip; keep cached state

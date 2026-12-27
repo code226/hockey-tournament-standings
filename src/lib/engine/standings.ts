@@ -942,3 +942,130 @@ export function buildPlayoffBracket(
     },
   ];
 }
+
+/**
+ * For multi-pool tournaments where Spordle leaves elimination/medal games
+ * unlabeled (`isPlayoff: false, playoffLabel: null`), infers Semi-Final,
+ * Bronze Medal Game, and Gold Medal Game labels from cross-pool games among
+ * the top-2 round-robin seeds of each pool (e.g., Merritt 203850 or Pirates Cup 204458).
+ *
+ * Returns the original snapshot unchanged if playoff games are already labeled,
+ * if the tournament has fewer than 2 pools, or if no cross-pool games exist.
+ */
+export function inferCrossPoolPlayoffGames(
+  snapshot: TournamentSnapshot
+): TournamentSnapshot {
+  if (snapshot.groups.length < 2) return snapshot;
+  if (snapshot.games.some((g) => g.isPlayoff)) return snapshot;
+
+  const groupByTeam = new Map<string, string>();
+  for (const grp of snapshot.groups) {
+    for (const id of grp.teamIds) {
+      groupByTeam.set(id, grp.id);
+    }
+  }
+
+  const hasCrossPool = snapshot.games.some((g) => {
+    const hg = groupByTeam.get(g.homeTeamId);
+    const ag = groupByTeam.get(g.awayTeamId);
+    return Boolean(hg && ag && hg !== ag);
+  });
+  if (!hasCrossPool) return snapshot;
+
+  const standings = computeAllGroupStandings(snapshot);
+  if (standings.some((gs) => gs.roundRobinGamesCompleted === 0)) {
+    return snapshot;
+  }
+
+  // Top-2 round-robin seeds per pool in a 2-pool format (or top-1 per pool in 4-pool format)
+  const advancingPerPool = snapshot.groups.length === 2 ? 2 : 1;
+  const advancingSeedIds = new Set<string>();
+  for (const gs of standings) {
+    for (const row of gs.rows.slice(0, advancingPerPool)) {
+      advancingSeedIds.add(row.teamId);
+    }
+  }
+  if (advancingSeedIds.size < 4) return snapshot;
+
+  // Sort candidate games chronologically (preserving schedule order as tie-breaker)
+  const indexed = snapshot.games.map((g, idx) => ({ g, idx }));
+  indexed.sort((a, b) => {
+    const ta = a.g.startTimeIso ? Date.parse(a.g.startTimeIso) : NaN;
+    const tb = b.g.startTimeIso ? Date.parse(b.g.startTimeIso) : NaN;
+    if (Number.isFinite(ta) && Number.isFinite(tb) && ta !== tb) {
+      return ta - tb;
+    }
+    const da = a.g.isoDate.localeCompare(b.g.isoDate);
+    if (da !== 0) return da;
+    return a.idx - b.idx;
+  });
+
+  const inferredLabels = new Map<string, string>();
+  const semiFinalPlayed = new Set<string>();
+  const semiFinalWinners = new Set<string>();
+  const semiFinalLosers = new Set<string>();
+  let lastSemiOrderPos = -1;
+
+  // Pass 1: Identify Semi-Finals (first cross-pool game per advancing seed)
+  indexed.forEach(({ g }, pos) => {
+    const hg = groupByTeam.get(g.homeTeamId);
+    const ag = groupByTeam.get(g.awayTeamId);
+    if (!hg || !ag || hg === ag) return;
+    if (!advancingSeedIds.has(g.homeTeamId) || !advancingSeedIds.has(g.awayTeamId)) {
+      return;
+    }
+    if (semiFinalPlayed.has(g.homeTeamId) || semiFinalPlayed.has(g.awayTeamId)) {
+      return;
+    }
+
+    inferredLabels.set(g.id, "Semi-Final");
+    semiFinalPlayed.add(g.homeTeamId);
+    semiFinalPlayed.add(g.awayTeamId);
+    lastSemiOrderPos = Math.max(lastSemiOrderPos, pos);
+
+    if (isGameCompleted(g) && g.homeScore !== null && g.awayScore !== null) {
+      if (g.homeScore > g.awayScore) {
+        semiFinalWinners.add(g.homeTeamId);
+        semiFinalLosers.add(g.awayTeamId);
+      } else if (g.awayScore > g.homeScore) {
+        semiFinalWinners.add(g.awayTeamId);
+        semiFinalLosers.add(g.homeTeamId);
+      }
+    }
+  });
+
+  if (inferredLabels.size === 0) return snapshot;
+
+  // Pass 2: Identify Gold Medal Game (winner vs winner) and Bronze Medal Game (loser vs loser)
+  // after Semi-Finals (supports both cross-pool and same-pool finals after upsets)
+  indexed.forEach(({ g }, pos) => {
+    if (pos <= lastSemiOrderPos || inferredLabels.has(g.id)) return;
+    if (
+      semiFinalWinners.size === 2 &&
+      semiFinalWinners.has(g.homeTeamId) &&
+      semiFinalWinners.has(g.awayTeamId)
+    ) {
+      inferredLabels.set(g.id, "Gold Medal Game");
+    } else if (
+      semiFinalLosers.size === 2 &&
+      semiFinalLosers.has(g.homeTeamId) &&
+      semiFinalLosers.has(g.awayTeamId)
+    ) {
+      inferredLabels.set(g.id, "Bronze Medal Game");
+    }
+  });
+
+  return {
+    ...snapshot,
+    games: snapshot.games.map((g) => {
+      const label = inferredLabels.get(g.id);
+      if (!label) return g;
+      return {
+        ...g,
+        isPlayoff: true,
+        playoffLabel: label,
+      };
+    }),
+  };
+}
+

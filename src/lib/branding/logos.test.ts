@@ -6,7 +6,6 @@ import {
 } from "@/lib/branding/logos";
 import { U18C_GOLD_CLASSIC_RULES } from "@/lib/rules/presets";
 import {
-  getCandyCaneLivePreviewFixture,
   listAvailableTournaments,
   loadTournamentSnapshot,
 } from "@/lib/store/tournament-store";
@@ -39,39 +38,27 @@ function makeBaseSnapshot(
 }
 
 describe("Tournament Branding Logo Registry", () => {
-  it("resolves bundled logos for Gold Classic (202755) and Candy Cane (203665, candy-cane-preview)", () => {
+  it("resolves bundled logo for Gold Classic (202755) and returns null for removed U9 Candy Cane", () => {
     expect(resolveTournamentLogo("202755")).toEqual({
       logoUrl: "/logos/gold-classic.png",
       logoAlt: "CMHA Gold Classic Tournament logo",
       logoSurfaceHint: "light-pill",
     });
 
-    expect(resolveTournamentLogo("203665")).toEqual({
-      logoUrl: "/logos/candy-cane.png",
-      logoAlt: "CMHA Candy Cane Tournament logo",
-      logoSurfaceHint: "transparent",
-    });
-
-    expect(resolveTournamentLogo("candy-cane-preview")).toEqual({
-      logoUrl: "/logos/candy-cane.png",
-      logoAlt: "CMHA Candy Cane Tournament logo",
-      logoSurfaceHint: "transparent",
-    });
+    expect(resolveTournamentLogo("203665")).toBeNull();
+    expect(resolveTournamentLogo("candy-cane-preview")).toBeNull();
   });
 
   it("matches by title keywords when scheduleId is new and returns null for unknown tournaments", () => {
     expect(resolveTournamentLogo("300001", "2027 Gold Classic U18")).toMatchObject({
       logoUrl: "/logos/gold-classic.png",
     });
-    expect(resolveTournamentLogo("300002", "Annual Candy Cane Jamboree")).toMatchObject({
-      logoUrl: "/logos/candy-cane.png",
-    });
     expect(resolveTournamentLogo("999999", "Spring Invitational")).toBeNull();
   });
 
   it("computes clean monogram initials for fallback badges", () => {
     expect(getTournamentMonogram("CMHA GOLD CLASSIC")).toBe("GC");
-    expect(getTournamentMonogram("Candy Cane Tournament (Live Preview)")).toBe("CC");
+    expect(getTournamentMonogram("Pirates Cup Tournament - U15 C")).toBe("PC");
     expect(getTournamentMonogram("Spring Invitational")).toBe("SI");
     expect(getTournamentMonogram("Classic")).toBe("CL");
   });
@@ -90,19 +77,20 @@ describe("Tournament Branding Logo Registry", () => {
     expect(unknown.logoUrl).toBeUndefined();
   });
 
-  it("enriches store snapshots, preview fixture, and tournament summary list with logos", async () => {
-    const preview = getCandyCaneLivePreviewFixture();
-    expect(preview.logoUrl).toBe("/logos/candy-cane.png");
-    expect(preview.logoAlt).toMatch(/Candy Cane/i);
-
+  it("enriches store snapshots and lists only the 4 supported tournaments (without Candy Cane)", async () => {
     const gold = await loadTournamentSnapshot("202755");
     expect(gold?.logoUrl).toBe("/logos/gold-classic.png");
     expect(gold?.logoSurfaceHint).toBe("light-pill");
 
     const list = await listAvailableTournaments();
+    expect(list.map((t) => t.scheduleId)).toEqual([
+      "202755",
+      "201544",
+      "204458",
+      "203850",
+    ]);
     const goldSummary = list.find((t) => t.scheduleId === "202755");
-    const candySummary = list.find((t) => t.scheduleId === "candy-cane-preview");
     expect(goldSummary?.logoUrl).toBe("/logos/gold-classic.png");
-    expect(candySummary?.logoUrl).toBe("/logos/candy-cane.png");
+    expect(list.some((t) => t.scheduleId === "candy-cane-preview")).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
 # Hockey Tournament Standings App
 
-A Web & Progressive Web App (PWA) for minor hockey tournament participants to follow their team's live standings, schedules, and game reports—prepared for the **Candy Cane Tournament (December 19–22, 2026)** and reusable across seasonal minor hockey tournaments.
+A Web & Progressive Web App (PWA) for minor hockey tournament participants to follow their team's live standings, schedules, playoff brackets, and game reports across seasonal minor hockey tournaments.
 
 ## Overview
 
