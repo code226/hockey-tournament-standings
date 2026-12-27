@@ -464,4 +464,50 @@ describe("Tournament Rules & Standings Engine (2026 U18C Gold Classic Rules)", (
     expect(excluded.ruleSet.sportsmanship.enabled).toBe(false);
     expect(snap.ruleSet.sportsmanship.enabled).toBe(true);
   });
+
+  it("suppresses coin-toss tie-breaks, live rank projections, and last-game scenarios when 0 games have completed", () => {
+    const group: TournamentGroup = {
+      id: "group-a",
+      name: "Group A",
+      teamIds: ["A", "B", "C", "D"],
+    };
+    const teams = [
+      makeTeam("A", "Alpha", 0, 0),
+      makeTeam("B", "Bravo", 0, 0),
+      makeTeam("C", "Charlie", 0, 0),
+      makeTeam("D", "Delta", 0, 0),
+    ];
+    const scheduledGames = [
+      makeGame("g1", "A", "B", null, null, "scheduled"),
+      makeGame("g2", "C", "D", null, null, "scheduled"),
+    ];
+
+    const standings = computeGroupStandings(
+      group,
+      teams,
+      scheduledGames,
+      U18C_GOLD_CLASSIC_RULES
+    );
+    expect(standings.roundRobinGamesCompleted).toBe(0);
+    expect(standings.rows.every((r) => r.tieBreakReason === null)).toBe(true);
+    expect(standings.rows.every((r) => r.isCoinTossPending === false)).toBe(true);
+    expect(
+      computeLastGameScenarios("A", group, teams, scheduledGames, U18C_GOLD_CLASSIC_RULES)
+        .scenarios
+    ).toEqual([]);
+
+    // First game live (still 0 completed games) -> no live rank projection and no scenarios yet
+    const liveFirstGame = [
+      makeGame("g1", "A", "B", 2, 1, "live"),
+      makeGame("g2", "C", "D", null, null, "scheduled"),
+    ];
+    expect(
+      computeLiveRankProjection("A", group, teams, liveFirstGame, U18C_GOLD_CLASSIC_RULES)
+    ).toBeNull();
+    expect(
+      computeLastGameScenarios("A", group, teams, liveFirstGame, U18C_GOLD_CLASSIC_RULES)
+        .scenarios
+    ).toEqual([]);
+  });
 });
+

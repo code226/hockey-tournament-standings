@@ -82,22 +82,7 @@ export const U18C_MERRITT_RULES: TournamentRuleSet = {
   },
 };
 
-export const CANDY_CANE_U9_RULES: TournamentRuleSet = {
-  ...U18C_GOLD_CLASSIC_RULES,
-  id: "candy-cane-u9-2026",
-  name: "2026 Candy Cane Tournament Rules (U9)",
-  division: "U9",
-  standingsMode: "competitive",
-  sportsmanship: {
-    ...U18C_GOLD_CLASSIC_RULES.sportsmanship,
-    maxPim: 10,
-  },
-};
-
 export function getRuleSetForSchedule(scheduleId: string): TournamentRuleSet {
-  if (scheduleId === "203665") {
-    return CANDY_CANE_U9_RULES;
-  }
   if (scheduleId === "201544" || scheduleId === "204458") {
     return U15C_TOURNAMENT_RULES;
   }

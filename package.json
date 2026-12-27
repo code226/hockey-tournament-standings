@@ -12,8 +12,7 @@
     "lint": "next lint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "scrape:gold-classic": "tsx scripts/scrape-pcaha.ts 202755",
-    "scrape:candy-cane": "tsx scripts/scrape-pcaha.ts 203665"
+    "scrape:gold-classic": "tsx scripts/scrape-pcaha.ts 202755"
   },
   "dependencies": {
     "@upstash/redis": "^1.41.1",

@@ -15,16 +15,8 @@ const GOLD_CLASSIC_LOGO: TournamentLogoMeta = {
   logoSurfaceHint: "light-pill",
 };
 
-const CANDY_CANE_LOGO: TournamentLogoMeta = {
-  logoUrl: "/logos/candy-cane.png",
-  logoAlt: "CMHA Candy Cane Tournament logo",
-  logoSurfaceHint: "transparent",
-};
-
 const LOGO_BY_SCHEDULE_ID: Record<string, TournamentLogoMeta> = {
   "202755": GOLD_CLASSIC_LOGO,
-  "203665": CANDY_CANE_LOGO,
-  "candy-cane-preview": CANDY_CANE_LOGO,
 };
 
 /**
@@ -40,7 +32,6 @@ export function resolveTournamentLogo(
 
   if (title) {
     if (/gold\s+classic/i.test(title)) return GOLD_CLASSIC_LOGO;
-    if (/candy\s+cane/i.test(title)) return CANDY_CANE_LOGO;
   }
 
   return null;
@@ -67,7 +58,7 @@ export function applyTournamentLogoMetadata(
 
 /**
  * Derives a crisp 1–2 character monogram from a tournament title for fallback badges.
- * Example: "CMHA GOLD CLASSIC" -> "GC", "Candy Cane Tournament (Live Preview)" -> "CC"
+ * Example: "CMHA GOLD CLASSIC" -> "GC", "Pirates Cup Tournament - U15 C" -> "PC"
  */
 export function getTournamentMonogram(title: string): string {
   const cleaned = title
