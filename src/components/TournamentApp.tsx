@@ -23,11 +23,25 @@ import {
   DebugDateReplayBar,
   TeamCalculationAuditModal,
 } from "@/components/DebugDateReplayBar";
+import { FirstTimeSetup } from "@/components/FirstTimeSetup";
 import { GamePlayerStatsSection } from "@/components/GamePlayerStatsSection";
 import { MyTeamHeroBanner } from "@/components/MyTeamHeroBanner";
 import { PlayerStatsView } from "@/components/PlayerStatsView";
 import { SettingsDialog } from "@/components/SettingsDialog";
 import { TournamentLogo } from "@/components/TournamentLogo";
+import {
+  formatLastTeamCookieValue,
+  PREF_KEYS,
+  readClientPreferences,
+  readSavedTeamForSchedule,
+  resolveOwningGroupId,
+  resolvePinnedTeamForSnapshot,
+  writeBrowserCookie,
+  writeOnboardingCompletion,
+  writePinnedTeamPreference,
+  writeSelectedTournamentPreference,
+  type OnboardingTeamOption,
+} from "@/lib/preferences/user-preferences";
 import type { TournamentSummary } from "@/lib/store/tournament-store";
 import type {
   ComputedGroupStandings,
@@ -49,6 +63,9 @@ interface TournamentPayload {
 interface TournamentAppProps {
   initialTournaments: TournamentSummary[];
   initialPayload: TournamentPayload;
+  initialHasOnboarded?: boolean;
+  initialPinnedTeamId?: string | null;
+  initialOnboardingTeams?: Record<string, OnboardingTeamOption[]>;
 }
 
 type MobileTab = "my-team" | "standings" | "games" | "players";
@@ -236,34 +253,35 @@ function SettingsGearIcon() {
 export function TournamentApp({
   initialTournaments,
   initialPayload,
+  initialHasOnboarded = true,
+  initialPinnedTeamId,
+  initialOnboardingTeams,
 }: TournamentAppProps) {
   const [tournaments, setTournaments] =
     useState<TournamentSummary[]>(initialTournaments);
   const [payload, setPayload] = useState<TournamentPayload>(initialPayload);
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(
+    !initialHasOnboarded
+  );
   const [selectedScheduleId, setSelectedScheduleId] = useState<string>(
     initialPayload.snapshot.scheduleId
   );
-  const [pinnedTeamId, setPinnedTeamId] = useState<string>(() => {
-    const firstGrp = initialPayload.groupStandings[0];
-    const preferred = initialPayload.snapshot.teams.find((t) =>
-      /coquitlam/i.test(t.teamName)
-    );
-    return preferred?.teamId ?? firstGrp?.rows[0]?.teamId ?? "";
-  });
+  const [pinnedTeamId, setPinnedTeamId] = useState<string>(() =>
+    resolvePinnedTeamForSnapshot(initialPayload.snapshot, initialPinnedTeamId)
+  );
   const [selectedGroupId, setSelectedGroupId] = useState<string>(() => {
-    const preferred = initialPayload.snapshot.teams.find((t) =>
-      /coquitlam/i.test(t.teamName)
+    const resolvedTeam = resolvePinnedTeamForSnapshot(
+      initialPayload.snapshot,
+      initialPinnedTeamId
     );
-    const owning = preferred
-      ? initialPayload.snapshot.groups.find((g) =>
-          g.teamIds.includes(preferred.teamId)
-        )
-      : undefined;
-    return owning?.id ?? initialPayload.snapshot.groups[0]?.id ?? "group-a";
+    return resolveOwningGroupId(initialPayload.snapshot, resolvedTeam);
   });
 
   const pinnedTeamIdRef = useRef<string>(pinnedTeamId);
   pinnedTeamIdRef.current = pinnedTeamId;
+  const prefetchedPayloadsRef = useRef<
+    Map<string, Promise<TournamentPayload | null>>
+  >(new Map());
 
   const [activeTab, setActiveTab] = useState<MobileTab>("my-team");
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
@@ -342,7 +360,60 @@ export function TournamentApp({
     }
   }, []);
 
-  // Hydrate client viewport, online state, and saved preferences
+  // Load tournament payload when switching tournaments or polling
+  const fetchTournament = useCallback(
+    async (
+      scheduleId: string,
+      useEtag = true,
+      preferredTeamId?: string | null
+    ) => {
+      try {
+        const headers: Record<string, string> = {};
+        if (useEtag && etagRef.current) {
+          headers["If-None-Match"] = etagRef.current;
+        }
+        const res = await fetch(`/api/tournaments/${scheduleId}`, { headers });
+        if (res.status === 304) return null;
+        if (!res.ok) return null;
+        const newEtag = res.headers.get("etag");
+        if (newEtag) etagRef.current = newEtag;
+        const data = (await res.json()) as TournamentPayload;
+        setPayload(data);
+
+        // Keep pinned team & active group aligned for the selected tournament
+        const savedTeam = readSavedTeamForSchedule(scheduleId);
+        const fallbackCurrent =
+          data.snapshot.scheduleId === scheduleId &&
+          useEtag &&
+          data.snapshot.teams.some((t) => t.teamId === pinnedTeamIdRef.current)
+            ? pinnedTeamIdRef.current
+            : null;
+        const nextTeamId = resolvePinnedTeamForSnapshot(
+          data.snapshot,
+          preferredTeamId ?? fallbackCurrent,
+          savedTeam
+        );
+        setPinnedTeamId(nextTeamId);
+        if (nextTeamId) {
+          writeBrowserCookie(
+            PREF_KEYS.lastTeamCookie,
+            formatLastTeamCookieValue(scheduleId, nextTeamId)
+          );
+        }
+
+        setSelectedGroupId((prev) =>
+          resolveOwningGroupId(data.snapshot, nextTeamId, prev)
+        );
+        return data;
+      } catch {
+        // Offline or network blip; keep cached state
+        return null;
+      }
+    },
+    []
+  );
+
+  // Hydrate client viewport, online state, and saved preferences once on mount
   useEffect(() => {
     const updateViewport = () => setViewportWidth(window.innerWidth);
     updateViewport();
@@ -389,12 +460,55 @@ export function TournamentApp({
       if (savedAuth && ["guest", "apple", "google"].includes(savedAuth)) {
         setAuthProvider(savedAuth);
       }
-      const savedTeam = localStorage.getItem(`hts_team_${selectedScheduleId}`);
-      if (
-        savedTeam &&
-        initialPayload.snapshot.teams.some((t) => t.teamId === savedTeam)
-      ) {
-        setPinnedTeamId(savedTeam);
+
+      const supportedIds = initialTournaments.map((t) => t.scheduleId);
+      const clientPrefs = readClientPreferences(localStorage, supportedIds);
+
+      if (!initialHasOnboarded && clientPrefs.hasOnboarded) {
+        // Returning visitor whose cookies were cleared or who loaded an offline cached shell
+        const targetScheduleId =
+          clientPrefs.scheduleId ?? initialPayload.snapshot.scheduleId;
+        writeOnboardingCompletion(targetScheduleId, clientPrefs.pinnedTeamId);
+        setShowOnboarding(false);
+        if (targetScheduleId !== initialPayload.snapshot.scheduleId) {
+          setSelectedScheduleId(targetScheduleId);
+          etagRef.current = null;
+          void fetchTournament(targetScheduleId, false, clientPrefs.pinnedTeamId);
+        } else if (
+          clientPrefs.pinnedTeamId &&
+          initialPayload.snapshot.teams.some(
+            (t) => t.teamId === clientPrefs.pinnedTeamId
+          )
+        ) {
+          setPinnedTeamId(clientPrefs.pinnedTeamId);
+          setSelectedGroupId(
+            resolveOwningGroupId(
+              initialPayload.snapshot,
+              clientPrefs.pinnedTeamId
+            )
+          );
+        }
+      } else if (initialHasOnboarded) {
+        const savedTeam = readSavedTeamForSchedule(
+          initialPayload.snapshot.scheduleId
+        );
+        if (
+          savedTeam &&
+          savedTeam !== initialPinnedTeamId &&
+          initialPayload.snapshot.teams.some((t) => t.teamId === savedTeam)
+        ) {
+          setPinnedTeamId(savedTeam);
+          setSelectedGroupId(
+            resolveOwningGroupId(initialPayload.snapshot, savedTeam)
+          );
+          writeBrowserCookie(
+            PREF_KEYS.lastTeamCookie,
+            formatLastTeamCookieValue(
+              initialPayload.snapshot.scheduleId,
+              savedTeam
+            )
+          );
+        }
       }
     } catch {
       // ignore storage errors
@@ -405,7 +519,19 @@ export function TournamentApp({
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
     };
-  }, [initialPayload.snapshot.teams, selectedScheduleId]);
+  }, [
+    fetchTournament,
+    initialHasOnboarded,
+    initialPayload.snapshot,
+    initialPinnedTeamId,
+    initialTournaments,
+  ]);
+
+  // Keep page title synchronized with active tournament when not in first-time setup
+  useEffect(() => {
+    if (showOnboarding) return;
+    document.title = `${payload.snapshot.title} | Hockey Tournament Standings`;
+  }, [payload.snapshot.title, showOnboarding]);
 
   // Hydrate per-tournament sportsmanship point rule preference from localStorage
   useEffect(() => {
@@ -482,67 +608,77 @@ export function TournamentApp({
     if (owningGroup) {
       setSelectedGroupId(owningGroup.id);
     }
-    try {
-      localStorage.setItem(`hts_team_${selectedScheduleId}`, teamId);
-    } catch {
-      // ignore
-    }
+    writePinnedTeamPreference(selectedScheduleId, teamId);
     setShowTeamPicker(false);
   };
 
-  // Load tournament payload when switching tournaments
-  const fetchTournament = useCallback(
-    async (scheduleId: string, useEtag = true) => {
-      try {
-        const headers: Record<string, string> = {};
-        if (useEtag && etagRef.current) {
-          headers["If-None-Match"] = etagRef.current;
-        }
-        const res = await fetch(`/api/tournaments/${scheduleId}`, { headers });
-        if (res.status === 304) return;
-        if (!res.ok) return;
-        const newEtag = res.headers.get("etag");
-        if (newEtag) etagRef.current = newEtag;
-        const data = (await res.json()) as TournamentPayload;
-        setPayload(data);
-
-        // Keep pinned team & active group aligned for newly selected tournament
-        let nextTeamId = "";
-        if (data.snapshot.teams.some((t) => t.teamId === pinnedTeamIdRef.current)) {
-          nextTeamId = pinnedTeamIdRef.current;
-        } else {
-          try {
-            const saved = localStorage.getItem(`hts_team_${scheduleId}`);
-            if (saved && data.snapshot.teams.some((t) => t.teamId === saved)) {
-              nextTeamId = saved;
-            }
-          } catch {
-            // ignore
-          }
-          if (!nextTeamId) {
-            const pref = data.snapshot.teams.find((t) =>
-              /coquitlam/i.test(t.teamName)
-            );
-            nextTeamId =
-              pref?.teamId ?? data.groupStandings[0]?.rows[0]?.teamId ?? "";
-          }
-        }
-        setPinnedTeamId(nextTeamId);
-
-        setSelectedGroupId((prev) => {
-          const owning = nextTeamId
-            ? data.snapshot.groups.find((g) => g.teamIds.includes(nextTeamId))
-            : undefined;
-          if (owning) return owning.id;
-          if (data.snapshot.groups.some((g) => g.id === prev)) return prev;
-          return data.snapshot.groups[0]?.id ?? "group-a";
-        });
-      } catch {
-        // Offline or network blip; keep cached state
-      }
+  // Prefetch tournament payload while user chooses their team during first-time setup
+  const handlePrefetchTournament = useCallback(
+    (scheduleId: string) => {
+      if (scheduleId === payload.snapshot.scheduleId) return;
+      if (prefetchedPayloadsRef.current.has(scheduleId)) return;
+      const promise = fetch(`/api/tournaments/${scheduleId}`)
+        .then((res) => (res.ok ? (res.json() as Promise<TournamentPayload>) : null))
+        .catch(() => null);
+      prefetchedPayloadsRef.current.set(scheduleId, promise);
     },
-    []
+    [payload.snapshot.scheduleId]
   );
+
+  // Complete first-time onboarding setup
+  const handleCompleteOnboarding = async (
+    scheduleId: string,
+    teamId: string
+  ) => {
+    writeOnboardingCompletion(scheduleId, teamId || null);
+    setSelectedScheduleId(scheduleId);
+    setSelectedGameId(null);
+    setReplayDateKey(null);
+    setAuditTeamId(null);
+    etagRef.current = null;
+
+    if (scheduleId === payload.snapshot.scheduleId) {
+      const resolvedTeam = resolvePinnedTeamForSnapshot(
+        payload.snapshot,
+        teamId
+      );
+      setPinnedTeamId(resolvedTeam);
+      setSelectedGroupId(
+        resolveOwningGroupId(payload.snapshot, resolvedTeam)
+      );
+      if (resolvedTeam) {
+        writePinnedTeamPreference(scheduleId, resolvedTeam);
+      }
+      setShowOnboarding(false);
+      if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+      return;
+    }
+
+    const prefetched = prefetchedPayloadsRef.current.get(scheduleId);
+    const data = prefetched ? await prefetched : null;
+    if (data) {
+      setPayload(data);
+      const resolvedTeam = resolvePinnedTeamForSnapshot(data.snapshot, teamId);
+      setPinnedTeamId(resolvedTeam);
+      setSelectedGroupId(resolveOwningGroupId(data.snapshot, resolvedTeam));
+      if (resolvedTeam) {
+        writePinnedTeamPreference(scheduleId, resolvedTeam);
+      }
+    } else {
+      await fetchTournament(scheduleId, false, teamId);
+    }
+
+    setShowOnboarding(false);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+  };
+
+  // Skip first-time setup with defaults
+  const handleSkipOnboarding = () => {
+    const defaultScheduleId = payload.snapshot.scheduleId;
+    writeOnboardingCompletion(defaultScheduleId, pinnedTeamId || null);
+    setShowOnboarding(false);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+  };
 
   // Switch tournament dropdown
   const handleSelectTournament = async (scheduleId: string) => {
@@ -551,11 +687,13 @@ export function TournamentApp({
     setReplayDateKey(null);
     setAuditTeamId(null);
     etagRef.current = null;
+    writeSelectedTournamentPreference(scheduleId);
     await fetchTournament(scheduleId, false);
   };
 
-  // Automatic 60-second polling interval
+  // Automatic 60-second polling interval (paused during initial setup)
   useEffect(() => {
+    if (showOnboarding) return;
     const intervalMs =
       Math.max(15, payload.snapshot.pollingIntervalSeconds || 60) * 1000;
     const timer = window.setInterval(() => {
@@ -568,6 +706,7 @@ export function TournamentApp({
     fetchTournament,
     payload.snapshot.pollingIntervalSeconds,
     selectedScheduleId,
+    showOnboarding,
   ]);
 
   // Manual live public re-scrape from games.pcaha.ca
@@ -1213,6 +1352,19 @@ export function TournamentApp({
       onToggleSportsmanship={handleToggleSportsmanship}
     />
   );
+
+  /* ==================== FIRST-TIME SETUP VIEW ==================== */
+  if (showOnboarding) {
+    return (
+      <FirstTimeSetup
+        tournaments={tournaments}
+        initialTeamsBySchedule={initialOnboardingTeams ?? {}}
+        onPrefetchTournament={handlePrefetchTournament}
+        onComplete={handleCompleteOnboarding}
+        onSkip={handleSkipOnboarding}
+      />
+    );
+  }
 
   /* ==================== DESKTOP WEB VIEW ==================== */
   if (activePlatform === "web") {

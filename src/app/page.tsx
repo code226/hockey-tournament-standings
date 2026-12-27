@@ -1,10 +1,19 @@
+import { cookies } from "next/headers";
 import {
   buildPlayoffBracket,
   computeAllGroupStandings,
 } from "@/lib/engine/standings";
-import { getDefaultTournamentConfig } from "@/lib/config/tournaments";
 import {
-  listAvailableTournaments,
+  getDefaultTournamentConfig,
+  getSupportedTournaments,
+  getTournamentConfig,
+} from "@/lib/config/tournaments";
+import {
+  resolveInitialPreferencesFromCookies,
+  resolvePinnedTeamForSnapshot,
+} from "@/lib/preferences/user-preferences";
+import {
+  listAvailableTournamentsWithOnboardingTeams,
   loadTournamentSnapshot,
 } from "@/lib/store/tournament-store";
 import { applyTournamentLogoMetadata } from "@/lib/branding/logos";
@@ -14,25 +23,38 @@ import type { TournamentSnapshot } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const defaultTournament = getDefaultTournamentConfig();
-  const [tournaments, loadedSnapshot] = await Promise.all([
-    listAvailableTournaments(),
-    loadTournamentSnapshot(defaultTournament.scheduleId),
-  ]);
+  const cookieStore = await cookies();
+  const supported = getSupportedTournaments();
+  const cookiePrefs = resolveInitialPreferencesFromCookies(
+    cookieStore,
+    supported.map((t) => t.scheduleId)
+  );
+
+  const selectedConfig =
+    (cookiePrefs.scheduleId
+      ? getTournamentConfig(cookiePrefs.scheduleId)
+      : null) ?? getDefaultTournamentConfig();
+
+  const [{ tournaments, onboardingTeamsBySchedule }, loadedSnapshot] =
+    await Promise.all([
+      listAvailableTournamentsWithOnboardingTeams(),
+      loadTournamentSnapshot(selectedConfig.scheduleId),
+    ]);
+
   const initialSnapshot: TournamentSnapshot =
     loadedSnapshot ??
     applyTournamentLogoMetadata({
-      scheduleId: defaultTournament.scheduleId,
-      title: defaultTournament.name,
+      scheduleId: selectedConfig.scheduleId,
+      title: selectedConfig.name,
       seasonLabel: "Tournament",
       dateRangeLabel: "",
-      sourceUrl: defaultTournament.sourceUrl,
+      sourceUrl: selectedConfig.sourceUrl,
       scrapedAt: new Date().toISOString(),
-      pollingIntervalSeconds: defaultTournament.pollingIntervalSeconds,
+      pollingIntervalSeconds: selectedConfig.pollingIntervalSeconds,
       teams: [],
       games: [],
-      groups: defaultTournament.explicitGroups ?? [],
-      ruleSet: defaultTournament.ruleSet,
+      groups: selectedConfig.explicitGroups ?? [],
+      ruleSet: selectedConfig.ruleSet,
       syncMeta: {
         source: "spordle-api",
         dataTier: "tier2-full",
@@ -43,6 +65,10 @@ export default async function HomePage() {
     });
   const initialStandings = computeAllGroupStandings(initialSnapshot);
   const initialBracket = buildPlayoffBracket(initialSnapshot, initialStandings);
+  const initialPinnedTeamId = resolvePinnedTeamForSnapshot(
+    initialSnapshot,
+    cookiePrefs.pinnedTeamId
+  );
 
   return (
     <TournamentApp
@@ -52,6 +78,11 @@ export default async function HomePage() {
         groupStandings: initialStandings,
         playoffBracket: initialBracket,
       }}
+      initialHasOnboarded={cookiePrefs.hasOnboarded}
+      initialPinnedTeamId={initialPinnedTeamId}
+      initialOnboardingTeams={
+        cookiePrefs.hasOnboarded ? undefined : onboardingTeamsBySchedule
+      }
     />
   );
 }
