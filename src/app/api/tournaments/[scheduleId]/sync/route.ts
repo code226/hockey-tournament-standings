@@ -4,7 +4,10 @@ import {
   buildPlayoffBracket,
   computeAllGroupStandings,
 } from "@/lib/engine/standings";
-import { syncTournamentFromPcaha } from "@/lib/store/tournament-store";
+import {
+  getSupportedTournamentsPollingContext,
+  syncTournamentFromPcaha,
+} from "@/lib/store/tournament-store";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +34,12 @@ export async function POST(
       canonicalId,
       force
     );
+    const { policy: polling } = await getSupportedTournamentsPollingContext(
+      canonicalId,
+      {
+        preloadedSnapshots: new Map([[canonicalId, snapshot]]),
+      }
+    );
     const groupStandings = computeAllGroupStandings(snapshot);
     const playoffBracket = buildPlayoffBracket(snapshot, groupStandings);
 
@@ -40,6 +49,7 @@ export async function POST(
         snapshot,
         groupStandings,
         playoffBracket,
+        polling,
       },
       {
         headers: {

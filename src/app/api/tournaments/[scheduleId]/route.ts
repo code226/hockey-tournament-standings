@@ -6,10 +6,11 @@ import {
   computeAllGroupStandings,
 } from "@/lib/engine/standings";
 import {
+  getSupportedTournamentsPollingContext,
   isSnapshotStale,
   loadTournamentSnapshot,
   syncTournamentFromPcaha,
-  triggerBackgroundSyncIfStale,
+  triggerBackgroundSyncForLiveTournaments,
 } from "@/lib/store/tournament-store";
 
 export const dynamic = "force-dynamic";
@@ -56,11 +57,21 @@ export async function GET(
     );
   }
 
-  // Non-blocking single-flight background refresh when snapshot exceeds 300s polling window
-  if (config && isSnapshotStale(snapshot)) {
-    const staleSnapshot = snapshot;
+  const nowMs = Date.now();
+  const preloaded = new Map([[canonicalId, snapshot]]);
+  const { policy: polling, liveEntries } =
+    await getSupportedTournamentsPollingContext(canonicalId, {
+      nowMs,
+      preloadedSnapshots: preloaded,
+    });
+
+  // Non-blocking single-flight background Spordle scrape (every 5 min) ONLY while a supported tournament is live
+  const staleLiveEntries = liveEntries.filter(
+    (entry) => !entry.snapshot || isSnapshotStale(entry.snapshot, nowMs)
+  );
+  if (staleLiveEntries.length > 0) {
     after(async () => {
-      await triggerBackgroundSyncIfStale(canonicalId, staleSnapshot);
+      await triggerBackgroundSyncForLiveTournaments(staleLiveEntries);
     });
   }
 
@@ -71,6 +82,7 @@ export async function GET(
     snapshot,
     groupStandings,
     playoffBracket,
+    polling,
   };
 
   const bodyStr = JSON.stringify(payload);

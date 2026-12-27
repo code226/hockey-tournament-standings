@@ -7,7 +7,11 @@ import type { SupportedTournamentConfig } from "@/lib/types";
 
 export const PCAHA_SCHEDULE_BASE_URL = "https://games.pcaha.ca/schedules";
 
-export const DEFAULT_POLLING_INTERVAL_SECONDS = 300;
+export const LIVE_SCRAPE_INTERVAL_SECONDS = 300;
+export const LIVE_FRONTEND_POLL_INTERVAL_SECONDS = 60;
+export const IDLE_FRONTEND_POLL_INTERVAL_SECONDS = 86_400;
+export const DEFAULT_POLLING_INTERVAL_SECONDS = LIVE_SCRAPE_INTERVAL_SECONDS;
+export const DEFAULT_TOURNAMENT_TIMEZONE = "America/Vancouver";
 
 /**
  * Extracts a canonical numeric PCAHA schedule ID from either a raw ID ("202755")
@@ -54,6 +58,9 @@ export const SUPPORTED_TOURNAMENTS: SupportedTournamentConfig[] = [
     name: "CMHA Gold Classic",
     ruleSet: U18C_GOLD_CLASSIC_RULES,
     groupNames: ["Gold Group", "Blue Group", "Black Group", "White Group"],
+    startDate: "2026-11-11",
+    endDate: "2026-11-15",
+    timeZone: DEFAULT_TOURNAMENT_TIMEZONE,
     pollingIntervalSeconds: DEFAULT_POLLING_INTERVAL_SECONDS,
     enabled: true,
     isDefault: true,
@@ -64,6 +71,9 @@ export const SUPPORTED_TOURNAMENTS: SupportedTournamentConfig[] = [
     name: "Abbotsford U15 Rec Tournament",
     ruleSet: U15C_TOURNAMENT_RULES,
     groupNames: ["All Teams"],
+    startDate: "2026-10-23",
+    endDate: "2026-10-25",
+    timeZone: DEFAULT_TOURNAMENT_TIMEZONE,
     pollingIntervalSeconds: DEFAULT_POLLING_INTERVAL_SECONDS,
     enabled: true,
   },
@@ -73,6 +83,9 @@ export const SUPPORTED_TOURNAMENTS: SupportedTournamentConfig[] = [
     name: "Pirates Cup Tournament - U15 C",
     ruleSet: U15C_TOURNAMENT_RULES,
     groupNames: ["Group A", "Group B"],
+    startDate: "2026-12-27",
+    endDate: "2026-12-30",
+    timeZone: DEFAULT_TOURNAMENT_TIMEZONE,
     pollingIntervalSeconds: DEFAULT_POLLING_INTERVAL_SECONDS,
     enabled: true,
   },
@@ -93,6 +106,9 @@ export const SUPPORTED_TOURNAMENTS: SupportedTournamentConfig[] = [
         teamIds: ["177912", "177930", "228526", "177921"],
       },
     ],
+    startDate: "2026-12-04",
+    endDate: "2026-12-06",
+    timeZone: DEFAULT_TOURNAMENT_TIMEZONE,
     pollingIntervalSeconds: DEFAULT_POLLING_INTERVAL_SECONDS,
     enabled: true,
   },

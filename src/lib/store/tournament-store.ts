@@ -1,5 +1,8 @@
 import type {
+  SupportedTournamentConfig,
+  TournamentLifecycleStatus,
   TournamentLogoSurfaceHint,
+  TournamentPollingPolicy,
   TournamentSnapshot,
 } from "@/lib/types";
 import {
@@ -8,10 +11,15 @@ import {
 } from "@/lib/branding/logos";
 import {
   DEFAULT_POLLING_INTERVAL_SECONDS,
+  LIVE_SCRAPE_INTERVAL_SECONDS,
   getSupportedTournaments,
   getTournamentConfig,
 } from "@/lib/config/tournaments";
 import { inferCrossPoolPlayoffGames } from "@/lib/engine/standings";
+import {
+  evaluateTournamentActivity,
+  resolveTournamentPollingPolicy,
+} from "@/lib/schedules/tournament-activity";
 import { scrapeSpordleSchedule } from "@/lib/scraper/spordle-api-scraper";
 import type { OnboardingTeamOption } from "@/lib/preferences/user-preferences";
 import {
@@ -34,6 +42,8 @@ export interface TournamentSummary {
   gameCount: number;
   source: string;
   scrapedAt: string;
+  isLive?: boolean;
+  lifecycleStatus?: TournamentLifecycleStatus;
 }
 
 function applyOverrides(
@@ -216,18 +226,86 @@ export function extractOnboardingTeamsFromSnapshot(
   return options;
 }
 
-export async function listAvailableTournamentsWithOnboardingTeams(): Promise<{
+export interface LiveTournamentEntry {
+  config: SupportedTournamentConfig;
+  snapshot: TournamentSnapshot | null;
+}
+
+export async function getSupportedTournamentsPollingContext(
+  currentScheduleId: string,
+  options?: {
+    nowMs?: number;
+    preloadedSnapshots?: Map<string, TournamentSnapshot | null>;
+  }
+): Promise<{
+  policy: TournamentPollingPolicy;
+  liveEntries: LiveTournamentEntry[];
+}> {
+  const nowMs = options?.nowMs ?? Date.now();
+  const configured = getSupportedTournaments();
+  const snapshots = await Promise.all(
+    configured.map((config) => {
+      if (options?.preloadedSnapshots?.has(config.scheduleId)) {
+        return Promise.resolve(
+          options.preloadedSnapshots.get(config.scheduleId) ?? null
+        );
+      }
+      return loadTournamentSnapshot(config.scheduleId);
+    })
+  );
+
+  const entries: LiveTournamentEntry[] = configured.map((config, idx) => ({
+    config,
+    snapshot: snapshots[idx],
+  }));
+
+  const { policy, activitiesByScheduleId } = resolveTournamentPollingPolicy({
+    currentScheduleId,
+    entries,
+    nowMs,
+  });
+
+  const liveEntries = entries.filter(
+    (entry) => activitiesByScheduleId.get(entry.config.scheduleId)?.inProgress
+  );
+
+  return { policy, liveEntries };
+}
+
+export async function listAvailableTournamentsWithOnboardingTeams(
+  options?: {
+    currentScheduleId?: string;
+    nowMs?: number;
+  }
+): Promise<{
   tournaments: TournamentSummary[];
   onboardingTeamsBySchedule: Record<string, OnboardingTeamOption[]>;
+  polling: TournamentPollingPolicy;
+  snapshotsBySchedule: Map<string, TournamentSnapshot | null>;
 }> {
+  const nowMs = options?.nowMs ?? Date.now();
   const configured = getSupportedTournaments();
   const snapshots = await Promise.all(
     configured.map((config) => loadTournamentSnapshot(config.scheduleId))
   );
 
+  const snapshotsBySchedule = new Map<string, TournamentSnapshot | null>();
+  const entries = configured.map((config, idx) => {
+    snapshotsBySchedule.set(config.scheduleId, snapshots[idx]);
+    return { config, snapshot: snapshots[idx] };
+  });
+
+  const currentId = options?.currentScheduleId ?? configured[0]?.scheduleId ?? "";
+  const { policy, activitiesByScheduleId } = resolveTournamentPollingPolicy({
+    currentScheduleId: currentId,
+    entries,
+    nowMs,
+  });
+
   const onboardingTeamsBySchedule: Record<string, OnboardingTeamOption[]> = {};
   const tournaments: TournamentSummary[] = configured.map((config, idx) => {
     const snap = snapshots[idx];
+    const activity = activitiesByScheduleId.get(config.scheduleId);
     if (snap) {
       onboardingTeamsBySchedule[snap.scheduleId] =
         extractOnboardingTeamsFromSnapshot(snap);
@@ -242,6 +320,8 @@ export async function listAvailableTournamentsWithOnboardingTeams(): Promise<{
         gameCount: snap.games.length,
         source: snap.syncMeta.source,
         scrapedAt: snap.scrapedAt,
+        isLive: activity?.inProgress ?? false,
+        lifecycleStatus: activity?.status ?? "unknown",
       };
     }
     onboardingTeamsBySchedule[config.scheduleId] = [];
@@ -257,10 +337,17 @@ export async function listAvailableTournamentsWithOnboardingTeams(): Promise<{
       gameCount: 0,
       source: "spordle-api",
       scrapedAt: "",
+      isLive: activity?.inProgress ?? false,
+      lifecycleStatus: activity?.status ?? "unknown",
     };
   });
 
-  return { tournaments, onboardingTeamsBySchedule };
+  return {
+    tournaments,
+    onboardingTeamsBySchedule,
+    polling: policy,
+    snapshotsBySchedule,
+  };
 }
 
 export async function listAvailableTournaments(): Promise<TournamentSummary[]> {
@@ -343,9 +430,10 @@ export async function syncTournamentFromPcaha(
 
 /**
  * Single-flight background refresh helper intended for Next.js `after()`.
- * Checks if `snapshot` is older than its pollingIntervalSeconds (default 300s) and
- * acquires a distributed Redis/local lock for that interval so only one serverless
- * instance invokes Spordle across concurrent spectator requests.
+ * Only scrapes Spordle when the tournament is actively in progress AND `snapshot`
+ * is older than its 5-minute (300s) scrape interval. Acquires a distributed
+ * Redis/local lock for that interval so only one serverless instance invokes
+ * Spordle across concurrent spectator requests.
  */
 export async function triggerBackgroundSyncIfStale(
   scheduleId: string,
@@ -357,14 +445,24 @@ export async function triggerBackgroundSyncIfStale(
 ): Promise<boolean> {
   const config = getTournamentConfig(scheduleId);
   if (!config) return false;
-  if (!isSnapshotStale(snapshot, options?.nowMs)) return false;
+  const nowMs = options?.nowMs ?? Date.now();
+  const activity = evaluateTournamentActivity(
+    {
+      scheduleId: config.scheduleId,
+      config,
+      snapshot,
+    },
+    nowMs
+  );
+  if (!activity.inProgress) return false;
+  if (!isSnapshotStale(snapshot, nowMs)) return false;
 
   const canonicalId = config.scheduleId;
   const adapter = getStorageAdapter();
   const intervalSeconds =
     snapshot.pollingIntervalSeconds ||
     config.pollingIntervalSeconds ||
-    DEFAULT_POLLING_INTERVAL_SECONDS;
+    LIVE_SCRAPE_INTERVAL_SECONDS;
 
   let acquired = false;
   try {
@@ -408,4 +506,52 @@ export async function triggerBackgroundSyncIfStale(
     await adapter.setSnapshot(staleCopy).catch(() => undefined);
     return false;
   }
+}
+
+/**
+ * Refreshes every currently in-progress supported tournament whose snapshot is
+ * missing or older than the 5-minute (300s) scrape interval. Does nothing when
+ * no tournament is in progress.
+ */
+export async function triggerBackgroundSyncForLiveTournaments(
+  liveEntries: LiveTournamentEntry[],
+  options?: {
+    scraper?: typeof scrapeSpordleSchedule;
+    nowMs?: number;
+  }
+): Promise<string[]> {
+  if (liveEntries.length === 0) return [];
+  const nowMs = options?.nowMs ?? Date.now();
+  const synced: string[] = [];
+
+  for (const entry of liveEntries) {
+    if (!entry.snapshot) {
+      try {
+        const res = await syncTournamentFromPcaha(entry.config.scheduleId, false, {
+          scraper: options?.scraper,
+          lockTtlSeconds: LIVE_SCRAPE_INTERVAL_SECONDS,
+        });
+        if (!res.skippedDueToCooldown) {
+          synced.push(entry.config.scheduleId);
+        }
+      } catch {
+        // Non-blocking background sync; keep serving cached data
+      }
+      continue;
+    }
+
+    const didSync = await triggerBackgroundSyncIfStale(
+      entry.config.scheduleId,
+      entry.snapshot,
+      {
+        scraper: options?.scraper,
+        nowMs,
+      }
+    );
+    if (didSync) {
+      synced.push(entry.config.scheduleId);
+    }
+  }
+
+  return synced;
 }

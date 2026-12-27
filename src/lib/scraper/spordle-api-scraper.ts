@@ -1459,6 +1459,27 @@ export async function scrapeSpordleSchedule(
   );
 
   const firstSchedule = rawGames.find((g) => g.schedule)?.schedule;
+  const timeZone =
+    rawGames[0]?.timezone ||
+    prev?.timeZone ||
+    config?.timeZone ||
+    DEFAULT_TIMEZONE;
+  const sortedGameDates = mappedGames
+    .map((g) => g.isoDate.match(/^(\d{4}-\d{2}-\d{2})/)?.[0] ?? null)
+    .filter((d): d is string => Boolean(d))
+    .sort();
+  const extractDate = (raw: string | null | undefined) =>
+    raw?.trim().match(/^(\d{4}-\d{2}-\d{2})/)?.[0];
+  const startDate =
+    extractDate(firstSchedule?.startDate) ??
+    sortedGameDates[0] ??
+    prev?.startDate ??
+    config?.startDate;
+  const endDate =
+    extractDate(firstSchedule?.endDate) ??
+    sortedGameDates[sortedGameDates.length - 1] ??
+    prev?.endDate ??
+    config?.endDate;
   const title =
     firstSchedule?.name?.trim() ||
     config?.name ||
@@ -1471,7 +1492,7 @@ export async function scrapeSpordleSchedule(
     formatDateRangeLabel(
       firstSchedule?.startDate,
       firstSchedule?.endDate,
-      rawGames[0]?.timezone || DEFAULT_TIMEZONE
+      timeZone
     ) ||
     prev?.dateRangeLabel ||
     "";
@@ -1481,6 +1502,9 @@ export async function scrapeSpordleSchedule(
     title,
     seasonLabel,
     dateRangeLabel,
+    startDate,
+    endDate,
+    timeZone,
     sourceUrl,
     logoUrl: prev?.logoUrl,
     logoAlt: prev?.logoAlt,
