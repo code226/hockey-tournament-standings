@@ -26,6 +26,7 @@ import {
 import { GamePlayerStatsSection } from "@/components/GamePlayerStatsSection";
 import { MyTeamHeroBanner } from "@/components/MyTeamHeroBanner";
 import { PlayerStatsView } from "@/components/PlayerStatsView";
+import { SettingsDialog } from "@/components/SettingsDialog";
 import { TournamentLogo } from "@/components/TournamentLogo";
 import type { TournamentSummary } from "@/lib/store/tournament-store";
 import type {
@@ -206,8 +207,28 @@ function ChevronDownIcon() {
       strokeWidth="2.3"
       strokeLinecap="round"
       strokeLinejoin="round"
+      aria-hidden="true"
     >
       <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}
+
+function SettingsGearIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
     </svg>
   );
 }
@@ -250,6 +271,7 @@ export function TournamentApp({
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [showTeamPicker, setShowTeamPicker] = useState<boolean>(false);
+  const [showSettings, setShowSettings] = useState<boolean>(false);
   const [teamSearch, setTeamSearch] = useState<string>("");
   const [debugEnabled, setDebugEnabled] = useState<boolean>(false);
   const [playerStatsDebugEnabled, setPlayerStatsDebugEnabled] =
@@ -332,12 +354,14 @@ export function TournamentApp({
     try {
       const params = new URLSearchParams(window.location.search);
       const debugParam = params.get("debug");
-      if (debugParam === "1") {
+      if (debugParam === "0") {
+        sessionStorage.removeItem("hts_debug_replay");
+        sessionStorage.removeItem("hts_debug_player_stats");
+      } else if (debugParam === "1") {
         setDebugEnabled(true);
         sessionStorage.setItem("hts_debug_replay", "1");
       } else if (
         debugParam !== "99" &&
-        debugParam !== "0" &&
         sessionStorage.getItem("hts_debug_replay") === "1"
       ) {
         setDebugEnabled(true);
@@ -431,12 +455,6 @@ export function TournamentApp({
     } catch {
       // ignore
     }
-  };
-
-  const handleCycleStyle = () => {
-    const order: PlatformPreference[] = ["auto", "ios", "material3", "web"];
-    const next = order[(order.indexOf(stylePref) + 1) % order.length];
-    handleStyleChange(next);
   };
 
   const handleAuthSelect = (provider: AuthProvider) => {
@@ -1089,7 +1107,7 @@ export function TournamentApp({
     );
   };
 
-  /* ---------- Team Picker / Device Sign-In Modal ---------- */
+  /* ---------- Team Picker Modal ---------- */
   const renderTeamPickerModal = () => {
     if (!showTeamPicker) return null;
     const filteredTeams = snapshot.teams.filter(
@@ -1108,12 +1126,11 @@ export function TournamentApp({
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl font-bold">
-              Pin your team &amp; device style
-            </h2>
+            <h2 className="font-display text-xl font-bold">Pin your team</h2>
             <button
+              type="button"
               onClick={() => setShowTeamPicker(false)}
-              className="text-sm font-semibold text-[#0e6396] px-2 py-1"
+              className="text-sm font-semibold text-[#0e6396] px-2 py-1 cursor-pointer"
             >
               Done
             </button>
@@ -1127,7 +1144,7 @@ export function TournamentApp({
             className="w-full bg-white border border-[#deded6] rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#0e6396]"
           />
 
-          <div className="bg-white rounded-2xl overflow-y-auto max-h-60 divide-y divide-[#efefe9] border border-[#efefe9]">
+          <div className="bg-white rounded-2xl overflow-y-auto max-h-72 divide-y divide-[#efefe9] border border-[#efefe9]">
             {filteredTeams.map((t) => {
               const grp = snapshot.groups.find((g) =>
                 g.teamIds.includes(t.teamId)
@@ -1135,9 +1152,10 @@ export function TournamentApp({
               const isPinned = t.teamId === pinnedTeamId;
               return (
                 <button
+                  type="button"
                   key={t.teamId}
                   onClick={() => handlePinTeam(t.teamId)}
-                  className={`w-full text-left px-4 py-3 flex items-center justify-between text-sm transition ${
+                  className={`w-full text-left px-4 py-3 flex items-center justify-between text-sm transition cursor-pointer ${
                     isPinned ? "bg-[#fbf89b] font-bold" : "hover:bg-[#f8f8f4]"
                   }`}
                 >
@@ -1156,108 +1174,25 @@ export function TournamentApp({
               );
             })}
           </div>
-
-          {/* Device Sign-In & Design Language Affinity */}
-          <div className="border-t border-[#e7e7e0] pt-3 flex flex-col gap-2">
-            <div className="text-xs font-semibold text-[#6b6b64]">
-              Device sign-in &amp; adaptive design language
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                onClick={() => handleAuthSelect("apple")}
-                className={`rounded-xl px-3 py-2 text-xs font-bold border transition ${
-                  authProvider === "apple"
-                    ? "bg-black text-white border-black"
-                    : "bg-white text-black border-[#d8d8d0]"
-                }`}
-              >
-                Apple (iOS)
-              </button>
-              <button
-                onClick={() => handleAuthSelect("google")}
-                className={`rounded-xl px-3 py-2 text-xs font-bold border transition ${
-                  authProvider === "google"
-                    ? "bg-[#0e6396] text-white border-[#0e6396]"
-                    : "bg-white text-black border-[#d8d8d0]"
-                }`}
-              >
-                Google (M3)
-              </button>
-              <button
-                onClick={() => {
-                  handleAuthSelect("guest");
-                  handleStyleChange("auto");
-                }}
-                className={`rounded-xl px-3 py-2 text-xs font-bold border transition ${
-                  authProvider === "guest"
-                    ? "bg-[#e8e8df] text-black border-[#c9c9c0]"
-                    : "bg-white text-black border-[#d8d8d0]"
-                }`}
-              >
-                Guest (Auto)
-              </button>
-            </div>
-            <div className="flex items-center justify-between text-xs text-[#6b6b64] pt-1">
-              <span>Preview style:</span>
-              <div className="flex gap-1.5">
-                {(["auto", "ios", "material3", "web"] as PlatformPreference[]).map(
-                  (s) => (
-                    <button
-                      key={s}
-                      onClick={() => handleStyleChange(s)}
-                      className={`px-2 py-1 rounded-md font-semibold ${
-                        stylePref === s
-                          ? "bg-black text-white"
-                          : "bg-white border border-[#d8d8d0] text-[#333]"
-                      }`}
-                    >
-                      {s}
-                    </button>
-                  )
-                )}
-              </div>
-            </div>
-            <div className="flex items-center justify-between text-xs text-[#6b6b64] pt-1 border-t border-[#e5e5de]">
-              <span>
-                Sportsmanship point (+{snapshot.ruleSet.sportsmanship.points}):
-              </span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={includeSportsmanship}
-                data-testid="modal-sp-rule-toggle"
-                onClick={() => handleToggleSportsmanship(!includeSportsmanship)}
-                className={`px-2.5 py-1 rounded-md font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e6396] ${
-                  includeSportsmanship
-                    ? "bg-[#0e6396] text-white"
-                    : "bg-white border border-[#d8d8d0] text-[#333]"
-                }`}
-              >
-                {includeSportsmanship ? "Included" : "Excluded"}
-              </button>
-            </div>
-            <div className="flex items-center justify-between text-xs text-[#6b6b64] pt-1 border-t border-[#e5e5de]">
-              <span>Debug date replay (Shift+D):</span>
-              <button
-                type="button"
-                onClick={() => {
-                  handleToggleDebug(!debugEnabled);
-                  setShowTeamPicker(false);
-                }}
-                className={`px-2.5 py-1 rounded-md font-bold cursor-pointer ${
-                  debugEnabled
-                    ? "bg-[#1d3447] text-[#ffce29]"
-                    : "bg-white border border-[#d8d8d0] text-[#333]"
-                }`}
-              >
-                {debugEnabled ? "On" : "Off"}
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     );
   };
+
+  const settingsDialogNode = (
+    <SettingsDialog
+      open={showSettings}
+      onClose={() => setShowSettings(false)}
+      authProvider={authProvider}
+      stylePref={stylePref}
+      includeSportsmanship={includeSportsmanship}
+      sportsmanshipPoints={snapshot.ruleSet.sportsmanship.points}
+      tournamentTitle={snapshot.title}
+      onSelectAuth={handleAuthSelect}
+      onSelectStyle={handleStyleChange}
+      onToggleSportsmanship={handleToggleSportsmanship}
+    />
+  );
 
   /* ==================== DESKTOP WEB VIEW ==================== */
   if (activePlatform === "web") {
@@ -1381,10 +1316,14 @@ export function TournamentApp({
             </button>
 
             <button
-              onClick={handleCycleStyle}
-              className="border border-[#484848] rounded-[10px] px-3 py-1.5 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/10 transition cursor-pointer shrink-0"
+              type="button"
+              onClick={() => setShowSettings(true)}
+              aria-label="Settings"
+              title="Settings"
+              data-testid="settings-button"
+              className="inline-flex items-center justify-center min-w-[34px] min-h-[34px] border border-[#484848] rounded-[10px] p-1.5 text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5e236] transition cursor-pointer shrink-0"
             >
-              Style: {stylePref}
+              <SettingsGearIcon />
             </button>
           </div>
         </header>
@@ -1830,6 +1769,7 @@ export function TournamentApp({
         )}
 
         {renderTeamPickerModal()}
+        {settingsDialogNode}
         <TeamCalculationAuditModal
           audit={auditPayload}
           onClose={() => setAuditTeamId(null)}
@@ -1964,28 +1904,32 @@ export function TournamentApp({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 shrink-0 text-[13px] text-[#6f6f68]">
-                  <button
-                    onClick={handleCycleStyle}
-                    className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-black/5 text-[#333]"
-                    title="Switch iOS / Material 3 / Web preview"
-                  >
-                    {isMaterial ? "M3" : "iOS"}
-                  </button>
+                <div className="flex items-center gap-2 shrink-0 text-[13px] text-[#6f6f68]">
                   <span className="inline-flex items-center gap-1.5" suppressHydrationWarning>
                     <span className="w-2 h-2 rounded-full bg-[#0e6396]" />
                     {isMaterial ? updatedTimeLabel : `Updated ${updatedTimeLabel}`}
                   </span>
                   {isMaterial && (
                     <button
+                      type="button"
                       onClick={handleLiveSync}
                       disabled={isSyncing}
                       aria-label="Sync latest schedule"
-                      className="text-black p-0.5 cursor-pointer"
+                      className="inline-flex items-center justify-center min-w-[30px] min-h-[30px] text-black p-1 rounded-full hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e6396] cursor-pointer"
                     >
                       <RefreshIcon spinning={isSyncing} />
                     </button>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => setShowSettings(true)}
+                    aria-label="Settings"
+                    title="Settings"
+                    data-testid="settings-button"
+                    className="inline-flex items-center justify-center min-w-[30px] min-h-[30px] rounded-full text-[#222] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e6396] transition cursor-pointer"
+                  >
+                    <SettingsGearIcon />
+                  </button>
                 </div>
               </div>
 
@@ -2668,6 +2612,7 @@ export function TournamentApp({
         </nav>
 
         {renderTeamPickerModal()}
+        {settingsDialogNode}
         <TeamCalculationAuditModal
           audit={auditPayload}
           onClose={() => setAuditTeamId(null)}

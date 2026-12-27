@@ -37,3 +37,14 @@ body {
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
