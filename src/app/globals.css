@@ -48,3 +48,110 @@ dialog::backdrop {
   overscroll-behavior: contain;
 }
 
+/* Interactive 1-5 star rating control (native range input with distinct empty/filled star masks) */
+input[type="range"].hts-star-rating {
+  --star-size: clamp(2.5rem, 11vw, 2.75rem);
+  --min: 1;
+  --max: 5;
+  --step: 1;
+  --control-value: 0;
+  --color-star-filled: #c77d00;
+  --color-star-empty: #8c8c84;
+  --icon-star-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 2.8l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.34l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93L12 2.8z'/%3E%3C/svg%3E");
+  --icon-star-filled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 2.8l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.34l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93L12 2.8z'/%3E%3C/svg%3E");
+  --_dir: to right;
+  --_edge: left;
+  --_raw-preview: calc(var(--min) - var(--step) / 2 + var(--pointer-x) * (var(--max) - var(--min) + var(--step)));
+  --_preview-value: clamp(var(--min), round(nearest, var(--_raw-preview), var(--step)), var(--max));
+  --_display-value: var(--_preview-value, var(--control-value));
+  --_fill-stop: calc(var(--_display-value) * var(--star-size));
+  --_stars-bg: linear-gradient(
+    var(--_dir),
+    var(--color-star-filled) var(--_fill-stop),
+    var(--color-star-empty) 0
+  );
+  --_mask-empty: var(--icon-star-empty) 0 0 / var(--star-size) var(--star-size) repeat-x;
+  --_mask-filled: var(--icon-star-filled) 0 0 / var(--star-size) var(--star-size) repeat-x;
+  --_mask-clip: linear-gradient(var(--_dir), #000 var(--_fill-stop), transparent 0);
+
+  display: block;
+  inline-size: calc(var(--max) * var(--star-size));
+  block-size: var(--star-size);
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].hts-star-rating:dir(rtl) {
+  --_dir: to left;
+  --_edge: right;
+}
+
+input[type="range"].hts-star-rating:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 4px;
+}
+
+input[type="range"].hts-star-rating:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+input[type="range"].hts-star-rating::-webkit-slider-runnable-track {
+  block-size: 100%;
+  background: var(--_stars-bg);
+  mask: var(--_mask-empty) add, var(--_mask-clip) intersect, var(--_mask-filled);
+  mask-position: var(--_edge) 0 top 0, 0 0, var(--_edge) 0 top 0;
+}
+
+input[type="range"].hts-star-rating::-moz-range-track {
+  block-size: 100%;
+  background: var(--_stars-bg);
+  mask: var(--_mask-empty) add, var(--_mask-clip) intersect, var(--_mask-filled);
+  mask-position: var(--_edge) 0 top 0, 0 0, var(--_edge) 0 top 0;
+}
+
+input[type="range"].hts-star-rating::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: var(--star-size);
+  block-size: 100%;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+input[type="range"].hts-star-rating::-moz-range-thumb {
+  inline-size: var(--star-size);
+  block-size: 100%;
+  border: 0;
+  background: transparent;
+}
+
+@media (forced-colors: active) {
+  input[type="range"].hts-star-rating {
+    --color-star-filled: Highlight;
+    --color-star-empty: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  input[type="range"].hts-star-rating::-webkit-slider-runnable-track,
+  input[type="range"].hts-star-rating::-webkit-slider-thumb,
+  input[type="range"].hts-star-rating::-moz-range-track,
+  input[type="range"].hts-star-rating::-moz-range-thumb {
+    forced-color-adjust: none;
+  }
+}
+
+.hts-feedback-textarea {
+  field-sizing: content;
+  height: auto;
+  width: 100%;
+  min-block-size: 3lh;
+  max-block-size: 8lh;
+}
+
+

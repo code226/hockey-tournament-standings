@@ -1,4 +1,4 @@
-const CACHE_NAME = "hockey-standings-v4";
+const CACHE_NAME = "hockey-standings-v5";
 const SHELL_ASSETS = [
   "/",
   "/manifest.webmanifest",
@@ -58,6 +58,11 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(() => caches.match(request))
     );
+    return;
+  }
+
+  // Never cache other API routes (e.g. authenticated /api/feedback queries)
+  if (url.pathname.startsWith("/api/")) {
     return;
   }
 
