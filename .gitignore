@@ -24,3 +24,6 @@ next-env.d.ts
 # Logs
 *.log
 npm-debug.log*
+
+# Local runtime feedback storage
+data/feedback.json

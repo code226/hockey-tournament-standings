@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useId, useRef } from "react";
-import type { PlatformPreference } from "@/lib/types";
+import { FeedbackPromptCard } from "@/components/FeedbackPromptCard";
+import type { PlatformPreference, PlatformStyle } from "@/lib/types";
 
 export type SettingsAuthProvider = "guest" | "apple" | "google";
 
@@ -10,12 +11,16 @@ interface SettingsDialogProps {
   onClose: () => void;
   authProvider: SettingsAuthProvider;
   stylePref: PlatformPreference;
+  activePlatform: PlatformStyle;
   includeSportsmanship: boolean;
   sportsmanshipPoints: number;
+  scheduleId: string;
   tournamentTitle: string;
+  lastFeedbackRating: 1 | 2 | 3 | 4 | 5 | null;
   onSelectAuth: (provider: SettingsAuthProvider) => void;
   onSelectStyle: (style: PlatformPreference) => void;
   onToggleSportsmanship: (next: boolean) => void;
+  onFeedbackSubmitted: (rating: 1 | 2 | 3 | 4 | 5) => void;
 }
 
 export function SettingsDialog({
@@ -23,12 +28,16 @@ export function SettingsDialog({
   onClose,
   authProvider,
   stylePref,
+  activePlatform,
   includeSportsmanship,
   sportsmanshipPoints,
+  scheduleId,
   tournamentTitle,
+  lastFeedbackRating,
   onSelectAuth,
   onSelectStyle,
   onToggleSportsmanship,
+  onFeedbackSubmitted,
 }: SettingsDialogProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const titleId = useId();
@@ -229,6 +238,16 @@ export function SettingsDialog({
             </button>
           </div>
         </section>
+
+        {/* On-demand Rate & feedback card */}
+        <FeedbackPromptCard
+          variant="settings"
+          platform={activePlatform}
+          scheduleId={scheduleId}
+          tournamentTitle={tournamentTitle}
+          alreadySubmittedRating={lastFeedbackRating}
+          onSubmitted={onFeedbackSubmitted}
+        />
       </div>
     </dialog>
   );

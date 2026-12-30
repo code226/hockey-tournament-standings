@@ -23,12 +23,23 @@ import {
   DebugDateReplayBar,
   TeamCalculationAuditModal,
 } from "@/components/DebugDateReplayBar";
+import { FeedbackPromptCard } from "@/components/FeedbackPromptCard";
 import { FirstTimeSetup } from "@/components/FirstTimeSetup";
 import { GamePlayerStatsSection } from "@/components/GamePlayerStatsSection";
 import { MyTeamHeroBanner } from "@/components/MyTeamHeroBanner";
 import { PlayerStatsView } from "@/components/PlayerStatsView";
 import { SettingsDialog } from "@/components/SettingsDialog";
 import { TournamentLogo } from "@/components/TournamentLogo";
+import {
+  dismissInlineFeedbackPrompt,
+  flushPendingFeedback,
+  markFeedbackSubmitted,
+  markInlineFeedbackPromptShown,
+  readClientFeedbackState,
+  shouldShowInlineFeedbackPrompt,
+  type ClientFeedbackState,
+} from "@/lib/feedback/feedback-client";
+import { hasHeroTeamFinishedTournament } from "@/lib/feedback/hero-team-completion";
 import {
   formatLastTeamCookieValue,
   PREF_KEYS,
@@ -308,9 +319,54 @@ export function TournamentApp({
   const [spRuleBySchedule, setSpRuleBySchedule] = useState<
     Record<string, boolean>
   >({});
+  const [feedbackHydrated, setFeedbackHydrated] = useState<boolean>(false);
+  const [feedbackStorageAvailable, setFeedbackStorageAvailable] =
+    useState<boolean>(false);
+  const [feedbackState, setFeedbackState] = useState<ClientFeedbackState>({
+    status: "eligible",
+    promptedAt: null,
+    dismissedAt: null,
+    submittedAt: null,
+    lastRating: null,
+    promptedScheduleId: null,
+  });
+  const [inlinePromptActiveThisSession, setInlinePromptActiveThisSession] =
+    useState<boolean>(false);
+  const [inlinePromptClosedThisSession, setInlinePromptClosedThisSession] =
+    useState<boolean>(false);
 
   const etagRef = useRef<string | null>(null);
   const lastPollAtRef = useRef<number>(Date.now());
+
+  const handleInlineFeedbackViewed = useCallback(() => {
+    setInlinePromptActiveThisSession(true);
+    const next = markInlineFeedbackPromptShown(payload.snapshot.scheduleId);
+    setFeedbackState(next);
+  }, [payload.snapshot.scheduleId]);
+
+  const handleInlineFeedbackDismiss = useCallback(() => {
+    const next = dismissInlineFeedbackPrompt(payload.snapshot.scheduleId);
+    setFeedbackState(next);
+    setInlinePromptClosedThisSession(true);
+  }, [payload.snapshot.scheduleId]);
+
+  const handleInlineFeedbackSubmitted = useCallback(
+    (rating: 1 | 2 | 3 | 4 | 5) => {
+      setInlinePromptActiveThisSession(true);
+      const next = markFeedbackSubmitted(rating, payload.snapshot.scheduleId);
+      setFeedbackState(next);
+    },
+    [payload.snapshot.scheduleId]
+  );
+
+  const handleSettingsFeedbackSubmitted = useCallback(
+    (rating: 1 | 2 | 3 | 4 | 5) => {
+      const next = markFeedbackSubmitted(rating, payload.snapshot.scheduleId);
+      setFeedbackState(next);
+      setInlinePromptClosedThisSession(true);
+    },
+    [payload.snapshot.scheduleId]
+  );
 
   const includeSportsmanship =
     spRuleBySchedule[payload.snapshot.scheduleId] ??
@@ -429,10 +485,21 @@ export function TournamentApp({
     window.addEventListener("resize", updateViewport);
 
     setIsOffline(!navigator.onLine);
-    const onOnline = () => setIsOffline(false);
+    const onOnline = () => {
+      setIsOffline(false);
+      void flushPendingFeedback();
+    };
     const onOffline = () => setIsOffline(true);
     window.addEventListener("online", onOnline);
     window.addEventListener("offline", onOffline);
+
+    const fbSnapshot = readClientFeedbackState();
+    setFeedbackState(fbSnapshot.state);
+    setFeedbackStorageAvailable(fbSnapshot.storageAvailable);
+    setFeedbackHydrated(true);
+    if (navigator.onLine) {
+      void flushPendingFeedback();
+    }
 
     try {
       const params = new URLSearchParams(window.location.search);
@@ -695,6 +762,7 @@ export function TournamentApp({
     setSelectedGameId(null);
     setReplayDateKey(null);
     setAuditTeamId(null);
+    setInlinePromptActiveThisSession(false);
     etagRef.current = null;
     writeSelectedTournamentPreference(scheduleId);
     await fetchTournament(scheduleId, false);
@@ -1434,18 +1502,56 @@ export function TournamentApp({
     );
   };
 
+  const heroTeamFinished = hasHeroTeamFinishedTournament({
+    snapshot,
+    pinnedTeamId,
+    tournamentStatus:
+      debugEnabled && replayDateKey
+        ? undefined
+        : activePollingPolicy.tournamentStatus,
+  });
+
+  const canShowInlineFeedback =
+    feedbackHydrated &&
+    !showOnboarding &&
+    !selectedGame &&
+    !inlinePromptClosedThisSession &&
+    heroTeamFinished &&
+    (shouldShowInlineFeedbackPrompt({
+      state: feedbackState,
+      storageAvailable: feedbackStorageAvailable,
+      heroTeamFinished,
+    }) ||
+      inlinePromptActiveThisSession);
+
+  const inlineFeedbackNode = canShowInlineFeedback ? (
+    <FeedbackPromptCard
+      variant="inline"
+      platform={activePlatform}
+      scheduleId={snapshot.scheduleId}
+      tournamentTitle={snapshot.title}
+      onPromptViewed={handleInlineFeedbackViewed}
+      onDismiss={handleInlineFeedbackDismiss}
+      onSubmitted={handleInlineFeedbackSubmitted}
+    />
+  ) : null;
+
   const settingsDialogNode = (
     <SettingsDialog
       open={showSettings}
       onClose={() => setShowSettings(false)}
       authProvider={authProvider}
       stylePref={stylePref}
+      activePlatform={activePlatform}
       includeSportsmanship={includeSportsmanship}
       sportsmanshipPoints={snapshot.ruleSet.sportsmanship.points}
+      scheduleId={snapshot.scheduleId}
       tournamentTitle={snapshot.title}
+      lastFeedbackRating={feedbackState.lastRating}
       onSelectAuth={handleAuthSelect}
       onSelectStyle={handleStyleChange}
       onToggleSportsmanship={handleToggleSportsmanship}
+      onFeedbackSubmitted={handleSettingsFeedbackSubmitted}
     />
   );
 
@@ -2021,6 +2127,8 @@ export function TournamentApp({
                 </a>
               </div>
             </section>
+
+            {inlineFeedbackNode}
           </div>
         </main>
         )}
@@ -2392,6 +2500,8 @@ export function TournamentApp({
                       </button>
                     </>
                   )}
+
+                  {inlineFeedbackNode}
                 </>
               )}
 
@@ -2704,6 +2814,8 @@ export function TournamentApp({
                   <p className="text-[12.5px] text-[#707069] leading-relaxed px-0.5">
                     {rulesFootnote}
                   </p>
+
+                  {inlineFeedbackNode}
                 </>
               )}
 
