@@ -6,8 +6,8 @@ Allows users to rate their experience (1–5 stars) and optionally share quick i
 
 ## Requirements
 
-### Requirement: Show unobtrusive inline feedback prompt strictly once, and only after the chosen hero team's last game has ended
-The system SHALL render a compact, non-blocking inline feedback prompt below the fold at the bottom of the scrollable dashboard content (Desktop web standings view and Mobile `My team` / `Standings` tabs) ONLY after onboarding is complete, the user's chosen hero team (`pinnedTeamId`) has finished its last game in the active tournament, AND the user has not previously been prompted, dismissed, or submitted feedback on that device. The system SHALL NOT display unsolicited modal popups, floating overlays covering scores/tables, or inline feedback prompts during first-time onboarding, in Game Detail views, while the chosen hero team still has scheduled, live, or pending playoff games, or more than once to the same user.
+### Requirement: Show unobtrusive inline feedback prompt strictly once per tournament, and only after the chosen hero team's last game has ended
+The system SHALL render a compact, non-blocking inline feedback prompt below the fold at the bottom of the scrollable dashboard content (Desktop web standings view and Mobile `My team` / `Standings` tabs) ONLY after onboarding is complete, the user's chosen hero team (`pinnedTeamId`) has finished its last game in the active tournament, AND the user has not previously been prompted, dismissed, or submitted feedback for that tournament (`scheduleId`) on that device. The system SHALL NOT display unsolicited modal popups, floating overlays covering scores/tables, or inline feedback prompts during first-time onboarding, in Game Detail views, while the chosen hero team still has scheduled, live, or pending playoff games, or more than once per tournament for the same user.
 
 #### Scenario: Hero team has not started or still has scheduled/live games
 - **WHEN** the user's chosen hero team has 0 completed games, is currently playing a live game, or still has at least one `scheduled` game in the tournament snapshot
@@ -25,9 +25,9 @@ The system SHALL render a compact, non-blocking inline feedback prompt below the
 - **WHEN** a never-prompted user's chosen hero team wins a Quarter-Final or Semi-Final while the next playoff round has not yet completed
 - **THEN** the inline feedback prompt does NOT appear yet; once the hero team's final game (such as the Gold Medal, Championship, Bronze Medal, Consolation/Placement game, or an elimination loss with no pending consolation/bronze game) transitions to `final` / `final_ot` / `final_so`, the inline feedback prompt becomes visible below the fold.
 
-#### Scenario: Feedback is strictly asked only once per user across sessions and tournaments
-- **WHEN** the inline feedback prompt has been shown in the user's viewport (tracked via `IntersectionObserver` during that viewing session), OR the user dismisses it (`×`), OR the user submits feedback (either inline or via `SettingsDialog`)
-- **THEN** the system permanently records completion in both `localStorage` (`hts_feedback_state`) and a first-party cookie (`hts_feedback_done=1`), and never shows the inline feedback prompt again on page refresh, future visits, or when viewing other completed tournaments.
+#### Scenario: Feedback is strictly asked only once per tournament for each user
+- **WHEN** the inline feedback prompt has been shown in the user's viewport for Tournament A (tracked via `IntersectionObserver` during that viewing session), OR the user dismisses it (`×`), OR the user submits feedback for Tournament A (either inline or via `SettingsDialog`)
+- **THEN** the system permanently records completion for Tournament A's `scheduleId` in both `localStorage` (`hts_feedback_state`) and a first-party cookie (`hts_feedback_done`), and never shows the inline feedback prompt again for Tournament A across reloads or future visits; selecting a different tournament (Tournament B) whose feedback has not yet been requested or submitted allows rating Tournament B independently.
 
 #### Scenario: Storage unavailable fails closed without nagging
 - **WHEN** browser storage (`localStorage` and cookies) cannot persist the one-time prompt marker
@@ -42,7 +42,7 @@ The system SHALL allow users to submit a 1–5 star rating in a single tap with 
 
 #### Scenario: One-tap star rating succeeds without entering a comment
 - **WHEN** a user taps the 5th star on the feedback card and either clicks `Done` or navigates away without typing anything
-- **THEN** a feedback entry with `rating: 5` and `comment: null` is saved via `POST /api/feedback`, and the inline prompt collapses with a brief confirmation (`Thanks for your feedback!`) and never reappears.
+- **THEN** a feedback entry with `rating: 5` and `comment: null` is saved via `POST /api/feedback`, and the inline prompt collapses with a brief confirmation (`Thanks for your feedback!`) and never reappears for that tournament.
 
 #### Scenario: User adds improvement topics and a comment after tapping a star
 - **WHEN** a user taps 3 stars, selects the `Live scores` and `Tie-breakers` topic chips, enters `"Show overtime rules clearly"` in the optional comment field, and clicks `Send feedback`
@@ -56,12 +56,12 @@ The system SHALL allow users to submit a 1–5 star rating in a single tap with 
 - **WHEN** a user navigates the feedback controls via keyboard or mobile touch
 - **THEN** each star rating control has at least a `44px × 44px` touch target, clear `aria-label` (`1 star` through `5 stars`), visible `:focus-visible` indicator, keyboard navigability, and `text-base` (16px) textarea sizing on mobile to prevent viewport zoom.
 
-### Requirement: On-demand feedback entry in Settings without re-prompting
-The system SHALL include a compact `Rate & feedback` section inside `SettingsDialog` so users who proactively open Settings can rate or leave comments anytime—even while their hero team is still playing. Once the user has submitted feedback (either inline or via Settings), Settings SHALL display a calm confirmation (`Thanks — you rated X/5`) rather than asking again, while optionally letting them click `"Send another note"` if they explicitly choose to. Submitting from Settings SHALL permanently suppress the inline feedback prompt so the user is never asked again afterward.
+### Requirement: On-demand per-tournament feedback entry in Settings without re-prompting
+The system SHALL include a compact `Rate & feedback` section inside `SettingsDialog` scoped to the active tournament (`scheduleId`) so users who proactively open Settings can rate or leave comments anytime—even while their hero team is still playing. Once the user has submitted feedback for that tournament (either inline or via Settings), Settings SHALL display a calm confirmation (`Thanks — you rated X/5 for <Tournament>.`) rather than asking again, while letting them click `"Send another note"` to reliably open a fresh rating/comment input (with `"Cancel"` to return) without reverting. Submitting from Settings SHALL permanently suppress the inline feedback prompt for that tournament only.
 
-#### Scenario: User submits feedback in Settings mid-tournament and is never asked inline later
-- **WHEN** a user opens `SettingsDialog` while their hero team is still playing and submits a 5-star rating
-- **THEN** the system records permanent feedback completion (`hts_feedback_state` + `hts_feedback_done=1`), updates Settings to show `"Thanks — you rated 5/5"`, and does NOT show the inline feedback prompt later when the hero team's last game ends.
+#### Scenario: User submits feedback in Settings mid-tournament and can still send another note or rate another tournament
+- **WHEN** a user opens `SettingsDialog` on Tournament A and submits a 5-star rating, then clicks `"Send another note"` or switches to Tournament B
+- **THEN** clicking `"Send another note"` stays open on a fresh rating/comment form for Tournament A without reverting back to the summary state, Tournament A's inline prompt stays suppressed, and switching to Tournament B displays a fresh unrated feedback card for Tournament B.
 
 ### Requirement: Offline arena resilience with idempotent retry queue
 When the user submits or updates feedback while offline or during a transient network failure, the system SHALL queue the submission in `localStorage` (`hts_feedback_pending`), inform the user calmly that it is saved and will send when back online, and automatically flush queued entries idempotently (deduplicated by `clientSubmissionId`) when connectivity returns or the app reloads online.

@@ -31,8 +31,10 @@ import { PlayerStatsView } from "@/components/PlayerStatsView";
 import { SettingsDialog } from "@/components/SettingsDialog";
 import { TournamentLogo } from "@/components/TournamentLogo";
 import {
+  createEmptyClientFeedbackState,
   dismissInlineFeedbackPrompt,
   flushPendingFeedback,
+  getTournamentFeedbackRecord,
   markFeedbackSubmitted,
   markInlineFeedbackPromptShown,
   readClientFeedbackState,
@@ -322,38 +324,39 @@ export function TournamentApp({
   const [feedbackHydrated, setFeedbackHydrated] = useState<boolean>(false);
   const [feedbackStorageAvailable, setFeedbackStorageAvailable] =
     useState<boolean>(false);
-  const [feedbackState, setFeedbackState] = useState<ClientFeedbackState>({
-    status: "eligible",
-    promptedAt: null,
-    dismissedAt: null,
-    submittedAt: null,
-    lastRating: null,
-    promptedScheduleId: null,
-  });
-  const [inlinePromptActiveThisSession, setInlinePromptActiveThisSession] =
-    useState<boolean>(false);
-  const [inlinePromptClosedThisSession, setInlinePromptClosedThisSession] =
-    useState<boolean>(false);
+  const [feedbackState, setFeedbackState] = useState<ClientFeedbackState>(
+    createEmptyClientFeedbackState
+  );
+  const [inlinePromptActiveScheduleId, setInlinePromptActiveScheduleId] =
+    useState<string | null>(null);
+  const [inlinePromptClosedSchedules, setInlinePromptClosedSchedules] =
+    useState<Record<string, boolean>>({});
 
   const etagRef = useRef<string | null>(null);
   const lastPollAtRef = useRef<number>(Date.now());
 
   const handleInlineFeedbackViewed = useCallback(() => {
-    setInlinePromptActiveThisSession(true);
-    const next = markInlineFeedbackPromptShown(payload.snapshot.scheduleId);
+    const scheduleId = payload.snapshot.scheduleId;
+    setInlinePromptActiveScheduleId(scheduleId);
+    const next = markInlineFeedbackPromptShown(scheduleId);
     setFeedbackState(next);
   }, [payload.snapshot.scheduleId]);
 
   const handleInlineFeedbackDismiss = useCallback(() => {
-    const next = dismissInlineFeedbackPrompt(payload.snapshot.scheduleId);
+    const scheduleId = payload.snapshot.scheduleId;
+    const next = dismissInlineFeedbackPrompt(scheduleId);
     setFeedbackState(next);
-    setInlinePromptClosedThisSession(true);
+    setInlinePromptClosedSchedules((prev) => ({
+      ...prev,
+      [scheduleId]: true,
+    }));
   }, [payload.snapshot.scheduleId]);
 
   const handleInlineFeedbackSubmitted = useCallback(
     (rating: 1 | 2 | 3 | 4 | 5) => {
-      setInlinePromptActiveThisSession(true);
-      const next = markFeedbackSubmitted(rating, payload.snapshot.scheduleId);
+      const scheduleId = payload.snapshot.scheduleId;
+      setInlinePromptActiveScheduleId(scheduleId);
+      const next = markFeedbackSubmitted(rating, scheduleId);
       setFeedbackState(next);
     },
     [payload.snapshot.scheduleId]
@@ -361,9 +364,13 @@ export function TournamentApp({
 
   const handleSettingsFeedbackSubmitted = useCallback(
     (rating: 1 | 2 | 3 | 4 | 5) => {
-      const next = markFeedbackSubmitted(rating, payload.snapshot.scheduleId);
+      const scheduleId = payload.snapshot.scheduleId;
+      const next = markFeedbackSubmitted(rating, scheduleId);
       setFeedbackState(next);
-      setInlinePromptClosedThisSession(true);
+      setInlinePromptClosedSchedules((prev) => ({
+        ...prev,
+        [scheduleId]: true,
+      }));
     },
     [payload.snapshot.scheduleId]
   );
@@ -762,7 +769,7 @@ export function TournamentApp({
     setSelectedGameId(null);
     setReplayDateKey(null);
     setAuditTeamId(null);
-    setInlinePromptActiveThisSession(false);
+    setInlinePromptActiveScheduleId(null);
     etagRef.current = null;
     writeSelectedTournamentPreference(scheduleId);
     await fetchTournament(scheduleId, false);
@@ -1511,21 +1518,28 @@ export function TournamentApp({
         : activePollingPolicy.tournamentStatus,
   });
 
+  const currentTournamentFeedback = getTournamentFeedbackRecord(
+    feedbackState,
+    snapshot.scheduleId
+  );
+
   const canShowInlineFeedback =
     feedbackHydrated &&
     !showOnboarding &&
     !selectedGame &&
-    !inlinePromptClosedThisSession &&
+    !inlinePromptClosedSchedules[snapshot.scheduleId] &&
     heroTeamFinished &&
     (shouldShowInlineFeedbackPrompt({
       state: feedbackState,
+      scheduleId: snapshot.scheduleId,
       storageAvailable: feedbackStorageAvailable,
       heroTeamFinished,
     }) ||
-      inlinePromptActiveThisSession);
+      inlinePromptActiveScheduleId === snapshot.scheduleId);
 
   const inlineFeedbackNode = canShowInlineFeedback ? (
     <FeedbackPromptCard
+      key={snapshot.scheduleId}
       variant="inline"
       platform={activePlatform}
       scheduleId={snapshot.scheduleId}
@@ -1547,7 +1561,7 @@ export function TournamentApp({
       sportsmanshipPoints={snapshot.ruleSet.sportsmanship.points}
       scheduleId={snapshot.scheduleId}
       tournamentTitle={snapshot.title}
-      lastFeedbackRating={feedbackState.lastRating}
+      lastFeedbackRating={currentTournamentFeedback.lastRating}
       onSelectAuth={handleAuthSelect}
       onSelectStyle={handleStyleChange}
       onToggleSportsmanship={handleToggleSportsmanship}

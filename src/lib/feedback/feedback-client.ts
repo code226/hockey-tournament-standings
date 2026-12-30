@@ -16,6 +16,7 @@ export const FEEDBACK_CLIENT_KEYS = {
 } as const;
 
 export const MAX_PENDING_FEEDBACK_ITEMS = 5;
+const MAX_DONE_COOKIE_SCHEDULES = 40;
 
 export type FeedbackPromptStatus =
   | "eligible"
@@ -23,13 +24,16 @@ export type FeedbackPromptStatus =
   | "dismissed"
   | "submitted";
 
-export interface ClientFeedbackState {
+export interface TournamentFeedbackRecord {
   status: FeedbackPromptStatus;
   promptedAt: number | null;
   dismissedAt: number | null;
   submittedAt: number | null;
   lastRating: 1 | 2 | 3 | 4 | 5 | null;
-  promptedScheduleId: string | null;
+}
+
+export interface ClientFeedbackState {
+  bySchedule: Record<string, TournamentFeedbackRecord>;
 }
 
 export interface PendingFeedbackSubmission {
@@ -50,14 +54,54 @@ export interface FeedbackPersistenceEnv {
   cookieWriter?: CookieWriter;
 }
 
-const DEFAULT_STATE: ClientFeedbackState = {
+const DEFAULT_RECORD: TournamentFeedbackRecord = {
   status: "eligible",
   promptedAt: null,
   dismissedAt: null,
   submittedAt: null,
   lastRating: null,
-  promptedScheduleId: null,
 };
+
+export function createEmptyClientFeedbackState(): ClientFeedbackState {
+  return { bySchedule: {} };
+}
+
+function normalizeScheduleKey(scheduleId: string | null | undefined): string | null {
+  if (!scheduleId) return null;
+  const cleaned = scheduleId.trim().replace(/[^a-zA-Z0-9_-]/g, "");
+  return cleaned.length > 0 ? cleaned : null;
+}
+
+function parseRating(value: unknown): 1 | 2 | 3 | 4 | 5 | null {
+  if (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 1 &&
+    value <= 5
+  ) {
+    return value as 1 | 2 | 3 | 4 | 5;
+  }
+  return null;
+}
+
+function parseStatus(value: unknown): FeedbackPromptStatus {
+  if (value === "shown" || value === "dismissed" || value === "submitted") {
+    return value;
+  }
+  return "eligible";
+}
+
+function parseRecord(raw: unknown): TournamentFeedbackRecord {
+  if (!raw || typeof raw !== "object") return { ...DEFAULT_RECORD };
+  const obj = raw as Partial<TournamentFeedbackRecord>;
+  return {
+    status: parseStatus(obj.status),
+    promptedAt: typeof obj.promptedAt === "number" ? obj.promptedAt : null,
+    dismissedAt: typeof obj.dismissedAt === "number" ? obj.dismissedAt : null,
+    submittedAt: typeof obj.submittedAt === "number" ? obj.submittedAt : null,
+    lastRating: parseRating(obj.lastRating),
+  };
+}
 
 function getBrowserStorage(): StorageLike | null {
   if (typeof window === "undefined") return null;
@@ -77,52 +121,102 @@ function getBrowserCookieString(): string {
   }
 }
 
-export function hasFeedbackDoneCookie(cookieString?: string): boolean {
+/**
+ * Parses the per-tournament `hts_feedback_done` cookie value into a set of schedule IDs.
+ * Cookie stores comma-separated schedule IDs (e.g. `202755,203850`).
+ */
+export function parseFeedbackDoneCookieSchedules(cookieString?: string): Set<string> {
   const raw = cookieString ?? getBrowserCookieString();
-  if (!raw) return false;
-  return raw
+  const result = new Set<string>();
+  if (!raw) return result;
+
+  const prefix = `${FEEDBACK_CLIENT_KEYS.doneCookie}=`;
+  const match = raw
     .split(";")
     .map((part) => part.trim())
-    .some((part) => part === `${FEEDBACK_CLIENT_KEYS.doneCookie}=1`);
+    .find((part) => part.startsWith(prefix));
+  if (!match) return result;
+
+  let value = match.slice(prefix.length).trim();
+  if (!value || value === "1") {
+    // Ignore legacy global "1" marker so other tournaments remain independently ratable
+    return result;
+  }
+  if (value.includes("%")) {
+    try {
+      value = decodeURIComponent(value);
+    } catch {
+      // keep raw value
+    }
+  }
+
+  for (const part of value.split(",")) {
+    const key = normalizeScheduleKey(part);
+    if (key && key !== "1") {
+      result.add(key);
+    }
+  }
+  return result;
+}
+
+export function serializeFeedbackDoneCookieSchedules(
+  schedules: Iterable<string>
+): string {
+  const unique: string[] = [];
+  for (const raw of schedules) {
+    const key = normalizeScheduleKey(raw);
+    if (key && key !== "1" && !unique.includes(key)) {
+      unique.push(key);
+    }
+  }
+  return unique.slice(-MAX_DONE_COOKIE_SCHEDULES).join(",");
 }
 
 function parseStoredState(raw: string | null): ClientFeedbackState {
-  if (!raw) return { ...DEFAULT_STATE };
+  if (!raw) return createEmptyClientFeedbackState();
   try {
-    const parsed = JSON.parse(raw) as Partial<ClientFeedbackState>;
-    const status: FeedbackPromptStatus =
-      parsed.status === "shown" ||
-      parsed.status === "dismissed" ||
-      parsed.status === "submitted"
-        ? parsed.status
-        : "eligible";
-    const ratingNum =
-      typeof parsed.lastRating === "number" &&
-      Number.isInteger(parsed.lastRating) &&
-      parsed.lastRating >= 1 &&
-      parsed.lastRating <= 5
-        ? (parsed.lastRating as 1 | 2 | 3 | 4 | 5)
-        : null;
-    return {
-      status,
-      promptedAt: typeof parsed.promptedAt === "number" ? parsed.promptedAt : null,
-      dismissedAt:
-        typeof parsed.dismissedAt === "number" ? parsed.dismissedAt : null,
-      submittedAt:
-        typeof parsed.submittedAt === "number" ? parsed.submittedAt : null,
-      lastRating: ratingNum,
-      promptedScheduleId:
-        typeof parsed.promptedScheduleId === "string"
-          ? parsed.promptedScheduleId
-          : null,
-    };
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    if (!parsed || typeof parsed !== "object") {
+      return createEmptyClientFeedbackState();
+    }
+
+    // Current per-tournament schema: { bySchedule: { [scheduleId]: TournamentFeedbackRecord } }
+    if (parsed.bySchedule && typeof parsed.bySchedule === "object") {
+      const bySchedule: Record<string, TournamentFeedbackRecord> = {};
+      for (const [k, v] of Object.entries(
+        parsed.bySchedule as Record<string, unknown>
+      )) {
+        const key = normalizeScheduleKey(k);
+        if (key) {
+          bySchedule[key] = parseRecord(v);
+        }
+      }
+      return { bySchedule };
+    }
+
+    // Legacy single-record schema migration: { status, promptedScheduleId, ... }
+    const legacyScheduleId = normalizeScheduleKey(
+      typeof parsed.promptedScheduleId === "string"
+        ? parsed.promptedScheduleId
+        : null
+    );
+    const legacyStatus = parseStatus(parsed.status);
+    if (legacyScheduleId && legacyStatus !== "eligible") {
+      return {
+        bySchedule: {
+          [legacyScheduleId]: parseRecord(parsed),
+        },
+      };
+    }
+
+    return createEmptyClientFeedbackState();
   } catch {
-    return { ...DEFAULT_STATE };
+    return createEmptyClientFeedbackState();
   }
 }
 
 /**
- * Checks whether browser storage can reliably persist the one-time feedback marker.
+ * Checks whether browser storage can reliably persist the one-time per-tournament feedback marker.
  * Returns false if localStorage throws (fail-closed so users are never nagged across reloads).
  */
 export function isFeedbackStorageWritable(
@@ -133,7 +227,11 @@ export function isFeedbackStorageWritable(
     const probeKey = `${FEEDBACK_CLIENT_KEYS.state}_probe`;
     const prev = storage.getItem(probeKey);
     storage.setItem(probeKey, "1");
-    if (prev === null && "removeItem" in storage && typeof (storage as Storage).removeItem === "function") {
+    if (
+      prev === null &&
+      "removeItem" in storage &&
+      typeof (storage as Storage).removeItem === "function"
+    ) {
       (storage as Storage).removeItem(probeKey);
     }
     return true;
@@ -142,13 +240,22 @@ export function isFeedbackStorageWritable(
   }
 }
 
+export function getTournamentFeedbackRecord(
+  state: ClientFeedbackState,
+  scheduleId: string | null | undefined
+): TournamentFeedbackRecord {
+  const key = normalizeScheduleKey(scheduleId);
+  if (!key) return { ...DEFAULT_RECORD };
+  return state.bySchedule[key] ?? { ...DEFAULT_RECORD };
+}
+
 export function readClientFeedbackState(
   env?: FeedbackPersistenceEnv
 ): { state: ClientFeedbackState; storageAvailable: boolean } {
   const storage = env?.storage !== undefined ? env.storage : getBrowserStorage();
-  const cookieDone = hasFeedbackDoneCookie(env?.cookieString);
+  const cookieDoneSchedules = parseFeedbackDoneCookieSchedules(env?.cookieString);
 
-  let parsed = { ...DEFAULT_STATE };
+  let parsed = createEmptyClientFeedbackState();
   let storageAvailable = false;
 
   if (storage) {
@@ -161,12 +268,19 @@ export function readClientFeedbackState(
     }
   }
 
-  // If the first-party cookie already marks feedback done, always treat as permanently prompted
-  if (cookieDone && parsed.status === "eligible") {
-    parsed = {
-      ...parsed,
-      status: "shown",
-    };
+  // Merge any schedule IDs recorded in the first-party cookie into per-tournament state
+  if (cookieDoneSchedules.size > 0) {
+    const mergedBySchedule = { ...parsed.bySchedule };
+    for (const scheduleId of cookieDoneSchedules) {
+      const existing = mergedBySchedule[scheduleId];
+      if (!existing || existing.status === "eligible") {
+        mergedBySchedule[scheduleId] = {
+          ...(existing ?? DEFAULT_RECORD),
+          status: "shown",
+        };
+      }
+    }
+    parsed = { bySchedule: mergedBySchedule };
   }
 
   return { state: parsed, storageAvailable };
@@ -187,26 +301,38 @@ function writeClientFeedbackState(
     }
   }
 
-  if (next.status !== "eligible") {
-    cookieWriter(FEEDBACK_CLIENT_KEYS.doneCookie, "1");
+  const doneSchedules = Object.entries(next.bySchedule)
+    .filter(([, record]) => record.status !== "eligible")
+    .map(([scheduleId]) => scheduleId);
+
+  if (doneSchedules.length > 0) {
+    cookieWriter(
+      FEEDBACK_CLIENT_KEYS.doneCookie,
+      serializeFeedbackDoneCookieSchedules(doneSchedules)
+    );
   }
 }
 
 /**
- * Pure check deciding whether the one-time inline feedback prompt may be displayed.
+ * Pure check deciding whether the one-time inline feedback prompt may be displayed
+ * for the active tournament (`scheduleId`).
  * Requires:
+ *  - valid scheduleId
  *  - heroTeamFinished === true
  *  - storageAvailable === true (fail-closed if browser blocks persistence)
- *  - persisted status === "eligible" (never previously shown, dismissed, or submitted)
+ *  - persisted status for that specific scheduleId === "eligible"
  */
 export function shouldShowInlineFeedbackPrompt(params: {
   state: ClientFeedbackState;
+  scheduleId: string | null | undefined;
   storageAvailable: boolean;
   heroTeamFinished: boolean;
 }): boolean {
   if (!params.heroTeamFinished) return false;
   if (!params.storageAvailable) return false;
-  return params.state.status === "eligible";
+  const key = normalizeScheduleKey(params.scheduleId);
+  if (!key) return false;
+  return getTournamentFeedbackRecord(params.state, key).status === "eligible";
 }
 
 export function markInlineFeedbackPromptShown(
@@ -215,15 +341,24 @@ export function markInlineFeedbackPromptShown(
   env?: FeedbackPersistenceEnv
 ): ClientFeedbackState {
   const { state } = readClientFeedbackState(env);
-  if (state.status === "dismissed" || state.status === "submitted") {
+  const key = normalizeScheduleKey(scheduleId);
+  if (!key) return state;
+
+  const existing = getTournamentFeedbackRecord(state, key);
+  if (existing.status === "dismissed" || existing.status === "submitted") {
     writeClientFeedbackState(state, env);
     return state;
   }
+
   const next: ClientFeedbackState = {
-    ...state,
-    status: "shown",
-    promptedAt: state.promptedAt ?? nowMs,
-    promptedScheduleId: state.promptedScheduleId ?? scheduleId,
+    bySchedule: {
+      ...state.bySchedule,
+      [key]: {
+        ...existing,
+        status: "shown",
+        promptedAt: existing.promptedAt ?? nowMs,
+      },
+    },
   };
   writeClientFeedbackState(next, env);
   return next;
@@ -235,11 +370,19 @@ export function dismissInlineFeedbackPrompt(
   env?: FeedbackPersistenceEnv
 ): ClientFeedbackState {
   const { state } = readClientFeedbackState(env);
+  const key = normalizeScheduleKey(scheduleId);
+  if (!key) return state;
+
+  const existing = getTournamentFeedbackRecord(state, key);
   const next: ClientFeedbackState = {
-    ...state,
-    status: state.status === "submitted" ? "submitted" : "dismissed",
-    dismissedAt: nowMs,
-    promptedScheduleId: state.promptedScheduleId ?? scheduleId,
+    bySchedule: {
+      ...state.bySchedule,
+      [key]: {
+        ...existing,
+        status: existing.status === "submitted" ? "submitted" : "dismissed",
+        dismissedAt: nowMs,
+      },
+    },
   };
   writeClientFeedbackState(next, env);
   return next;
@@ -252,12 +395,20 @@ export function markFeedbackSubmitted(
   env?: FeedbackPersistenceEnv
 ): ClientFeedbackState {
   const { state } = readClientFeedbackState(env);
+  const key = normalizeScheduleKey(scheduleId);
+  if (!key) return state;
+
+  const existing = getTournamentFeedbackRecord(state, key);
   const next: ClientFeedbackState = {
-    ...state,
-    status: "submitted",
-    submittedAt: nowMs,
-    lastRating: rating,
-    promptedScheduleId: state.promptedScheduleId ?? scheduleId,
+    bySchedule: {
+      ...state.bySchedule,
+      [key]: {
+        ...existing,
+        status: "submitted",
+        submittedAt: nowMs,
+        lastRating: rating,
+      },
+    },
   };
   writeClientFeedbackState(next, env);
   return next;
@@ -347,7 +498,8 @@ export async function flushPendingFeedback(options?: {
 }): Promise<{ sent: number; remaining: number }> {
   const storage =
     options?.storage !== undefined ? options.storage : getBrowserStorage();
-  const fetchFn = options?.fetchImpl ?? (typeof fetch === "function" ? fetch : null);
+  const fetchFn =
+    options?.fetchImpl ?? (typeof fetch === "function" ? fetch : null);
   const queue = readPendingFeedbackQueue(storage);
   if (queue.length === 0 || !fetchFn) {
     return { sent: 0, remaining: queue.length };

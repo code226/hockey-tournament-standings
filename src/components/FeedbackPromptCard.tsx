@@ -63,6 +63,7 @@ export function FeedbackPromptCard({
   const [stage, setStage] = useState<CardStage>(
     !isInline && alreadySubmittedRating ? "already-rated" : "idle"
   );
+  const [isComposingNewNote, setIsComposingNewNote] = useState(false);
   const [rating, setRating] = useState<1 | 2 | 3 | 4 | 5 | null>(null);
   const [hoverPreview, setHoverPreview] = useState<1 | 2 | 3 | 4 | 5 | null>(
     null
@@ -89,12 +90,19 @@ export function FeedbackPromptCard({
   const commentInputId = useId();
   const headingId = useId();
 
-  // Keep Settings card in sync if user already submitted elsewhere before opening Settings
+  // Keep Settings card in sync if user already submitted elsewhere before opening Settings,
+  // without overriding an explicit "Send another note" click.
   useEffect(() => {
-    if (!isInline && alreadySubmittedRating && stage === "idle" && rating === null) {
+    if (
+      !isInline &&
+      !isComposingNewNote &&
+      alreadySubmittedRating &&
+      stage === "idle" &&
+      rating === null
+    ) {
       setStage("already-rated");
     }
-  }, [alreadySubmittedRating, isInline, rating, stage]);
+  }, [alreadySubmittedRating, isComposingNewNote, isInline, rating, stage]);
 
   // Seen-once IntersectionObserver for the inline prompt (fires after ~1s visible in viewport)
   useEffect(() => {
@@ -422,6 +430,8 @@ export function FeedbackPromptCard({
     submissionIdRef.current = createClientSubmissionId();
     serverRecordRef.current = null;
     initialPostPromiseRef.current = null;
+    clearPointerPreview();
+    setIsComposingNewNote(true);
     setRating(null);
     setSelectedTopics([]);
     setComment("");
@@ -461,7 +471,8 @@ export function FeedbackPromptCard({
               Rate &amp; feedback
             </h2>
             <p className="text-xs text-[#6b6b64] mt-0.5">
-              Thanks — you rated {alreadySubmittedRating}/5.
+              Thanks — you rated {alreadySubmittedRating}/5 for{" "}
+              {tournamentTitle}.
             </p>
           </div>
           <button
@@ -494,7 +505,9 @@ export function FeedbackPromptCard({
               </h2>
               <p className="text-xs text-[#6b6b64] mt-0.5">
                 {stage === "idle"
-                  ? "Tap a star — quick, anonymous, no sign-in."
+                  ? isInline
+                    ? "Tap a star — quick, anonymous, no sign-in."
+                    : `Tap a star for ${tournamentTitle} — quick, anonymous, no sign-in.`
                   : rating !== null && rating <= 3
                     ? "Thanks — what could work better? (optional)"
                     : "Glad it helped! Anything we can improve? (optional)"}
@@ -522,6 +535,21 @@ export function FeedbackPromptCard({
                 </svg>
               </button>
             )}
+            {!isInline &&
+              stage === "idle" &&
+              isComposingNewNote &&
+              alreadySubmittedRating && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsComposingNewNote(false);
+                    setStage("already-rated");
+                  }}
+                  className="text-xs font-semibold text-[#6b6b64] hover:text-black px-2 py-1 rounded-lg shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e6396]"
+                >
+                  Cancel
+                </button>
+              )}
           </div>
 
           {/* Native range star rating input (Modern Web Guidance) */}

@@ -239,8 +239,9 @@ export function SettingsDialog({
           </div>
         </section>
 
-        {/* On-demand Rate & feedback card */}
+        {/* On-demand Rate & feedback card (scoped per tournament) */}
         <FeedbackPromptCard
+          key={scheduleId}
           variant="settings"
           platform={activePlatform}
           scheduleId={scheduleId}
